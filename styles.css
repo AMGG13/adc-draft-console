@@ -265,6 +265,9 @@
   .col-span-full {
     grid-column: 1 / -1;
   }
+  .mx-1\.5 {
+    margin-inline: calc(var(--spacing) * 1.5);
+  }
   .mx-auto {
     margin-inline: auto;
   }
@@ -1282,6 +1285,9 @@
   .text-\[\#E8A5AB\] {
     color: #E8A5AB;
   }
+  .text-\[\#E8B7BC\] {
+    color: #E8B7BC;
+  }
   .text-\[\#E8C5C8\] {
     color: #E8C5C8;
   }
@@ -1308,6 +1314,9 @@
   }
   .text-\[\#F5F7FA\] {
     color: #F5F7FA;
+  }
+  .text-\[\#F09BA3\] {
+    color: #F09BA3;
   }
   .text-white {
     color: var(--color-white);

@@ -153,7 +153,7 @@
 
   const ALL_THREAT_KEYS = [
     'dive','poke','tanks','instant_cc','early_all_in','melee_aa','low_range','slow_comp','squishies',
-    'heavy_heal','ap_threat','ad_assassin','cleanse_cc','suppression','armor_stacker'
+    'heavy_heal','ap_threat','ad_assassin','cleanse_cc','suppression','armor_stacker','anti_dash'
   ];
 
   const SUPPORT_META = {
@@ -170,7 +170,7 @@
     Nautilus:'engage', Leona:'engage', Rell:'engage', Alistar:'engage', Thresh:'engage',
     Blitzcrank:'engage', Rakan:'engage', Pyke:'engage', Amumu:'engage', Maokai:'engage',
     Poppy:'engage', Pantheon:'engage', Galio:'engage', Shen:'engage', Swain:'engage',
-    Sett:'engage', Zac:'engage', Gragas:'engage',
+    Sett:'engage', Zac:'engage', Gragas:'engage', Sylas:'engage',
     Lux:'poke', Karma:'poke', Xerath:'poke', Zyra:'poke', Brand:'poke', Velkoz:'poke',
     Hwei:'poke', Morgana:'poke', Senna:'poke', Mel:'poke', Heimerdinger:'poke',
     Ashe:'poke', Neeko:'poke', Annie:'poke', Fiddlesticks:'poke'
@@ -183,15 +183,15 @@
   ];
 
   const QUICK_ENEMY_THREATS_CHIPS = [
-    'Vi','JarvanIV','Nocturne','Soraka','Caitlyn','Lux','Leona','Nautilus','Ornn','Sion','Ashe','Malzahar','Zed','Draven'
+    'Vi','JarvanIV','Gragas','Sylas','Nocturne','Poppy','Soraka','Jhin','Caitlyn','Lux','Leona','Nautilus','Thresh','Ornn','Ashe','Malzahar','Zed','Draven'
   ];
 
   const DRAFT_SCENARIOS = [
     { id:'dive', label:'Vs Dive (Vi + J4)', isFirstPick:true, allySupport:'peel', allySupportChamp:'Lulu', allyFrontline:true, allyFullAd:false, enemies:['Vi','JarvanIV'] },
+    { id:'antidash', label:'Vs Anti-Dash (Gragas + Sylas)', isFirstPick:false, allySupport:'peel', allySupportChamp:'Lulu', allyFrontline:true, allyFullAd:false, enemies:['Gragas','Jhin','Sylas'] },
     { id:'heal', label:'Vs Curas (Soraka + Mundo)', isFirstPick:false, allySupport:'engage', allySupportChamp:'Nautilus', allyFrontline:true, allyFullAd:false, enemies:['Soraka','DrMundo','Sion'] },
     { id:'cleanse', label:'Vs CC Limpiar (Leona + Ashe)', isFirstPick:false, allySupport:'peel', allySupportChamp:'Milio', allyFrontline:true, allyFullAd:false, enemies:['Leona','Ashe','Sejuani'] },
-    { id:'poke', label:'Vs Doble Poke', isFirstPick:false, allySupport:'engage', allySupportChamp:'Nautilus', allyFrontline:true, allyFullAd:false, enemies:['Caitlyn','Lux'] },
-    { id:'samira', label:'Ventana Samira', isFirstPick:false, allySupport:'engage', allySupportChamp:'Rell', allyFrontline:true, allyFullAd:false, enemies:['Jhin','Karma','Kayle'] }
+    { id:'poke', label:'Vs Doble Poke', isFirstPick:false, allySupport:'engage', allySupportChamp:'Nautilus', allyFrontline:true, allyFullAd:false, enemies:['Caitlyn','Lux'] }
   ];
 
   const BOT_MARKSMEN_IDS = new Set([
@@ -220,7 +220,8 @@
     ad_assassin: 'Burst AD',
     cleanse_cc: 'CC Limpiable (Limpiar)',
     suppression: 'Supresión (Fajín)',
-    armor_stacker: 'Armadura Alta'
+    armor_stacker: 'Armadura Alta',
+    anti_dash: 'Anti-Dash / Corta Saltos'
   };
 
   const QUICK_THREATS = [
@@ -330,21 +331,24 @@
   /* =========================================================================
    * 3. ENEMY THREAT MAPPING
    * ========================================================================= */
-  const DIVE_SET = new Set(['Vi','JarvanIV','Nocturne','Camille','Hecarim','Diana','Zed','Akali','Fizz','Rengar','Khazix','Talon','Kayn','Zac','MonkeyKing','Ekko','LeeSin','RekSai','XinZhao','Yone','Irelia','Briar','Ambessa','Naafiri','Qiyana','Kled','Elise','Evelynn','Pyke','Sylas','Viego','Pantheon','Rakan','Malphite','Amumu','Leona','Alistar','Jax','MasterYi','Tryndamere','Katarina','Kassadin','Shaco','Warwick','Volibear','Aurora','Locke','Belveth','Olaf']);
+  const DIVE_SET = new Set(['Vi','JarvanIV','Nocturne','Camille','Hecarim','Diana','Zed','Akali','Fizz','Rengar','Khazix','Talon','Kayn','Zac','MonkeyKing','Ekko','LeeSin','RekSai','XinZhao','Yone','Irelia','Briar','Ambessa','Naafiri','Qiyana','Kled','Elise','Evelynn','Pyke','Sylas','Gragas','Viego','Pantheon','Rakan','Malphite','Amumu','Leona','Alistar','Poppy','Nautilus','Rell','Galio','Jax','MasterYi','Tryndamere','Katarina','Kassadin','Shaco','Warwick','Volibear','Aurora','Locke','Belveth','Olaf']);
   const POKE_SET = new Set(['Caitlyn','Lux','Xerath','Ziggs','Ezreal','Varus','Velkoz','Hwei','Karma','Zyra','Brand','Jayce','Zoe','Corki','Jhin','Ashe','Senna','Seraphine','Nidalee','Mel','KogMaw','Syndra','Orianna','Viktor','Azir','Morgana','Heimerdinger','Sona','Teemo','MissFortune']);
+  const HEAVY_POKE_LANE_SET = new Set(['Caitlyn','Lux','Xerath','Velkoz','Ziggs','Varus','Hwei','Karma','Zyra','Brand','Ashe','Ezreal','Senna','Heimerdinger','Mel']);
   const TANK_SET = new Set(['Ornn','Sion','Maokai','Sejuani','Zac','Amumu','Malphite','Chogath','DrMundo','KSante','TahmKench','Shen','Braum','Alistar','Leona','Nautilus','Rell','Poppy','Skarner','Rammus','Galio','Gragas','Taric','Blitzcrank','Thresh','Nunu','Volibear','Darius','Garen','Mordekaiser','Nasus','Sett','Urgot','Illaoi','Aatrox','Swain','Trundle','Udyr','Warwick','Yorick','Renekton','Olaf','Singed','Gnar','Zaahen']);
-  const INSTANT_CC_SET = new Set(['Vi','Alistar','Lulu','Leona','Nautilus','Lissandra','Malzahar','Pantheon','Annie','TwistedFate','Maokai','Renekton','Poppy','Rammus','Shen','Skarner','Fiddlesticks','Taric','Ryze','Blitzcrank','Galio','Amumu','Rell','Malphite','Nocturne','Warwick','Vex','Braum','Soraka','Janna','TahmKench','Gragas','Sejuani','Camille']);
-  const EARLY_ALLIN_SET = new Set(['Draven','Lucian','Tristana','Kalista','Samira','Nilah','Nautilus','Leona','Blitzcrank','Pyke','Thresh','Alistar','Rell','Pantheon','Rakan','JarvanIV','LeeSin','Elise','XinZhao','Briar','Darius','Sett','Renekton','Kled','Talon','Qiyana','Swain','Irelia','Yasuo','Vi']);
+  const INSTANT_CC_SET = new Set(['Vi','Alistar','Lulu','Leona','Nautilus','Lissandra','Malzahar','Pantheon','Annie','TwistedFate','Maokai','Renekton','Poppy','Rammus','Shen','Skarner','Fiddlesticks','Taric','Ryze','Blitzcrank','Galio','Amumu','Rell','Malphite','Nocturne','Warwick','Vex','Braum','Soraka','Janna','TahmKench','Gragas','Sylas','Thresh','Pyke','Sejuani','Camille','Taliyah','Cassiopeia','Neeko','Elise']);
+  const EARLY_ALLIN_SET = new Set(['Draven','Lucian','Tristana','Kalista','Samira','Nilah','Nautilus','Leona','Blitzcrank','Pyke','Thresh','Alistar','Rell','Pantheon','Rakan','JarvanIV','LeeSin','Elise','XinZhao','Briar','Darius','Sett','Renekton','Kled','Talon','Qiyana','Swain','Irelia','Yasuo','Vi','Sylas','Gragas','Poppy','Amumu','Galio']);
   const MELEE_AA_SET = new Set(['Draven','Kalista','Jinx','Twitch','Ashe','Vayne','Tristana','KogMaw','MasterYi','Yasuo','Yone','Jax','Tryndamere','Irelia','Belveth','Viego','Kindred','Graves','XinZhao','Briar','Warwick','Trundle','Olaf','Fiora','Camille','Diana','Yunara','Nilah','Sett','Darius','Renekton','Aatrox','Nocturne','Vi','LeeSin','MonkeyKing','RekSai','Gwen','Volibear','Udyr','Rengar','Kled','Ambessa','Zaahen']);
   const LOW_RANGE_SET = new Set(['Vayne','Kaisa','Lucian','Samira','Nilah','Sivir','Kalista','Xayah','Zeri','Tristana','Braum','TahmKench','Alistar','Taric','Leona','Rell','Nautilus','Poppy','Blitzcrank','Shen','Maokai','Galio','Amumu','Rakan','Thresh']);
   const SLOW_COMP_SET = new Set(['Ornn','Sion','Chogath','DrMundo','Nasus','Mordekaiser','Illaoi','Yorick','Udyr','Trundle','Garen','Darius','Urgot','TahmKench','Braum','Taric','Sejuani','Maokai','KSante','AurelionSol','Kayle','Veigar','Sona','Soraka','Milio','Janna','Lulu','KogMaw','Jinx','Smolder','Aphelios','Sivir','Senna','Zilean']);
   const HEAL_HEAVY_SET = new Set(['Soraka','Yuumi','Vladimir','Aatrox','DrMundo','Swain','Warwick','Briar','Sylas','Kayn','Sona','Nami','Milio','Seraphine','Senna','Nilah','Samira','Zac','Illaoi','Fiora','Trundle','Olaf','Maokai','Volibear','Darius','Hecarim','Renekton']);
-  const AP_BURST_SET = new Set(['Syndra','Leblanc','Ahri','Diana','Fizz','Ekko','Evelynn','Katarina','Lux','Xerath','Brand','Zyra','Viktor','Orianna','Annie','Akali','Aurora','Hwei','Mel','Kassadin','Sylas','Vladimir','Karthus','Veigar','Vex','Lissandra','Malzahar','Lillia','Rumble','Gwen','Elise','Nidalee','Zoe','Cassiopeia','AurelionSol','Taliyah','Mordekaiser','Locke']);
+  const AP_BURST_SET = new Set(['Syndra','Leblanc','Ahri','Diana','Fizz','Ekko','Evelynn','Katarina','Lux','Xerath','Brand','Zyra','Viktor','Orianna','Annie','Akali','Aurora','Hwei','Mel','Kassadin','Sylas','Gragas','Vladimir','Karthus','Veigar','Vex','Lissandra','Malzahar','Lillia','Rumble','Gwen','Elise','Nidalee','Zoe','Cassiopeia','AurelionSol','Taliyah','Mordekaiser','Kennen','Fiddlesticks','Neeko','Swain','Galio','Ziggs','Locke']);
   const AD_ASSASSIN_SET = new Set(['Zed','Talon','Qiyana','Rengar','Khazix','Naafiri','Pyke','Vi','JarvanIV','Nocturne','Kayn','Camille','Yone','Yasuo','Draven','Pantheon','Ambessa','Briar','LeeSin','RekSai','Viego','Tryndamere','MasterYi','Samira','Tristana']);
   // Strictly cleansable hard CC (excludes knockups like Vi/Alistar/Malphite and suppressions like Malzahar/Warwick/Skarner/Mordekaiser)
   const CLEANSE_CC_SET = new Set(['Leona','Ashe','Varus','Sejuani','Lissandra','TwistedFate','Annie','Lux','Morgana','Elise','Amumu','Lulu','Zoe','Vex','Ahri','Seraphine','Rell','Pantheon','Renekton','Braum','Fiddlesticks','Syndra','Nami','Zyra','Hwei','Mel','Neeko','Veigar','Ryze','Taric','Shen','Rammus','Irelia','Cassiopeia','Swain','Jhin']);
   const SUPPRESSION_SET = new Set(['Malzahar','Warwick','Skarner','Mordekaiser']);
   const ARMOR_STACKER_SET = new Set(['Malphite','Rammus','Ornn','KSante','Taric','Sion','Sejuani','Poppy','Leona','Braum','Amumu','Maokai','Shen','TahmKench','Nautilus','Rell','Skarner']);
+  // Champions that cancel dashes/jumps mid-air or brutally punish dash-in ADCs (Tristana W, Samira E, Nilah E)
+  const ANTI_DASH_SET = new Set(['Poppy','Gragas','Taliyah','Vex','Alistar','Janna','Thresh','Cassiopeia','Singed','Sylas','Milio','Lulu','Braum','Draven','Rell','Nautilus','Pantheon','Maokai','Sejuani','Azir','LeeSin','XinZhao']);
 
   /* =========================================================================
    * 4. CLEAN LUCIDE SVG ICONS (ZERO EMOJIS!)
@@ -673,36 +677,36 @@
   }
 
   /* =========================================================================
-   * 8. MASTER DRAFT AI: 15-SIGNAL RADAR + DIRECT MATCHUPS + ALLY CONTEXT
+   * 8. MASTER DRAFT AI: 16-SIGNAL RADAR + ANTI-DASH + DIRECT MATCHUPS
    * ========================================================================= */
   const DIRECT_MATCHUPS = {
     Xayah: {
-      strong: ['Vi','JarvanIV','Nocturne','Rengar','Zed','Camille','Diana','Hecarim','Kaisa','Samira','Tristana','Lucian','Kalista','Nautilus','Leona','Rakan','Nilah'],
+      strong: ['Vi','JarvanIV','Nocturne','Rengar','Zed','Camille','Diana','Hecarim','Gragas','Sylas','Poppy','Alistar','Thresh','Rell','Malphite','Amumu','Briar','Viego','LeeSin','XinZhao','Kaisa','Samira','Tristana','Lucian','Kalista','Nautilus','Leona','Rakan','Nilah'],
       weak: ['Caitlyn','Varus','Xerath','Lux','Velkoz','Ziggs','Hwei','Ashe']
     },
     Caitlyn: {
-      strong: ['Vayne','Kaisa','Samira','Nilah','Sivir','Lucian','Kalista','Braum','Alistar','Taric','TahmKench','Smolder'],
-      weak: ['Tristana','Vi','Nocturne','JarvanIV','Zed','Rengar','Camille','Malphite','Hecarim']
+      strong: ['Vayne','Kaisa','Samira','Nilah','Sivir','Lucian','Kalista','Braum','Alistar','Taric','TahmKench','Smolder','Sylas','Jhin','Thresh','Leona','Nautilus','Pyke','Rell','Poppy'],
+      weak: ['Tristana','Vi','Nocturne','JarvanIV','Zed','Rengar','Camille','Malphite','Hecarim','Gragas','Khazix','Fizz','Akali']
     },
     Tristana: {
       strong: ['Caitlyn','Ezreal','Smolder','Jhin','KogMaw','Twitch','Ashe','Lux','Xerath','Sona','Soraka','Senna','Velkoz','Ziggs'],
-      weak: ['Ornn','Sion','Malphite','Poppy','Braum','Alistar','Lulu','Sejuani','Rammus','Nilah']
+      weak: ['Gragas','Sylas','Poppy','Taliyah','Vex','Thresh','Janna','Alistar','Braum','Lulu','Milio','Draven','Cassiopeia','Xayah','Nilah','Ornn','Sion','Malphite','Sejuani','Rammus']
     },
     Smolder: {
-      strong: ['Ornn','Sion','Chogath','DrMundo','Sejuani','Maokai','KSante','TahmKench','JarvanIV','Braum','Milio','Lulu','Soraka','Ezreal','Sivir','Vayne'],
-      weak: ['Draven','Lucian','Tristana','Kalista','Nautilus','Leona','Pyke','Blitzcrank','Caitlyn','Samira']
+      strong: ['Ornn','Sion','Chogath','DrMundo','Sejuani','Maokai','KSante','TahmKench','JarvanIV','Gragas','Poppy','Alistar','Braum','Thresh','Janna','Milio','Lulu','Soraka','Ezreal','Sivir','Vayne'],
+      weak: ['Draven','Lucian','Tristana','Kalista','Nautilus','Leona','Pyke','Blitzcrank','Caitlyn','Samira','Sylas','Vi','Nocturne','Zed','Hecarim']
     },
     Vayne: {
       strong: ['Ornn','Sion','Chogath','DrMundo','Sejuani','KSante','TahmKench','Mordekaiser','Sett','Darius','Garen','Sivir','Kaisa','Zac'],
-      weak: ['Caitlyn','Draven','Varus','Ashe','Lux','Xerath','Karma','Zyra','Lulu','Vi','Annie','Pantheon','TwistedFate','Nilah']
+      weak: ['Caitlyn','Draven','Varus','Ashe','Jhin','Lux','Xerath','Karma','Zyra','Lulu','Vi','Annie','Pantheon','TwistedFate','Nilah','Gragas','Sylas','Poppy','Vex','Taliyah']
     },
     Nilah: {
       strong: ['Samira','Draven','Vayne','Kalista','Jinx','Twitch','Ashe','Yasuo','Yone','Jax','MasterYi','Irelia','Tryndamere','Belveth','Tristana'],
-      weak: ['Caitlyn','Varus','Lux','Xerath','Karma','Zyra','Hwei','Ziggs','Xayah','Brand','Velkoz']
+      weak: ['Caitlyn','Varus','Lux','Xerath','Karma','Zyra','Hwei','Ziggs','Xayah','Brand','Velkoz','Gragas','Poppy','Taliyah','Vex','Janna','Sylas']
     },
     Samira: {
       strong: ['Ezreal','Jhin','MissFortune','Kaisa','Smolder','Lux','Xerath','Yuumi','Sona','Nami','Soraka','Twitch'],
-      weak: ['Vi','Alistar','Lulu','Leona','Nautilus','Lissandra','Malzahar','Pantheon','Poppy','Rell','Braum','Nilah','Xayah','Maokai','Annie']
+      weak: ['Vi','Alistar','Lulu','Leona','Nautilus','Lissandra','Malzahar','Pantheon','Poppy','Rell','Braum','Nilah','Xayah','Maokai','Annie','Gragas','Sylas','Taliyah','Vex','Janna','Thresh','Cassiopeia','Draven','Milio']
     }
   };
 
@@ -724,6 +728,7 @@
     if (CLEANSE_CC_SET.has(id)) tags.push('cleanse_cc');
     if (SUPPRESSION_SET.has(id)) tags.push('suppression');
     if (ARMOR_STACKER_SET.has(id)) tags.push('armor_stacker');
+    if (ANTI_DASH_SET.has(id)) tags.push('anti_dash');
     if (!isTank) tags.push('squishies');
     return tags;
   }
@@ -743,6 +748,7 @@
 
     const tankCount = triggers.tanks.length;
     const pokeCount = triggers.poke.length;
+    const heavyPokeCount = state.draft.enemyChampions.filter((id) => HEAVY_POKE_LANE_SET.has(id)).length;
     const earlyAllInCount = triggers.early_all_in.length;
     const meleeAaCount = triggers.melee_aa.length;
     const lowRangeCount = triggers.low_range.length;
@@ -750,10 +756,11 @@
     const apCount = triggers.ap_threat.length;
     const adAssassinCount = triggers.ad_assassin.length;
     const armorStackerCount = triggers.armor_stacker.length;
+    const antiDashCount = triggers.anti_dash.length;
 
     const autoFlags = {
       dive: triggers.dive.length >= 1,
-      poke: pokeCount >= 1,
+      poke: pokeCount >= 2 || (pokeCount === 1 && heavyPokeCount >= 1),
       tanks: tankCount >= 2,
       instant_cc: triggers.instant_cc.length >= 1,
       early_all_in: earlyAllInCount >= 1,
@@ -766,7 +773,8 @@
       ad_assassin: adAssassinCount >= 1,
       cleanse_cc: triggers.cleanse_cc.length >= 1,
       suppression: triggers.suppression.length >= 1,
-      armor_stacker: armorStackerCount >= 1
+      armor_stacker: armorStackerCount >= 1,
+      anti_dash: antiDashCount >= 1
     };
 
     const threats = {};
@@ -783,6 +791,7 @@
       apCount,
       adAssassinCount,
       armorStackerCount,
+      antiDashCount,
       enemyIds: [...state.draft.enemyChampions],
       hasAnyEnemyContext: state.draft.enemyChampions.length > 0 || state.draft.manualThreats.length > 0
     };
@@ -914,7 +923,7 @@
         }
       }
 
-      // 3. Ally Support Synergy
+      // 3. Ally Support Synergy & High-Elo Friction
       if (state.draft.allySupport) {
         const supMeta = SUPPORT_META[state.draft.allySupport];
         const supName = state.draft.allySupportChamp && state.championMap[state.draft.allySupportChamp]
@@ -922,13 +931,29 @@
           : null;
         const supDesc = supName ? `${supName} (${supMeta.short})` : `support de ${supMeta.label}`;
 
-        if (champ.synergies.includes(state.draft.allySupport)) {
+        const tristPeelFriction = champ.id === 'Tristana' && state.draft.allySupport === 'peel'
+          && (analysis.threats.anti_dash.active || analysis.threats.early_all_in.active || enemySet.has('Sylas'));
+
+        if (tristPeelFriction) {
+          const frictionNames = formatNames(
+            analysis.threats.anti_dash.triggeredBy.length ? analysis.threats.anti_dash.triggeredBy : analysis.threats.early_all_in.triggeredBy,
+            2
+          );
+          score -= 9;
+          reasons.push({
+            type: 'negative',
+            text: `Tristana + ${supDesc} pierde su pico de all-in frente a ${frictionNames || 'este draft'}: sin engage aliado no puedes saltar hacia delante`,
+            weight: 12
+          });
+        } else if (champ.synergies.includes(state.draft.allySupport)) {
           let bonus = 11;
           if (champ.id === 'Samira' && state.draft.allySupport === 'engage') bonus = 16;
           if (champ.id === 'Nilah' && state.draft.allySupport === 'peel') bonus = 15;
           if (champ.id === 'Caitlyn' && state.draft.allySupport === 'poke') bonus = 14;
           if ((champ.id === 'Smolder' || champ.id === 'Vayne') && state.draft.allySupport === 'peel') bonus = 13;
-          if (champ.id === 'Tristana' && state.draft.allySupport === 'engage') bonus = 14;
+          if (champ.id === 'Tristana' && state.draft.allySupport === 'engage') bonus = 15;
+          if (champ.id === 'Tristana' && state.draft.allySupport === 'peel') bonus = 5;
+          if (champ.id === 'Xayah' && state.draft.allySupport === 'peel' && (analysis.threats.dive.active || analysis.threats.anti_dash.active)) bonus = 14;
           score += bonus;
 
           const text =
@@ -938,7 +963,9 @@
                 ? `Gran sinergia con ${supDesc} para encadenar pasiva y all-in`
                 : champ.id === 'Caitlyn' && state.draft.allySupport === 'poke'
                   ? `Presión asfixiante en línea junto a ${supDesc}`
-                  : `Buena sinergia directa con ${supDesc}`;
+                  : champ.id === 'Xayah' && state.draft.allySupport === 'peel' && analysis.threats.dive.active
+                    ? `Dúo élite anti-dive junto a ${supDesc}: kiteo y contraataque imposibles de romper`
+                    : `Buena sinergia directa con ${supDesc}`;
           reasons.push({ type: 'positive', text, weight: bonus });
         } else {
           let penalty = 9;
@@ -973,7 +1000,7 @@
         }
         if (directLosses.length > 0) {
           const names = directLosses.map((eid) => state.championMap[eid]?.name || eid);
-          const pen = Math.min(20, directLosses.length * 8);
+          const pen = Math.min(22, directLosses.length * 8);
           score -= pen;
           reasons.push({
             type: 'negative',
@@ -987,7 +1014,8 @@
       for (const threatKey of EDITABLE_THREAT_KEYS) {
         const detail = analysis.threats[threatKey];
         if (!detail || !detail.active) continue;
-        const mult = detail.count >= 3 ? 1.32 : detail.count === 2 ? 1.15 : 1.0;
+        let mult = detail.count >= 3 ? 1.32 : detail.count === 2 ? 1.15 : 1.0;
+        if (threatKey === 'poke' && detail.count === 1 && !detail.isManual) mult = 0.65;
 
         if (champ.strongAgainst.includes(threatKey)) {
           let base = 12;
@@ -1022,7 +1050,41 @@
         }
       }
 
-      // 6. Signature High-Elo Micro-Interactions
+      // 6. Anti-Dash / Knockdown Counter-Check (Gragas, Poppy, Taliyah, Vex, Sylas, Thresh, Janna, Alistar...)
+      if (analysis.threats.anti_dash.active) {
+        const antiNames = formatNames(analysis.threats.anti_dash.triggeredBy, 3);
+        const adCount = analysis.antiDashCount;
+        if (champ.id === 'Tristana') {
+          const pen = adCount >= 2 ? 25 : 13;
+          score -= pen;
+          const msg = `${antiNames} cortan tu salto W en el aire y castigan cada all-in: trampa para Tristana`;
+          reasons.push({ type: 'negative', text: msg, weight: pen + 4 });
+          if (adCount >= 2 && !hardAvoid) {
+            hardAvoid = true;
+            hardAvoidReason = `${antiNames} anulan tu salto W en el aire y te impiden ejecutar el all-in de Tristana.`;
+          }
+        } else if (champ.id === 'Samira') {
+          const pen = adCount >= 2 ? 22 : 14;
+          score -= pen;
+          reasons.push({ type: 'negative', text: `${antiNames} cortan tu entrada E y tu definitiva`, weight: pen + 3 });
+        } else if (['Nilah','Lucian','Kalista','Zeri'].includes(champ.id)) {
+          const pen = adCount >= 2 ? 16 : 9;
+          score -= pen;
+          reasons.push({ type: 'negative', text: `${antiNames} castigan tu movilidad y entradas cortas`, weight: pen });
+        } else if (champ.id === 'Xayah') {
+          const gain = adCount >= 2 ? 12 : 7;
+          score += gain;
+          reasons.push({ type: 'positive', text: `Tu R y tus plumas castigan a ${antiNames} cada vez que intentan acercarse`, weight: gain + 2 });
+        }
+      }
+
+      // 7. Signature High-Elo Micro-Interactions
+      if (enemySet.has('Sylas') && ['Lulu','Alistar','Rakan','Sona','Seraphine','Nami','Taric','Renata'].includes(state.draft.allySupportChamp) && ['Tristana','Samira','Nilah'].includes(champ.id)) {
+        const supChampName = state.championMap[state.draft.allySupportChamp]?.name || 'tu support';
+        score -= 7;
+        reasons.push({ type: 'negative', text: `Sylas roba la R de ${supChampName} y gira cualquier entrada tuya cuerpo a cuerpo`, weight: 9 });
+      }
+
       if (champ.id === 'Smolder' && enemySet.has('JarvanIV')) {
         score += 10;
         if (!analysis.threats.tanks.active) {
@@ -1036,7 +1098,7 @@
         reasons.push({ type: 'positive', text: 'El rival carece de CC instantáneo para cancelar tu R: ventana perfecta de snowball', weight: noCcBonus });
       }
 
-      if (champ.id === 'Tristana' && analysis.threats.heavy_heal.active && enemySet.has('Soraka')) {
+      if (champ.id === 'Tristana' && analysis.threats.heavy_heal.active && enemySet.has('Soraka') && !analysis.threats.anti_dash.active) {
         score += 7;
         reasons.push({ type: 'positive', text: 'All-in explosivo sobre Soraka antes de que pueda sostener peleas largas', weight: 7 });
       }
@@ -1616,11 +1678,197 @@
     return { styleLabel: 'Crítico Carry Estándar', starter, boots, earlyBuy, items, buildNotes };
   }
 
+  const KEY_SPELLS_DB = {
+    Gragas:       { spell: 'E + R',      tip: 'Su Barrigazo (E) corta saltos en el aire (W de Tristana) y su R te desplaza al medio de su equipo. Guarda R/Flash.' },
+    Sylas:        { spell: 'E2 + W',     tip: 'Juega detrás de minions para bloquear las cadenas E2; corta su curación brutal de W con Verdugo y vigila qué R aliada roba.' },
+    Jhin:         { spell: '4º tiro + W',tip: 'Respeta su 4º disparo en tradeos cortos y muévete perpendicular si te marcan para esquivar la raíz de su W.' },
+    Poppy:        { spell: 'W + E',      tip: 'Su W cancela TODOS los dashes y te stunea; no te pegues a paredes por su E.' },
+    Taliyah:      { spell: 'W + E',      tip: 'Sus piedras E te stunean si dasheas encima; nunca saltes sobre la alfombra de rocas.' },
+    Vex:          { spell: 'Pasiva + R', tip: 'Cuando tenga barra roja (Miedo), cualquier dash tuyo reduce su CD y te corta el combo.' },
+    Vi:           { spell: 'Q + R',      tip: 'Su R es imparable y no se limpia con Limpiar; guarda Xayah R para el impacto final o posiciónate fuera de su rango.' },
+    JarvanIV:     { spell: 'E-Q + R',    tip: 'Guarda Flash o dash para salir de su Cataclismo (R) y no camines en línea recta frente a su E-Q.' },
+    Nocturne:     { spell: 'R + E',      tip: 'En cuanto se apague la pantalla, pégate a tu support; no farmees solo una oleada lateral.' },
+    Malzahar:     { spell: 'R (Supresión)', tip: 'Limpiar NO quita su R: exige Fajín de mercurio (1300g) tras tu 2º ítem y respeta su rango de Flash+R.' },
+    Mordekaiser:  { spell: 'R (Supresión)', tip: 'No se limpia con Limpiar; si te busca en peleas, compra Fajín o quédate atrás de tu frontline.' },
+    Warwick:      { spell: 'R + E',      tip: 'Su R es supresión (Limpiar no sirve); corta curaciones con Verdugo y esquiva su salto lateralmente.' },
+    Skarner:      { spell: 'R + E',      tip: 'Su R es supresión en área; nunca te juntes con aliados y ten Fajín si te enfoca.' },
+    Leona:        { spell: 'E + R',      tip: 'No camines a rango de E sin minion/peel; guarda Limpiar para su stun Q o el centro de su R.' },
+    Nautilus:     { spell: 'Q + R',      tip: 'Mantén minions entre ambos; su R es derribo aéreo (no se limpia), así que respeta el seguimiento.' },
+    Thresh:       { spell: 'Q + E',      tip: 'Su E (Despellejar) cancela saltos como W de Tristana; exige ver su E gastada antes de comprometerte.' },
+    Alistar:      { spell: 'W + Q',      tip: 'Derribo aéreo instantáneo imposible de limpiar; su combo corta saltos y cancela la R de Samira.' },
+    Blitzcrank:   { spell: 'Q (Gancho)', tip: 'Detrás de la oleada siempre; si falla Q tienes 15 segundos de ventana total para castigar.' },
+    Pyke:         { spell: 'Q + E + R',  tip: 'Esquiva gancho cargando detrás de minions y guarda Flash/dash para su X de ejecución (R).' },
+    Rell:         { spell: 'W + R',      tip: 'No te agrupes en pasillos estrechos; guarda movilidad para salir de su atracción.' },
+    Rakan:        { spell: 'R + W',      tip: 'Su R+W es instantáneo; guarda Limpiar/Flash para el encanto de la R antes de que conecte W.' },
+    Janna:        { spell: 'Q + R',      tip: 'Tornado y R cortan cualquier salto o entrada; no te lances hacia ella hasta ver su Q gastada.' },
+    Lulu:         { spell: 'W (Polimorfia)', tip: 'Su W instantánea arruina cualquier all-in; no saltes encima si tiene Polimorfia disponible.' },
+    Braum:        { spell: 'Pasiva + E', tip: 'Si te aplica 1 marca, retrocede antes del 4º golpe; su escudo bloquea tu ráfaga inicial.' },
+    Soraka:       { spell: 'W + E',      tip: 'Corta curas (800g) obligatorio; no pelees sobre su silencio (E) y enfócala a ella antes que al ADC.' },
+    Ashe:         { spell: 'R (Flecha)', tip: 'Guarda Limpiar exclusivamente para su flecha R en línea y en peleas.' },
+    Caitlyn:      { spell: 'Trampas + E-Q', tip: 'Nunca pises trampas en arbustos/torre; castígala cuando falle su red (E).' },
+    Lux:          { spell: 'Q (Raíz)',   tip: 'Si conecta Q te borra con E+R; guarda Limpiar o esquiva en diagonal.' },
+    Morgana:      { spell: 'Q (3s raíz)',tip: 'Detrás de minions siempre; guarda Limpiar si entra su Q.' },
+    Draven:       { spell: 'Q + E',      tip: 'No hagas all-in nivel 1-3 sin ventaja numérica; su E corta dashes en el aire.' },
+    Lucian:       { spell: 'E + Pasiva', tip: 'Respeta su pico nivel 2-3 y 1er ítem; castígalo cuando gaste su E.' },
+    Kaisa:        { spell: 'W + R',      tip: 'No pelees aislado (su Q concentrada borra a 1 objetivo); bloquea su W detrás de minions.' },
+    Samira:       { spell: 'W + R',      tip: 'Guarda habilidades clave hasta que gaste el muro de viento (W) y corta su R con CC.' },
+    Nilah:        { spell: 'W (Esquiva AA)', tip: 'Mientras tenga el velo W activo NO gastes autoataques; retrocede 2.25s y vuelve a golpear.' },
+    Varus:        { spell: 'R + Q',      tip: 'Guarda Limpiar para su R y no te juntes con aliados para evitar que se propague.' },
+    Ezreal:       { spell: 'Q + E',      tip: 'Juega detrás de oleada; si gasta su E agresivo hacia delante, castígalo de inmediato.' },
+    Jinx:         { spell: 'Pasiva (Reset)', tip: 'No regales bajas en peleas: un solo reset suyo con pasiva gira la teamfight entera.' },
+    Twitch:       { spell: 'Q + R',      tip: 'Si desaparece del mapa, asume emboscada en sigilo; guarda Pink Ward y defensivo para su apertura con R.' },
+    Vayne:        { spell: 'E (Condena)',tip: 'Nunca te pegues a muros ni bordes de torre.' },
+    Zed:          { spell: 'R + W',      tip: 'Al salir de su R aparece siempre detrás de ti: prepara tu CC/plumas/Extenuación en ese instante.' },
+    Talon:        { spell: 'R + Flanqueo', tip: 'Controla visión en muros laterales; Extenuación o Ángel de la guarda anulan su burst.' },
+    Qiyana:       { spell: 'R (Muro)',   tip: 'Evita pelear pegado a paredes o río donde su R stunea a todo el equipo.' },
+    Rengar:       { spell: 'R (Sigilo)', tip: 'Al ver los ojos sobre tu cabeza, pégate a tu support; Ángel/Arcoescudo o Extenuación le cortan el oneshot.' },
+    Khazix:       { spell: 'Q aislada',  tip: 'Pégate a minions o a tu support para quitarle el daño de aislamiento.' },
+    Fizz:         { spell: 'R (Tiburón)',tip: 'Guarda Flash/dash para esquivar el pez; no camines por zonas sin visión.' },
+    Akali:        { spell: 'E + R2',     tip: 'Si te marca con E1, prepara tu R/peel para cuando vuele hacia ti.' },
+    Katarina:     { spell: 'Dagas + R',  tip: 'Nunca pises sus dagas del suelo y guarda tu push/CC para cortar su R.' },
+    Syndra:       { spell: 'E (Stun)',   tip: 'Su combo E+R te borra si te stunea; Fauces de Malmortius + respetar ángulo de esferas.' },
+    Ahri:         { spell: 'E (Encanto)',tip: 'Esquiva el encanto detrás de minions o ten Limpiar listo.' },
+    Lissandra:    { spell: 'E + R',      tip: 'Limpiar quita su R sobre ti; no te acerques al rastro de su garra E.' },
+    TwistedFate:  { spell: 'W (Carta amarilla)', tip: 'Limpiar instantáneo sobre la carta amarilla y vigila el minimapa desde nivel 6.' },
+    Annie:        { spell: 'Flash + R',  tip: 'Vigila su barra de 4 cargas de stun; Limpiar + Fauces evitan el oneshot.' },
+    Veigar:       { spell: 'E (Jaula)',  tip: 'Si quedas dentro, muévete en el centro sin tocar los bordes y esquiva su W.' },
+    Xerath:       { spell: 'E + Poke',   tip: 'Botas temprano + Escudo de Doran; esquiva en perpendicular fuera de la oleada.' },
+    Brand:        { spell: 'R (Rebote)', tip: 'Sepárate de tus aliados cuando lance su R para evitar rebotes y pasiva.' },
+    Zyra:         { spell: 'E + Plantas',tip: 'Esquiva su raíz E en diagonal y limpia semillas antes de tradear.' },
+    Karma:        { spell: 'R + Q',      tip: 'No te pares pegado a minions magos donde su R-Q te golpea en área.' },
+    Hwei:         { spell: 'EQ / EE',    tip: 'Respeta su miedo en línea recta (EQ) y no camines en pasillos estrechos.' },
+    Sejuani:      { spell: 'R (Boleadora)', tip: 'Guarda Limpiar para su R y no te quedes a rango de su Q+Flash.' },
+    Amumu:        { spell: 'Q + R',      tip: 'Detrás de minions contra Q y separados en teamfight para no comeros su R en grupo.' },
+    Malphite:     { spell: 'R (Imparable)', tip: 'Mantén el dedo en Flash o Xayah R en TODO momento cuando esté en rango de visión.' },
+    Ornn:         { spell: 'R (Carnero)',tip: 'Guarda movilidad para esquivar la 2ª activación del carnero y compra penetración temprano.' },
+    Sion:         { spell: 'Q + R',      tip: 'Guarda dash para salir de su Q cargada y prioriza penetración % de armadura.' },
+    DrMundo:      { spell: 'R (Curación)', tip: 'Llamada del verdugo (800g) obligatorio y quítale su pasiva antes de gastar CC.' },
+    Vladimir:     { spell: 'E + Flash + R', tip: 'Corta curas obligatorio y respeta su rango de Flash cuando tenga la Q roja cargada.' },
+    Aatrox:       { spell: 'Q3 + Curación', tip: 'Corta curas temprano y guarda movilidad para salir de las puntas de Q2/Q3 y cadenas W.' },
+    Swain:        { spell: 'E + R',      tip: 'Sal del rango de su R para cortársela en vez de pelearle dentro; corta curas obligatorio.' },
+    Yone:         { spell: 'Q3 + R',     tip: 'Vigila sus 2 cargas de viento (Q3) y guarda movilidad lateral para su R.' },
+    Yasuo:        { spell: 'W (Muro)',   tip: 'No descargues tu daño contra su muro de viento; reposiciónate lateralmente primero.' },
+    Hecarim:      { spell: 'E + R',      tip: 'No avances sin visión en río; guarda tu R/peel para cuando te atraviese con miedo de R.' },
+    Camille:      { spell: 'E + R',      tip: 'No te pegues a muros donde gana rango con E; pide peel cuando te encierre en su R.' },
+    LeeSin:       { spell: 'Q + R (Insec)', tip: 'Detrás de minions contra su Q y cuidado con flanqueos de Ward+R.' },
+    Pantheon:     { spell: 'W (Stun)',   tip: 'Su W es point-and-click: mantén distancia máxima y ten Limpiar/peel listo.' },
+    Briar:        { spell: 'R + W',      tip: 'Esquiva el proyectil global de su R y compra corta curas temprano.' },
+    Diana:        { spell: 'Q + E + R',  tip: 'Si esquivas su media luna Q pierde el reset de E; sepárate para no comerte R en área.' },
+    Ekko:         { spell: 'W + R',      tip: 'No camines sobre su sombra trasera (donde reaparece su R) ni dentro del círculo de su W.' },
+    Irelia:       { spell: 'E + Minions bajos', tip: 'Nunca camines junto a minions con poca vida (son su dash gratis) y esquiva la línea de su E.' },
+    Jax:          { spell: 'E (Contraataque)', tip: 'Deja de autoataquear durante sus 2 segundos de giro E y kitea hacia atrás.' },
+    Darius:       { spell: 'E (Atracción)', tip: 'Nunca entres a su rango de gancho E ni dejes que acumule 5 hemorragias.' },
+    Sett:         { spell: 'W (Daño verdadero)', tip: 'Sal del centro blanco de su W (donde hace daño verdadero) hacia un costado.' },
+    Renekton:     { spell: 'Flash + W',  tip: 'Respeta su barra roja de furia: su W potenciada te stunea y borra en 1 segundo.' },
+    KSante:       { spell: 'W + R',      tip: 'No pelees cerca de muros donde su R te secuestra al otro lado.' },
+    Yuumi:        { spell: 'Curación/Escudos', tip: 'Corta curas (800g) temprano y castiga su poca presión antes de nivel 6.' }
+  };
+
+  function buildMatchGameplan(champId, analysis) {
+    const enemySet = new Set(analysis.enemyIds);
+    const supArch = state.draft.allySupport;
+    const supChamp = state.draft.allySupportChamp && state.championMap[state.draft.allySupportChamp]
+      ? state.championMap[state.draft.allySupportChamp].name
+      : (supArch ? SUPPORT_META[supArch].short : 'tu support');
+    const antiDashNames = formatNames(analysis.threats.anti_dash.triggeredBy, 3);
+    const diveNames = formatNames(analysis.threats.dive.triggeredBy, 3);
+    const heavyPoke = analysis.threats.poke.active && (analysis.pokeCount >= 2 || analysis.threats.poke.isManual);
+    const heavyTanks = analysis.threats.tanks.active || analysis.tankCount >= 2;
+
+    let stance = 'Control y Escalado';
+    let trapWarning = null;
+    let laneRule = '';
+    let fightRule = '';
+
+    // Detect specific high-elo draft traps (so even if locked in, player knows HOW not to int!)
+    const isDashCommit = ['Tristana','Samira','Nilah','Lucian','Kalista'].includes(champId);
+    if (isDashCommit && analysis.threats.anti_dash.active) {
+      trapWarning = `${antiDashNames} cortan tus saltos/entradas en el aire. NO inicies tú saltando hacia delante: espera a que gasten su CC o úsalo solo para escapar.`;
+    }
+    if (enemySet.has('Sylas') && ['Lulu','Alistar','Rakan','Sona','Seraphine','Nami','Taric','Renata'].includes(state.draft.allySupportChamp)) {
+      const sylasNote = `Sylas puede robar la R de ${supChamp} y girar cualquier pelea cuerpo a cuerpo: no te lances encima sin ver su E2 y W gastadas.`;
+      trapWarning = trapWarning ? `${trapWarning} ${sylasNote}` : sylasNote;
+    }
+    if (analysis.threats.suppression.active) {
+      const supNames = formatNames(analysis.threats.suppression.triggeredBy, 2);
+      const qssNote = `Supresión de ${supNames}: Limpiar NO sirve; mantén distancia máxima hasta tener Fajín (1300g).`;
+      trapWarning = trapWarning ? `${trapWarning} ${qssNote}` : qssNote;
+    }
+
+    if (champId === 'Tristana') {
+      if (analysis.threats.anti_dash.active || (supArch === 'peel' && (analysis.threats.early_all_in.active || analysis.threats.dive.active))) {
+        stance = 'Disciplina · W solo defensiva';
+        laneRule = `Con ${supChamp} frente a ${antiDashNames || diveNames || 'amenazas de corte'}, NO saltes con W hacia delante. Farmea seguro, pokea con E cuando fallen habilidades y usa W únicamente hacia atrás.`;
+        fightRule = 'Juega como tiradora front-to-back aprovechando tu rango escalado por nivel. Guarda W y R para repeler al que te entre; solo salta a rematar cuando ya no quede CC enemigo.';
+      } else {
+        stance = 'All-in Nivel 2–3 · Snowball';
+        laneRule = `Busca el nivel 2 antes que el rival${supArch === 'engage' ? ` junto a ${supChamp}` : ''}: salta con W+E solo cuando el support rival falle su CC principal o queden sin Flash.`;
+        fightRule = 'Aplica E completa sobre objetivos blandos o torres para acelerar placas; encadena resets de W solo cuando la baja esté asegurada.';
+      }
+    } else if (champId === 'Xayah') {
+      stance = analysis.threats.dive.active ? 'Anti-Dive · Counter-Engage' : 'Control de Espacio';
+      laneRule = heavyPoke
+        ? 'Aguanta los primeros niveles sin perder vida gratis, empuja oleadas con Q+E para resetear y busca ventana de all-in con nivel 6.'
+        : `Deja que ${diveNames || 'los rivales'} quieran iniciar: coloca plumas hacia atrás mientras kiteas y guarda tu R exclusivamente para anular su combo mortal.`;
+      fightRule = `NO gastes R por daño: guárdala como botón de inmunidad contra ${diveNames || 'el engage enemigo'}, tira plumas al caer y enraíza con E para ganar la pelea al contraataque.`;
+    } else if (champId === 'Caitlyn') {
+      stance = 'Prioridad de Línea · Placas';
+      laneRule = 'Abusa tus 650 de rango desde la 1ª oleada, presiona bajo torre para sacar placas y coloca trampas (W) en tus pies o donde aterrice cualquier melee enemigo.';
+      fightRule = analysis.threats.dive.active
+        ? `Coloca trampas defensivas alrededor tuyo y pega siempre al objetivo más cercano; guarda Red (E) solo para alejarte de ${diveNames}.`
+        : 'Asedia objetivos controlando pasillos con línea de trampas (W) antes de que salga Dragón o Barón.';
+    } else if (champId === 'Smolder') {
+      stance = 'Farmear 225 Cargas · Late 1v9';
+      laneRule = 'Tu única prioridad es farmear cargas de Q sin morir (golpea minions + campeones). Nunca fuerces 2v2 arriesgados antes del 1er ítem; guarda E para cruzar muros si gankean.';
+      fightRule = 'Pega seguro desde rango medio con Q+W, desgasta tanques con la quemadura de 225 cargas y reserva tu E para recolocarte lejos de amenazas.';
+    } else if (champId === 'Vayne') {
+      stance = 'Supervivencia → Kiteo 1v9';
+      laneRule = 'No regales vida por 1 minion: cede prio si hace falta, prioriza XP y farmeo bajo torre hasta cerrar Hoja del rey arruinado + nivel 6.';
+      fightRule = 'Usa R+Q (sigilo de 1s) para descolocar a quienes te enfoquen y pega siempre al tanque/bruiser más cercano sin entrar a rango de CC.';
+    } else if (champId === 'Nilah') {
+      stance = 'Paciencia Lv 1–2 → All-in Lv 3/6';
+      laneRule = `Aprovecha la XP extra de tu pasiva para subir antes a nivel 2/3 y 6 junto a ${supChamp}. Activa W justo cuando el ADC o melee rival empiece a autoataquearte.`;
+      fightRule = 'Entra en segundo tiempo (nunca primera sin Flash) tras el engage principal; combina E+R para agrupar rivales y sostenerte con tus curaciones.';
+    } else if (champId === 'Samira') {
+      stance = 'Paciencia → R de Limpieza';
+      laneRule = 'Sube estilo desde lejos con Q y AA; solo entra con E cuando tu support conecte CC y hayas verificado que el enemigo gastó su corte de definitiva.';
+      fightRule = 'Espera 2-3 segundos al inicio de la pelea a que gasten sus stuns clave, bloquea proyectiles críticos con W y entra a limpiar con R + resets de E.';
+    } else {
+      stance = heavyTanks ? 'Front-to-Back · DPS Sostenido' : 'Posicionamiento Carry';
+      laneRule = 'Mantén control de oleada, respeta el nivel 2 enemigo y prioriza farm consistente y placas seguras sin regalar muertes al jungla rival.';
+      fightRule = 'Pega siempre al objetivo más seguro que puedas golpear sin exponerte; guarda Flash y tu hechizo defensivo para la habilidad clave del rival.';
+    }
+
+    // Build list of enemy key abilities to respect (up to 5 selected enemies)
+    const watchSpells = [];
+    for (const eid of analysis.enemyIds) {
+      const info = KEY_SPELLS_DB[eid];
+      const name = (state.championMap[eid] && state.championMap[eid].name) || eid;
+      if (info) {
+        watchSpells.push({ id: eid, name, spell: info.spell, tip: info.tip });
+      } else {
+        const c = state.championMap[eid];
+        const t = getChampThreats(eid, c);
+        const fallbackTip = t.includes('dive')
+          ? 'Amenaza de entrada directa: guarda tu movilidad/defensivo hasta ver su engage gastado.'
+          : t.includes('poke')
+            ? 'Daño a distancia: esquiva en diagonal fuera de la oleada y respeta su rango.'
+            : t.includes('tanks')
+              ? 'Frontline dura: mantén distancia de su CC y prioriza penetración % de armadura.'
+              : 'Respeta sus enfriamientos clave antes de avanzar a pegar.';
+        watchSpells.push({ id: eid, name, spell: 'Control', tip: fallbackTip });
+      }
+    }
+
+    return { stance, trapWarning, laneRule, fightRule, watchSpells };
+  }
+
   function buildCarryLoadout(champId, analysis) {
     return {
       spells: computeSummonerSpells(champId, analysis),
       runes: computeStrictRunes(champId, analysis),
-      build: computeAdaptiveBuild(champId, analysis)
+      build: computeAdaptiveBuild(champId, analysis),
+      gameplan: buildMatchGameplan(champId, analysis)
     };
   }
 
@@ -1836,7 +2084,7 @@
 
   function renderCarryLoadout(loadout, compact = false) {
     if (!loadout) return '';
-    const { spells, runes, build } = loadout;
+    const { spells, runes, build, gameplan } = loadout;
     const primaryTreeMeta = RUNE_TREES_DB[runes.primaryTree] || { ring: 'border-[#C8AA6E]/55', text: 'text-[#D8BD85]' };
     const secondaryTreeMeta = RUNE_TREES_DB[runes.secondaryTree] || { ring: 'border-[#C8AA6E]/55', text: 'text-[#D8BD85]' };
     const tagTone = (tag) => {
@@ -2045,6 +2293,55 @@
             <strong class="text-[#C8AA6E]">Criterio estricto:</strong> ${esc(runes.strictTip)}
           </p>
         </div>
+
+        <!-- Row 4: Master Tactical Gameplan (Lane + Win Condition + Enemy Key Spells to Respect) -->
+        ${gameplan ? `
+          <div class="rounded-lg bg-[#151922] border border-[#232936] p-3.5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#C8AA6E]">
+                ${ICONS.target}
+                <span>Plan de Partida (Cómo Carrear Sin Morir)</span>
+              </div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#0F131B] border border-[#232936] text-[#9AA4B8]">${esc(gameplan.stance)}</span>
+            </div>
+
+            ${gameplan.trapWarning ? `
+              <div class="rounded-lg bg-[#1A1115] border border-[#4A252C] px-3 py-2 flex items-start gap-2 text-xs text-[#E8B7BC] leading-snug">
+                <span class="text-[#DF7A82] mt-0.5 shrink-0">${ICONS.alertTri}</span>
+                <span><strong class="text-[#F09BA3]">Trampa del draft:</strong> ${esc(gameplan.trapWarning)}</span>
+              </div>
+            ` : ''}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="rounded-lg bg-[#0F131B] border border-[#1E2430] p-2.5 space-y-1">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-[#D8BD85] block">Fase de Líneas (Niveles 1–6)</span>
+                <p class="text-[11px] text-[#CFD6E3] leading-relaxed">${esc(gameplan.laneRule)}</p>
+              </div>
+              <div class="rounded-lg bg-[#0F131B] border border-[#1E2430] p-2.5 space-y-1">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-[#D8BD85] block">Regla en Teamfight</span>
+                <p class="text-[11px] text-[#CFD6E3] leading-relaxed">${esc(gameplan.fightRule)}</p>
+              </div>
+            </div>
+
+            ${gameplan.watchSpells && gameplan.watchSpells.length > 0 ? `
+              <div class="space-y-1.5 pt-1 border-t border-[#1E2430]">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-[#8C96AA] block">Habilidades rivales clave que te matan (qué respetar)</span>
+                <div class="space-y-1.5">
+                  ${gameplan.watchSpells.map((w) => `
+                    <div class="rounded-md bg-[#0F131B] border border-[#1E2430] px-2.5 py-1.5 flex items-start gap-2.5">
+                      ${renderAvatar(w.id, 'xs', 'mt-0.5')}
+                      <div class="min-w-0 flex-1 text-[11px] leading-snug">
+                        <span class="font-semibold text-[#F1F3F8]">${esc(w.name)}</span>
+                        <span class="mx-1.5 px-1.5 py-0.5 rounded bg-[#1B202C] border border-[#2B3344] text-[10px] font-semibold text-[#C8AA6E]">${esc(w.spell)}</span>
+                        <span class="text-[#B5BECE]">${esc(w.tip)}</span>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        ` : ''}
       </div>
     `;
   }
@@ -2237,7 +2534,7 @@
             <span class="text-[#7D879B] absolute left-3 pointer-events-none">${ICONS.search}</span>
             <input id="enemy-search-input" data-search-input="enemy" type="text" autocomplete="off"
               value="${esc(state.searchUI.enemyQuery)}" ${enemyFull ? 'disabled' : ''}
-              placeholder="${enemyFull ? 'Equipo enemigo completo (5/5)' : 'Buscar cualquier campeón enemigo (173)...'}"
+              placeholder="${enemyFull ? 'Equipo enemigo completo (5/5)' : 'Buscar rival (tecla / + Enter para meter en 3s)...'}"
               class="w-full bg-[#0F131B] border border-[#232936] hover:border-[#2E3647] focus:border-[#C8AA6E] focus:outline-none rounded-lg pl-9 pr-9 py-2 text-sm text-[#E6E9F0] placeholder:text-[#667085] disabled:opacity-50" />
             ${state.searchUI.enemyQuery ? `<button type="button" data-search-clear="enemy" class="absolute right-2.5 p-1 text-[#7D879B] hover:text-[#E6E9F0] cursor-pointer">${ICONS.x}</button>` : ''}
           </div>
@@ -2301,7 +2598,7 @@
             <div class="flex flex-wrap gap-1.5">
               ${autoSignals.map((sig) => `
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#181D28] border border-[#2B3344] text-[11px] text-[#D7DCE7]">
-                  <span class="font-medium ${sig.key === 'heavy_heal' ? 'text-[#49B88E]' : sig.key === 'suppression' ? 'text-[#DF848B]' : 'text-[#C8AA6E]'}">${esc(THREAT_LABELS[sig.key])}:</span>
+                  <span class="font-medium ${sig.key === 'heavy_heal' ? 'text-[#49B88E]' : (sig.key === 'suppression' || sig.key === 'anti_dash') ? 'text-[#DF848B]' : 'text-[#C8AA6E]'}">${esc(THREAT_LABELS[sig.key])}:</span>
                   <span class="text-[#9AA4B8]">${esc(sig.triggeredBy.slice(0, 3).join(', '))}</span>
                 </span>
               `).join('')}
@@ -3564,6 +3861,20 @@
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && state.modal) { state.modal = null; renderModal(); return; }
+    // Fast keyboard shortcut: press '/' anywhere in Draft view to jump straight to enemy search
+    if (e.key === '/' && !state.modal && state.activeTab === 'draft') {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+        const input = document.getElementById('enemy-search-input');
+        if (input && !input.disabled) {
+          e.preventDefault();
+          input.focus();
+          state.searchUI.enemyOpen = true;
+          updateEnemyDropdownInPlace();
+        }
+        return;
+      }
+    }
     if (!e.target.matches || !e.target.matches('[data-search-input="enemy"]')) return;
     const results = filterChampions(state.searchUI.enemyQuery, state.draft.enemyChampions);
     if (e.key === 'ArrowDown') {
@@ -3587,6 +3898,10 @@
       state.searchUI.enemyOpen = false;
       state.searchUI.enemyHighlight = 0;
       render();
+      if (state.draft.enemyChampions.length < 5) {
+        const nextInput = document.getElementById('enemy-search-input');
+        if (nextInput) nextInput.focus();
+      }
     } else if (e.key === 'Escape') {
       state.searchUI.enemyOpen = false;
       updateEnemyDropdownInPlace();
