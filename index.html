@@ -381,7 +381,9 @@
     userX: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" y1="8" x2="22" y2="13"/><line x1="22" y1="8" x2="17" y2="13"/></svg>',
     layers: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
     arrowRight: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
-    undo: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>'
+    undo: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>',
+    lock: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+    unlock: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>'
   };
 
   /* =========================================================================
@@ -541,9 +543,11 @@
       allyFrontline: true,
       allyFullAd: false,
       enemyChampions: [],
-      manualThreats: []
+      manualThreats: [],
+      lockedChampId: null
     },
     showSupportChamps: false,
+    showLockedOthers: false,
     topNotesOpen: false,
     expandedAlts: new Set(),
     confirmReset: false,
@@ -1102,7 +1106,7 @@
         else alternatives.push(scored[i]);
       }
     }
-    return { analysis, topPick, alternatives, avoid };
+    return { analysis, topPick, alternatives, avoid, scored };
   }
 
   function computePoolCoverage() {
@@ -1707,6 +1711,10 @@
     if (!found) return;
     snapshotForUndo();
     state.pool = state.pool.filter((c) => c.id !== champId);
+    if (state.draft.lockedChampId === champId) {
+      state.draft.lockedChampId = null;
+      state.showLockedOthers = false;
+    }
     savePool(state.pool);
     render();
     const name = (state.championMap[champId] && state.championMap[champId].name) || champId;
@@ -2331,14 +2339,28 @@
       </div>
     `;
 
-    // Step 3: Live Recommendations + Carry Loadout
+    // Step 3: Live Recommendations / Locked Match Pick + Carry Loadout
+    const lockedEval = state.draft.lockedChampId
+      ? (res.scored || []).find((item) => item.champion.id === state.draft.lockedChampId) || null
+      : null;
+    const isLocked = !!lockedEval;
+    const heroPick = isLocked ? lockedEval : res.topPick;
+
     let rightHtml = `
-      <div class="flex items-center justify-between px-0.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
         <div class="flex items-center gap-2">
           <span class="px-1.5 py-0.5 rounded bg-[#C8AA6E]/15 border border-[#C8AA6E]/35 text-[10px] font-bold text-[#C8AA6E] tabular-nums">03</span>
-          <h2 class="text-xs font-semibold uppercase tracking-wider text-[#E6E9F0]">Mejor Pick + Build Carry en Directo</h2>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-[#E6E9F0]">
+            ${isLocked ? 'Tu Pick Fijado · Build y Runas en Vivo' : 'Mejor Pick + Build Carry en Directo'}
+          </h2>
         </div>
-        <span class="text-xs text-[#737D91] tabular-nums">${state.pool.length} campeones evaluados</span>
+        ${isLocked ? `
+          <button type="button" data-unlock-champ="1"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium text-[#D8BD85] bg-[#151922] border border-[#C8AA6E]/45 hover:bg-[#1C212E] cursor-pointer transition-colors">
+            ${ICONS.unlock}
+            <span>Soltar pick</span>
+          </button>
+        ` : `<span class="text-xs text-[#737D91] tabular-nums">${state.pool.length} campeones evaluados</span>`}
       </div>
     `;
 
@@ -2352,8 +2374,38 @@
         </div>
       `;
     } else {
-      if (res.topPick) {
-        const tp = res.topPick;
+      // Quick-Lock Bar: 1-click lock any pool champion once picked in LoL
+      rightHtml += `
+        <div class="rounded-xl bg-[#151922] border ${isLocked ? 'border-[#C8AA6E]/50' : 'border-[#232936]'} px-3.5 py-2.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider ${isLocked ? 'text-[#C8AA6E]' : 'text-[#9AA4B8]'}">
+              ${isLocked ? ICONS.lock : ICONS.unlock}
+              <span>${isLocked ? 'Pick fijado para esta partida' : '¿Ya pickeaste en LoL? Fija tu campeón'}</span>
+            </div>
+            <span class="text-[11px] text-[#737D91]">
+              ${isLocked ? 'Ya no cambiará aunque añadas más rivales' : 'Bloquea tu ADC para seguir metiendo rivales'}
+            </span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${state.pool.map((c) => {
+              const dd = state.championMap[c.id];
+              const cname = dd ? dd.name : c.id;
+              const active = state.draft.lockedChampId === c.id;
+              return `
+                <button type="button" data-lock-champ="${esc(c.id)}"
+                  class="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-md border text-xs font-medium transition-colors cursor-pointer ${active ? 'bg-[#C8AA6E]/20 border-[#C8AA6E] text-[#F5F7FA]' : 'bg-[#0F131B] border-[#232936] text-[#B5BECE] hover:border-[#3A4458] hover:text-[#F1F3F8]'}">
+                  ${renderAvatar(c.id, 'xs', active ? 'border-[#C8AA6E]' : '')}
+                  <span>${esc(cname)}</span>
+                  ${active ? `<span class="text-[#C8AA6E]">${ICONS.lock}</span>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      if (heroPick) {
+        const tp = heroPick;
         const name = tp.dd ? tp.dd.name : tp.champion.id;
         const title = tp.dd ? tp.dd.title : '';
         const mono = getMonogram(name);
@@ -2362,8 +2414,8 @@
         const topLoadout = buildCarryLoadout(tp.champion.id, res.analysis);
 
         rightHtml += `
-          <article class="rounded-xl bg-[#151922] border border-[#C8AA6E]/45 overflow-hidden">
-            <div class="h-[2px] w-full bg-[#C8AA6E]/75"></div>
+          <article class="rounded-xl bg-[#151922] border ${isLocked ? 'border-[#C8AA6E]/80' : 'border-[#C8AA6E]/45'} overflow-hidden">
+            <div class="h-[2px] w-full ${isLocked ? 'bg-[#C8AA6E]' : 'bg-[#C8AA6E]/75'}"></div>
             <div class="grid grid-cols-1 sm:grid-cols-12">
               <div class="sm:col-span-4 relative min-h-[210px] sm:min-h-[265px] bg-[#0F131B] overflow-hidden border-b sm:border-b-0 sm:border-r border-[#232936]">
                 <div class="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-[#171C28] via-[#11151E] to-[#0B0E14]">
@@ -2375,6 +2427,12 @@
                 <img src="${esc(loadingUrl(tp.champion.id))}" alt="${esc(name)}" onerror="this.style.display='none'"
                   class="w-full h-full object-cover object-top absolute inset-0" />
                 <div class="absolute inset-0 bg-gradient-to-t from-[#0B0E14] via-[#0B0E14]/30 to-transparent"></div>
+                ${isLocked ? `
+                  <div class="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#0B0E14]/90 border border-[#C8AA6E]/70 text-[10px] font-bold uppercase tracking-wider text-[#E5CA8E]">
+                    ${ICONS.lock}
+                    <span>En partida</span>
+                  </div>
+                ` : ''}
                 <div class="absolute bottom-3 left-3 right-3">
                   <span class="inline-block text-[10px] font-semibold tracking-widest uppercase text-[#C8AA6E]">${esc(PRIORITY_META[tp.champion.priority].badge)}</span>
                   <h3 class="text-xl font-bold text-[#F5F7FA] leading-tight tracking-tight">${esc(name)}</h3>
@@ -2387,18 +2445,41 @@
                   <div class="space-y-2">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                       <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#C8AA6E]">
-                        ${ICONS.award}
-                        <span>${tp.score < 50 ? 'Mejor opción disponible (Draft difícil)' : 'Mejor Pick · Top 1'}</span>
+                        ${isLocked ? ICONS.lock : ICONS.award}
+                        <span>${isLocked ? 'Pick Fijado en Partida' : (tp.score < 50 ? 'Mejor opción disponible (Draft difícil)' : 'Mejor Pick · Top 1')}</span>
                       </div>
-                      <div class="inline-flex items-baseline gap-1 px-2.5 py-1 rounded-md bg-[#0F131B] border border-[#232936]">
-                        <span class="text-lg font-bold tabular-nums leading-none ${scoreColor}">${tp.score}</span>
-                        <span class="text-[11px] text-[#737D91] tabular-nums">/ 100</span>
+                      <div class="flex items-center gap-2">
+                        ${isLocked ? `
+                          <button type="button" data-unlock-champ="1"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#1B202C] hover:bg-[#232936] border border-[#323B4D] text-[11px] font-semibold text-[#D7DCE7] cursor-pointer transition-colors">
+                            ${ICONS.unlock}
+                            <span>Cambiar</span>
+                          </button>
+                        ` : `
+                          <button type="button" data-lock-champ="${esc(tp.champion.id)}"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#C8AA6E] hover:bg-[#D8BD85] text-[#0B0E14] text-[11px] font-bold cursor-pointer transition-colors">
+                            ${ICONS.lock}
+                            <span>Fijar pick</span>
+                          </button>
+                        `}
+                        <div class="inline-flex items-baseline gap-1 px-2.5 py-1 rounded-md bg-[#0F131B] border border-[#232936]">
+                          <span class="text-lg font-bold tabular-nums leading-none ${scoreColor}">${tp.score}</span>
+                          <span class="text-[11px] text-[#737D91] tabular-nums">/ 100</span>
+                        </div>
                       </div>
                     </div>
                     <div class="h-1.5 w-full rounded-full bg-[#0F131B] overflow-hidden border border-[#1E2430]">
                       <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width:${tp.score}%"></div>
                     </div>
                   </div>
+
+                  ${isLocked ? `
+                    <div class="rounded-lg px-3 py-2 text-xs leading-snug border ${tp.score < 50 ? 'bg-[#1A1115] border-[#4A252C] text-[#E5B0B5]' : 'bg-[#121722] border-[#C8AA6E]/35 text-[#CFD6E3]'}">
+                      ${tp.score < 50
+                        ? `<strong class="text-[#DF7A82]">Draft complicado tras los últimos picks enemigos:</strong> tu campeón sigue fijado y la build, runas y hechizos de abajo se han adaptado para sobrevivir y carrear.`
+                        : `<strong class="text-[#D8BD85]">Modo partida activo:</strong> sigue añadiendo los rivales que falten en el Paso 02; tu build, runas y hechizos se recalculan en vivo para ${esc(name)}.`}
+                    </div>
+                  ` : ''}
 
                   <div class="pl-3 border-l-2 border-[#C8AA6E] py-0.5">
                     <p class="text-sm text-[#EDF0F7] leading-relaxed font-medium">${esc(tp.headline)}</p>
@@ -2441,88 +2522,127 @@
         `;
       }
 
-      if (res.alternatives.length > 0) {
-        rightHtml += `
-          <div class="space-y-2">
-            <div class="flex items-center justify-between px-0.5">
-              <h3 class="text-xs font-semibold uppercase tracking-wider text-[#9AA4B8]">Alternativas Viables · Plan B</h3>
-              <span class="text-xs text-[#737D91]">Pulsa para ver build, runas y hechizos</span>
-            </div>
+      const remainingViable = isLocked
+        ? (res.scored || []).filter((x) => x.champion.id !== state.draft.lockedChampId && x.tier !== 'avoid')
+        : res.alternatives;
+      const remainingAvoid = isLocked
+        ? (res.scored || []).filter((x) => x.champion.id !== state.draft.lockedChampId && x.tier === 'avoid')
+        : res.avoid;
+
+      const buildSecondaryBlocks = () => {
+        let html = '';
+        if (remainingViable.length > 0) {
+          html += `
             <div class="space-y-2">
-              ${res.alternatives.map((alt, idx) => {
-                const name = alt.dd ? alt.dd.name : alt.champion.id;
-                const expanded = state.expandedAlts.has(alt.champion.id);
-                const altLoadout = expanded ? buildCarryLoadout(alt.champion.id, res.analysis) : null;
-                return `
-                  <div class="rounded-lg bg-[#151922] border border-[#232936] hover:border-[#2E3647] transition-colors">
-                    <button type="button" data-toggle-alt="${esc(alt.champion.id)}" class="w-full p-3.5 text-left flex items-start gap-3.5 cursor-pointer">
-                      <div class="relative shrink-0">
-                        ${renderAvatar(alt.champion.id, 'lg')}
-                        <span class="absolute -top-1.5 -left-1.5 w-5 h-5 rounded bg-[#0B0E14] border border-[#2B3344] text-[10px] font-semibold text-[#A4AEBF] flex items-center justify-center tabular-nums">#${idx + 2}</span>
+              <div class="flex items-center justify-between px-0.5">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-[#9AA4B8]">${isLocked ? 'Otras opciones viables de tu pool' : 'Alternativas Viables · Plan B'}</h3>
+                <span class="text-xs text-[#737D91]">Pulsa para ver build o fijar</span>
+              </div>
+              <div class="space-y-2">
+                ${remainingViable.map((alt, idx) => {
+                  const name = alt.dd ? alt.dd.name : alt.champion.id;
+                  const expanded = state.expandedAlts.has(alt.champion.id);
+                  const altLoadout = expanded ? buildCarryLoadout(alt.champion.id, res.analysis) : null;
+                  return `
+                    <div class="rounded-lg bg-[#151922] border border-[#232936] hover:border-[#2E3647] transition-colors">
+                      <div class="flex items-start gap-2 pr-3">
+                        <button type="button" data-toggle-alt="${esc(alt.champion.id)}" class="flex-1 min-w-0 p-3.5 text-left flex items-start gap-3.5 cursor-pointer">
+                          <div class="relative shrink-0">
+                            ${renderAvatar(alt.champion.id, 'lg')}
+                            <span class="absolute -top-1.5 -left-1.5 w-5 h-5 rounded bg-[#0B0E14] border border-[#2B3344] text-[10px] font-semibold text-[#A4AEBF] flex items-center justify-center tabular-nums">#${idx + 2}</span>
+                          </div>
+                          <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2">
+                              <div class="flex items-center gap-2 min-w-0">
+                                <h4 class="text-sm font-semibold text-[#F1F3F8] truncate">${esc(name)}</h4>
+                                <div class="hidden sm:flex items-center gap-1">
+                                  ${alt.champion.roles.slice(0, 2).map((r) => `<span class="px-1.5 py-0.5 text-[11px] rounded bg-[#1B202C] text-[#9AA4B8] border border-[#232936]">${esc(r)}</span>`).join('')}
+                                </div>
+                              </div>
+                              <div class="flex items-center gap-2 shrink-0">
+                                <div class="hidden sm:block w-12 h-1.5 rounded-full bg-[#0F131B] overflow-hidden">
+                                  <div class="h-full bg-[#C8AA6E]/75 rounded-full" style="width:${alt.score}%"></div>
+                                </div>
+                                <span class="text-sm font-semibold text-[#D8BD85] tabular-nums w-6 text-right">${alt.score}</span>
+                                <span class="text-[#737D91]">${expanded ? ICONS.chevUp : ICONS.chevDown}</span>
+                              </div>
+                            </div>
+                            <p class="mt-1 text-xs text-[#B5BECE] leading-relaxed">${esc(alt.headline)}</p>
+                          </div>
+                        </button>
+                        <button type="button" data-lock-champ="${esc(alt.champion.id)}" title="Fijar ${esc(name)} para esta partida"
+                          class="mt-3.5 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#0F131B] hover:bg-[#1C2230] border border-[#2B3344] hover:border-[#C8AA6E]/60 text-[11px] font-medium text-[#C8AA6E] shrink-0 cursor-pointer transition-colors">
+                          ${ICONS.lock}
+                          <span>Fijar</span>
+                        </button>
                       </div>
+                      ${expanded ? `
+                        <div class="px-3.5 pb-4 pt-2 border-t border-[#1E2430] space-y-2.5">
+                          ${alt.reasons.length ? `<ul class="space-y-1">${alt.reasons.slice(0,4).map((r) => `<li class="flex items-start gap-2 text-xs"><span class="${r.type === 'positive' ? 'text-[#49B88E]' : r.type === 'negative' ? 'text-[#DF7A82]' : 'text-[#8C96AA]'} mt-0.5">${r.type === 'positive' ? ICONS.check : r.type === 'negative' ? ICONS.alertCircle : ICONS.layers}</span><span class="text-[#9AA4B8]">${esc(r.text)}</span></li>`).join('')}</ul>` : ''}
+                          ${alt.champion.notes ? `<p class="text-xs text-[#8C96AA] bg-[#0F131B] border border-[#232936] rounded p-2.5 leading-relaxed">${esc(alt.champion.notes)}</p>` : ''}
+                          ${renderCarryLoadout(altLoadout, true)}
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        if (remainingAvoid.length > 0) {
+          html += `
+            <div class="rounded-xl bg-[#161014] border border-[#3B2026] p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-[#D66A73]">${ICONS.alertTri}</span>
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-[#DF848B]">Evitar en este draft</h3>
+                </div>
+                <span class="text-xs text-[#9C656A] tabular-nums">${remainingAvoid.length} ${remainingAvoid.length === 1 ? 'campeón' : 'campeones'}</span>
+              </div>
+              <div class="divide-y divide-[#2B181D]">
+                ${remainingAvoid.map((av) => {
+                  const name = av.dd ? av.dd.name : av.champion.id;
+                  return `
+                    <div class="py-2.5 first:pt-0 last:pb-0 flex items-start gap-3">
+                      ${renderAvatar(av.champion.id, 'md', 'opacity-80 border-[#3B2026]')}
                       <div class="flex-1 min-w-0">
                         <div class="flex items-center justify-between gap-2">
-                          <div class="flex items-center gap-2 min-w-0">
-                            <h4 class="text-sm font-semibold text-[#F1F3F8] truncate">${esc(name)}</h4>
-                            <div class="hidden sm:flex items-center gap-1">
-                              ${alt.champion.roles.slice(0, 2).map((r) => `<span class="px-1.5 py-0.5 text-[11px] rounded bg-[#1B202C] text-[#9AA4B8] border border-[#232936]">${esc(r)}</span>`).join('')}
-                            </div>
-                          </div>
-                          <div class="flex items-center gap-2.5 shrink-0">
-                            <div class="hidden sm:block w-14 h-1.5 rounded-full bg-[#0F131B] overflow-hidden">
-                              <div class="h-full bg-[#C8AA6E]/75 rounded-full" style="width:${alt.score}%"></div>
-                            </div>
-                            <span class="text-sm font-semibold text-[#D8BD85] tabular-nums w-6 text-right">${alt.score}</span>
-                            <span class="text-[#737D91]">${expanded ? ICONS.chevUp : ICONS.chevDown}</span>
-                          </div>
+                          <span class="text-sm font-semibold text-[#E8C5C8]">${esc(name)}</span>
+                          <span class="text-xs font-semibold text-[#C96B73] tabular-nums">${av.score === 0 ? 'Bloqueado' : `${av.score} pts`}</span>
                         </div>
-                        <p class="mt-1 text-xs text-[#B5BECE] leading-relaxed">${esc(alt.headline)}</p>
+                        <p class="text-xs text-[#BA898E] leading-relaxed mt-0.5">${esc(av.avoidReason)}</p>
                       </div>
-                    </button>
-                    ${expanded ? `
-                      <div class="px-3.5 pb-4 pt-2 border-t border-[#1E2430] space-y-2.5">
-                        ${alt.reasons.length ? `<ul class="space-y-1">${alt.reasons.slice(0,4).map((r) => `<li class="flex items-start gap-2 text-xs"><span class="${r.type === 'positive' ? 'text-[#49B88E]' : r.type === 'negative' ? 'text-[#DF7A82]' : 'text-[#8C96AA]'} mt-0.5">${r.type === 'positive' ? ICONS.check : r.type === 'negative' ? ICONS.alertCircle : ICONS.layers}</span><span class="text-[#9AA4B8]">${esc(r.text)}</span></li>`).join('')}</ul>` : ''}
-                        ${alt.champion.notes ? `<p class="text-xs text-[#8C96AA] bg-[#0F131B] border border-[#232936] rounded p-2.5 leading-relaxed">${esc(alt.champion.notes)}</p>` : ''}
-                        ${renderCarryLoadout(altLoadout, true)}
-                      </div>
-                    ` : ''}
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
-      }
-
-      if (res.avoid.length > 0) {
-        rightHtml += `
-          <div class="rounded-xl bg-[#161014] border border-[#3B2026] p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="text-[#D66A73]">${ICONS.alertTri}</span>
-                <h3 class="text-xs font-semibold uppercase tracking-wider text-[#DF848B]">Evitar en este draft</h3>
-              </div>
-              <span class="text-xs text-[#9C656A] tabular-nums">${res.avoid.length} ${res.avoid.length === 1 ? 'campeón' : 'campeones'}</span>
-            </div>
-            <div class="divide-y divide-[#2B181D]">
-              ${res.avoid.map((av) => {
-                const name = av.dd ? av.dd.name : av.champion.id;
-                return `
-                  <div class="py-2.5 first:pt-0 last:pb-0 flex items-start gap-3">
-                    ${renderAvatar(av.champion.id, 'md', 'opacity-80 border-[#3B2026]')}
-                    <div class="flex-1 min-w-0">
-                      <div class="flex items-center justify-between gap-2">
-                        <span class="text-sm font-semibold text-[#E8C5C8]">${esc(name)}</span>
-                        <span class="text-xs font-semibold text-[#C96B73] tabular-nums">${av.score === 0 ? 'Bloqueado' : `${av.score} pts`}</span>
-                      </div>
-                      <p class="text-xs text-[#BA898E] leading-relaxed mt-0.5">${esc(av.avoidReason)}</p>
                     </div>
-                  </div>
-                `;
-              }).join('')}
+                  `;
+                }).join('')}
+              </div>
             </div>
-          </div>
-        `;
+          `;
+        }
+        return html;
+      };
+
+      if (isLocked) {
+        const othersCount = remainingViable.length + remainingAvoid.length;
+        if (othersCount > 0) {
+          rightHtml += `
+            <div class="space-y-3">
+              <button type="button" data-toggle-locked-others="1"
+                class="w-full rounded-xl bg-[#151922] border border-[#232936] hover:border-[#2E3647] px-4 py-2.5 flex items-center justify-between text-xs text-[#9AA4B8] hover:text-[#E6E9F0] cursor-pointer transition-colors">
+                <span class="font-medium">Otros campeones de tu pool (referencia · ${othersCount})</span>
+                <span class="inline-flex items-center gap-1.5 text-[11px] text-[#7D879B]">
+                  <span>${state.showLockedOthers ? 'Ocultar' : 'Mostrar'}</span>
+                  ${state.showLockedOthers ? ICONS.chevUp : ICONS.chevDown}
+                </span>
+              </button>
+              ${state.showLockedOthers ? buildSecondaryBlocks() : ''}
+            </div>
+          `;
+        }
+      } else {
+        rightHtml += buildSecondaryBlocks();
       }
     }
 
@@ -3180,10 +3300,39 @@
           allyFrontline: sc.allyFrontline !== undefined ? sc.allyFrontline : true,
           allyFullAd: !!sc.allyFullAd,
           enemyChampions: [...sc.enemies],
-          manualThreats: []
+          manualThreats: [],
+          lockedChampId: null
         };
+        state.showLockedOthers = false;
         render();
       }
+      return;
+    }
+
+    if (el.dataset.lockChamp) {
+      const id = el.dataset.lockChamp;
+      const isSame = state.draft.lockedChampId === id;
+      state.draft.lockedChampId = isSame ? null : id;
+      state.showLockedOthers = false;
+      render();
+      const champName = (state.championMap[id] && state.championMap[id].name) || id;
+      showToast(isSame
+        ? `Pick soltado · Modo recomendación en directo activo`
+        : `${champName} fijado para esta partida · Tu build y runas siguen actualizándose`);
+      return;
+    }
+
+    if (el.dataset.unlockChamp) {
+      state.draft.lockedChampId = null;
+      state.showLockedOthers = false;
+      render();
+      showToast('Pick soltado · Modo recomendación en directo activo');
+      return;
+    }
+
+    if (el.dataset.toggleLockedOthers) {
+      state.showLockedOthers = !state.showLockedOthers;
+      render();
       return;
     }
 
@@ -3284,7 +3433,8 @@
     }
 
     if (el.dataset.resetDraft) {
-      state.draft = { isFirstPick: false, allySupport: null, allySupportChamp: null, allyFrontline: true, allyFullAd: false, enemyChampions: [], manualThreats: [] };
+      state.draft = { isFirstPick: false, allySupport: null, allySupportChamp: null, allyFrontline: true, allyFullAd: false, enemyChampions: [], manualThreats: [], lockedChampId: null };
+      state.showLockedOthers = false;
       state.searchUI.enemyQuery = '';
       state.searchUI.enemyOpen = false;
       render();
