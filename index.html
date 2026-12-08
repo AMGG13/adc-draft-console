@@ -1333,6 +1333,18 @@
           strictTip: 'Contra 2+ tanques cambia Lluvia de cuchillas por Ataque intensificado + Derribado: necesitas daño sostenido real en peleas largas.'
         };
       }
+      if (analysis.antiDashCount >= 2 || (analysis.threats.anti_dash.active && state.draft.allySupport === 'peel')) {
+        const antiNames = formatNames(analysis.threats.anti_dash.triggeredBy, 2);
+        return {
+          keystone: 8005,
+          primaryTree: 'Precisión',
+          primaryMinors: [9111, 9104, bottomPrecision],
+          secondaryTree: 'Valor',
+          secondaryMinors: [8473, 8451],
+          shards: ['+10% Vel. Ataque', '+9 Fuerza adapt.', '+65 Vida plana'],
+          strictTip: `Contra ${antiNames} no puedes saltar con W hacia delante: cambia Lluvia de cuchillas + Impacto repentino por Ataque intensificado + Valor (Revestimiento de huesos) para aguantar su burst y ganar peleas front-to-back.`
+        };
+      }
       return {
         keystone: 9923,
         primaryTree: 'Dominación',
@@ -2383,7 +2395,7 @@
     const enemyFull = state.draft.enemyChampions.length >= 5;
     const enemyResults = filterChampions(state.searchUI.enemyQuery, state.draft.enemyChampions);
 
-    const autoSignals = ['dive','poke','tanks','instant_cc','early_all_in','melee_aa','heavy_heal','ap_threat','cleanse_cc','suppression']
+    const autoSignals = ['dive','anti_dash','poke','tanks','instant_cc','early_all_in','melee_aa','heavy_heal','ap_threat','cleanse_cc','suppression']
       .map((k) => res.analysis.threats[k])
       .filter((t) => t && t.isAuto && t.triggeredBy.length > 0);
 
