@@ -301,6 +301,12 @@
   .mb-2 {
     margin-bottom: calc(var(--spacing) * 2);
   }
+  .mb-4 {
+    margin-bottom: calc(var(--spacing) * 4);
+  }
+  .ml-1\.5 {
+    margin-left: calc(var(--spacing) * 1.5);
+  }
   .block {
     display: block;
   }
@@ -352,14 +358,14 @@
   .h-12 {
     height: calc(var(--spacing) * 12);
   }
-  .h-16 {
-    height: calc(var(--spacing) * 16);
-  }
   .h-20 {
     height: calc(var(--spacing) * 20);
   }
   .h-\[2px\] {
     height: 2px;
+  }
+  .h-\[82px\] {
+    height: 82px;
   }
   .h-full {
     height: 100%;
@@ -743,8 +749,14 @@
   .border-\[\#C8AA6E\]\/60 {
     border-color: color-mix(in oklab, #C8AA6E 60%, transparent);
   }
+  .border-\[\#C8AA6E\]\/65 {
+    border-color: color-mix(in oklab, #C8AA6E 65%, transparent);
+  }
   .border-\[\#C8AA6E\]\/70 {
     border-color: color-mix(in oklab, #C8AA6E 70%, transparent);
+  }
+  .border-\[\#C8AA6E\]\/75 {
+    border-color: color-mix(in oklab, #C8AA6E 75%, transparent);
   }
   .border-\[\#C8AA6E\]\/80 {
     border-color: color-mix(in oklab, #C8AA6E 80%, transparent);
@@ -803,8 +815,14 @@
   .bg-\[\#161B26\] {
     background-color: #161B26;
   }
+  .bg-\[\#171B26\] {
+    background-color: #171B26;
+  }
   .bg-\[\#171C26\] {
     background-color: #171C26;
+  }
+  .bg-\[\#181C26\] {
+    background-color: #181C26;
   }
   .bg-\[\#181D28\] {
     background-color: #181D28;
@@ -959,6 +977,9 @@
   }
   .px-0\.5 {
     padding-inline: calc(var(--spacing) * 0.5);
+  }
+  .px-1 {
+    padding-inline: var(--spacing);
   }
   .px-1\.5 {
     padding-inline: calc(var(--spacing) * 1.5);
@@ -1218,6 +1239,9 @@
   }
   .text-\[\#B5BECE\] {
     color: #B5BECE;
+  }
+  .text-\[\#B5D6C9\] {
+    color: #B5D6C9;
   }
   .text-\[\#BA898E\] {
     color: #BA898E;
@@ -1511,6 +1535,9 @@
     .sm\:flex {
       display: flex;
     }
+    .sm\:inline {
+      display: inline;
+    }
     .sm\:min-h-\[265px\] {
       min-height: 265px;
     }
@@ -1561,6 +1588,9 @@
     }
   }
   @media (width >= 48rem) {
+    .md\:flex {
+      display: flex;
+    }
     .md\:grid-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
