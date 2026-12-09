@@ -612,7 +612,9 @@
     arrowRight: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
     undo: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>',
     lock: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
-    unlock: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>'
+    unlock: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>',
+    star: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    starFilled: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
   };
 
   /* =========================================================================
@@ -858,7 +860,8 @@
       strongAgainst: Array.isArray(x.strongAgainst) ? [...x.strongAgainst] : [],
       weakAgainst: Array.isArray(x.weakAgainst) ? [...x.weakAgainst] : [],
       notes: typeof x.notes === 'string' ? x.notes : '',
-      priority: ['core', 'situational', 'pocket'].includes(x.priority) ? x.priority : 'situational'
+      priority: ['core', 'situational', 'pocket'].includes(x.priority) ? x.priority : 'situational',
+      favorite: !!x.favorite
     }));
   }
 
@@ -1046,7 +1049,8 @@
         strongAgainst: [...(preset.strongAgainst || [])],
         weakAgainst: [...(preset.weakAgainst || [])],
         notes: preset.notes || '',
-        priority: priorityOverride || preset.priority || 'situational'
+        priority: priorityOverride || preset.priority || 'situational',
+        favorite: false
       };
     }
     return {
@@ -1056,7 +1060,8 @@
       strongAgainst: [],
       weakAgainst: [],
       notes: '',
-      priority: priorityOverride || 'situational'
+      priority: priorityOverride || 'situational',
+      favorite: false
     };
   }
 
@@ -1401,7 +1406,7 @@
       if (enemySet.has(champ.id)) {
         const displayName = dd ? dd.name : champ.id;
         return {
-          champion: champ, dd, score: 0, rawScore: -999, tier: 'avoid',
+          champion: champ, dd, score: 0, pureScore: 0, rawScore: -999, favStatus: champ.favorite ? 'blocked' : null, tier: 'avoid',
           headline: `${displayName} ya ha sido seleccionado por el equipo enemigo.`,
           avoidReason: 'No disponible: ya bloqueado por el rival en este draft.',
           reasons: [{ type: 'negative', text: 'Campeón ya pickeado por el equipo enemigo', weight: 100 }]
@@ -1411,6 +1416,7 @@
       let score = 56;
       let hardAvoid = false;
       let hardAvoidReason = null;
+      let laneLossCount = 0;
       const reasons = [];
 
       const isBlind = champ.roles.includes('Blind Pick');
@@ -1608,6 +1614,7 @@
         const directLosses = analysis.enemyIds.filter((eid) => dm.weak.includes(eid));
         const laneWins = directWins.filter((eid) => laneOppSet.has(eid));
         const laneLosses = directLosses.filter((eid) => laneOppSet.has(eid));
+        laneLossCount = laneLosses.length;
 
         if (laneWins.length > 0) {
           const names = laneWins.map((eid) => state.championMap[eid]?.name || eid);
@@ -1818,10 +1825,30 @@
       }
 
       // Smooth asymptotic compression above 82 so instawin counterpicks (96-99) cleanly separate from solid picks (84-92)
-      const compressed = score <= 82
-        ? score
-        : 82 + 17 * (1 - Math.exp(-(score - 82) / 30));
-      const finalScore = Math.max(8, Math.min(99, Math.round(compressed)));
+      const compressScore = (s) => Math.max(8, Math.min(99, Math.round(
+        s <= 82 ? s : 82 + 17 * (1 - Math.exp(-(s - 82) / 30))
+      )));
+
+      const pureScore = compressScore(score);
+      let favStatus = null;
+      if (champ.favorite) {
+        if (!hardAvoid && pureScore >= 70 && laneLossCount === 0) {
+          favStatus = 'green';
+          // Anti-troll SoloQ mastery bonus (+6) ONLY in clean >=70% drafts with zero direct lane counters
+          score += 6;
+          reasons.push({
+            type: 'positive',
+            text: `Favorito con luz verde (${pureScore}% matchup limpio): tu maestría convierte este pick en carry real sin trolear`,
+            weight: 9
+          });
+        } else if (!hardAvoid && ((pureScore >= 58 && pureScore < 70 && laneLossCount === 0) || (pureScore >= 70 && laneLossCount === 1))) {
+          favStatus = 'skill';
+        } else {
+          favStatus = 'blocked';
+        }
+      }
+
+      const finalScore = compressScore(score);
       reasons.sort((a, b) => b.weight - a.weight);
 
       const positives = reasons.filter((r) => r.type === 'positive');
@@ -1846,7 +1873,8 @@
 
       const isAvoid = hardAvoid || finalScore < 50;
       return {
-        champion: champ, dd, score: finalScore, rawScore: score, tier: isAvoid ? 'avoid' : 'viable',
+        champion: champ, dd, score: finalScore, pureScore, rawScore: score, favStatus,
+        tier: isAvoid ? 'avoid' : 'viable',
         headline, reasons, avoidReason: hardAvoidReason || (negatives[0] && negatives[0].text) || headline
       };
     });
@@ -1870,7 +1898,18 @@
         else alternatives.push(scored[i]);
       }
     }
-    return { analysis, topPick, alternatives, avoid, scored };
+
+    const favOrder = { green: 0, skill: 1, blocked: 2 };
+    const favoriteVerdicts = scored
+      .filter((x) => x.champion.favorite)
+      .sort((a, b) => {
+        const oa = favOrder[a.favStatus] ?? 2;
+        const ob = favOrder[b.favStatus] ?? 2;
+        if (oa !== ob) return oa - ob;
+        return b.rawScore - a.rawScore;
+      });
+
+    return { analysis, topPick, alternatives, avoid, scored, favoriteVerdicts };
   }
 
   function computePoolCoverage() {
@@ -3180,6 +3219,65 @@
     return { stance, laneTitle, trapWarning, winTrigger, laneRule, macroRule, fightRule, watchSpells };
   }
 
+  function buildFavoriteLanePlaybook(champId, analysis, evalItem) {
+    const gp = buildMatchGameplan(champId, analysis);
+    const spike = POWER_SPIKES[champId] || '1–2 ítems';
+    const hasPoke = analysis.threats.poke.active;
+    const hasAllIn = analysis.threats.early_all_in.active;
+    const hasTanks = analysis.threats.tanks.active || analysis.tankCount >= 1;
+    const hasDive = analysis.threats.dive.active;
+
+    // Champion-specific crisp Niv 1-6 execution step adapted to current enemy threats
+    let laneStep = gp.laneRule;
+    if (champId === 'Vayne') {
+      laneStep = hasPoke
+        ? 'Cede 4–5 minions de oleada 1–2 sin regalar vida, entra con Escudo de Doran y castiga cuando fallen su poke. Al nivel 6 ganas el all-in.'
+        : hasAllIn
+          ? 'Congela la oleada cerca de tu torre (freeze), esquiva el engage con Q lateral y castiga su vuelta con 3 básicos de W.'
+          : 'Domina trades cortos de AA + Q + AA (W) cuando el rival vaya a farmear el cañón; en nivel 6 con R + Fantasmal/Hoja del Rey arruinado rompes el 2v2.';
+    } else if (champId === 'Samira') {
+      laneStep = 'Sube rango de estilo desde lejos con Q+AA; fuerza el all-in al nivel 2–3 y nivel 6 justo cuando tu support conecte CC y hayas verificado sus enfriamientos.';
+    } else if (champId === 'Nilah') {
+      laneStep = 'Aprovecha la XP extra de tu pasiva para subir ANTES a nivel 2, 3 y 6: fuerza el trade en ese segundo exacto y activa W para anular todos los básicos rivales.';
+    } else if (champId === 'Smolder') {
+      laneStep = 'Asegura cargas de Q en minions + campeones con cero muertes. Congela si hay gank rival, guarda E para cruzar muros y juega alrededor de tu pico de 225 cargas.';
+    } else if (champId === 'Caitlyn') {
+      laneStep = 'Mete presión constante bajo torre enemiga, coloca trampas en su ruta de lasthit al cañón y cobra 2–3 placas antes de rotar a Mid.';
+    } else if (champId === 'Jinx') {
+      laneStep = hasAllIn
+        ? 'Usa los cohetes (Q) al máximo rango para farmear seguro sin exponerte al engage; al caer el primer objetivo de la pelea activas pasiva y limpias.'
+        : 'Empuja oleada 1–2 para nivel 2 primero, pokea con cohetes cuando lasthiteen y acelera hacia 2–3 ítems sin regalar muertes en bot.';
+    } else if (champId === 'Kaisa') {
+      laneStep = 'Juega en línea con tu support buscando aislar Q + marcas de plasma al nivel 2 y 6; prioriza cerrar evolución de Q en el primer back grande.';
+    } else if (champId === 'Ezreal') {
+      laneStep = 'Mantén pasiva cargada con Q sobre minions y castiga cualquier paso en falso; guarda E exclusivamente para esquivar el CC principal rival.';
+    } else if (champId === 'Draven') {
+      laneStep = 'Dicta el ritmo desde nivel 1 con 2 hachas activas; busca el cash-in de pasiva al nivel 2–3 o con el primer gank aliado sin sobreextenderte sin visión.';
+    } else if (champId === 'Lucian') {
+      laneStep = 'Busca trades cortos explosivos (E + AA + Q + AA) en nivel 2–3 en cuanto gasten una habilidad clave; convierte la ventaja en placas y dragón.';
+    } else if (champId === 'Xayah') {
+      laneStep = hasDive
+        ? 'Mantén plumas entre tú y el rival para denegar entradas con E; al nivel 6 tu R te hace intocable ante cualquier dive.'
+        : 'Empuja con Q + pasiva para prioridad de nivel 2 y busca enraizamientos rápidos con Q + AA + E en cada trade corto.';
+    } else if (champId === 'Tristana') {
+      laneStep = 'Presiona nivel 2 antes que el rival; salta con W solo cuando el corte enemigo esté en enfriamiento y acumula 4 golpes de E para borrar el 2v2.';
+    }
+
+    const winStep = gp.winTrigger
+      ? `${spike}. ${gp.winTrigger}`
+      : `Pico clave: ${spike}. ${hasTanks ? 'Escala a penetración % y derrite su frontline.' : gp.fightRule}`;
+
+    const topSpell = gp.watchSpells && gp.watchSpells[0];
+    const watchStep = gp.trapWarning
+      ? gp.trapWarning
+      : topSpell
+        ? `Respeta ${topSpell.name} (${topSpell.spell}): ${topSpell.tip}`
+        : (evalItem && evalItem.reasons && evalItem.reasons.find((r) => r.type === 'negative')?.text)
+          || 'No regales muertes tempranas al jungla enemigo: wardea río al min 3:00 y juega al ritmo de tus picos.';
+
+    return { laneStep, winStep, watchStep };
+  }
+
   function buildCarryLoadout(champId, analysis) {
     return {
       spells: computeSummonerSpells(champId, analysis),
@@ -4112,16 +4210,21 @@
         </div>
       `;
     } else {
-      // Quick-Lock Bar: 1-click lock any pool champion once picked in LoL
+      // Quick-Lock & Favorites Bar: 1-click lock any pool champion or star Favorites
+      const favCountRole = state.pool.filter((c) => c.favorite).length;
       rightHtml += `
         <div class="rounded-xl bg-[#151922] border ${isLocked ? 'border-[#C8AA6E]/50' : 'border-[#232936]'} px-3.5 py-2.5 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider ${isLocked ? 'text-[#C8AA6E]' : 'text-[#9AA4B8]'}">
               ${isLocked ? ICONS.lock : ICONS.unlock}
-              <span>${isLocked ? 'Pick fijado para esta partida' : '¿Ya pickeaste en LoL? Fija tu campeón'}</span>
+              <span>${isLocked ? 'Pick fijado para esta partida' : '¿Ya pickeaste en LoL? Fija tu campeón o marca Favoritos'}</span>
             </div>
             <span class="text-[11px] text-[#737D91]">
-              ${isLocked ? 'Ya no cambiará aunque añadas más rivales' : `Bloquea tu ${esc(roleMeta.short)} para seguir metiendo rivales`}
+              ${isLocked
+                ? 'Ya no cambiará aunque añadas más rivales'
+                : (favCountRole > 0
+                  ? `${favCountRole} ${favCountRole === 1 ? 'favorito' : 'favoritos'} · Luz Verde ≥70% anti-troll activa`
+                  : 'Pulsa la estrella en los que te encanta jugar (ventanas ≥70% sin trolear)')}
             </span>
           </div>
           <div class="flex flex-wrap gap-1.5">
@@ -4129,18 +4232,194 @@
               const dd = state.championMap[c.id];
               const cname = dd ? dd.name : c.id;
               const active = state.draft.lockedChampId === c.id;
+              const isFav = !!c.favorite;
               return `
-                <button type="button" data-lock-champ="${esc(c.id)}"
-                  class="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-md border text-xs font-medium transition-colors cursor-pointer ${active ? 'bg-[#C8AA6E]/20 border-[#C8AA6E] text-[#F5F7FA]' : 'bg-[#0F131B] border-[#232936] text-[#B5BECE] hover:border-[#3A4458] hover:text-[#F1F3F8]'}">
-                  ${renderAvatar(c.id, 'xs', active ? 'border-[#C8AA6E]' : '')}
-                  <span>${esc(cname)}</span>
-                  ${active ? `<span class="text-[#C8AA6E]">${ICONS.lock}</span>` : ''}
-                </button>
+                <div class="inline-flex items-center rounded-md border overflow-hidden transition-colors ${
+                  active
+                    ? 'bg-[#C8AA6E]/20 border-[#C8AA6E]'
+                    : isFav
+                      ? 'bg-[#141822] border-[#C8AA6E]/45 hover:border-[#C8AA6E]/75'
+                      : 'bg-[#0F131B] border-[#232936] hover:border-[#3A4458]'
+                }">
+                  <button type="button" data-lock-champ="${esc(c.id)}"
+                    class="inline-flex items-center gap-1.5 pl-1 pr-2 py-1 text-xs font-medium cursor-pointer ${active ? 'text-[#F5F7FA]' : 'text-[#B5BECE] hover:text-[#F1F3F8]'}">
+                    ${renderAvatar(c.id, 'xs', active ? 'border-[#C8AA6E]' : '')}
+                    <span>${esc(cname)}</span>
+                    ${active ? `<span class="text-[#C8AA6E]">${ICONS.lock}</span>` : ''}
+                  </button>
+                  <button type="button" data-toggle-favorite="${esc(c.id)}"
+                    title="${isFav ? `Quitar ${cname} de Favoritos` : `Marcar ${cname} como Favorito (Luz Verde ≥70%)`}"
+                    aria-label="Favorito ${esc(cname)}"
+                    class="px-1.5 py-1 border-l ${active ? 'border-[#C8AA6E]/40' : 'border-[#232936]'} cursor-pointer transition-colors ${
+                      isFav ? 'text-[#C8AA6E] hover:text-[#E5CA8E] bg-[#C8AA6E]/10' : 'text-[#555F73] hover:text-[#C8AA6E]'
+                    }">
+                    ${isFav ? ICONS.starFilled : ICONS.star}
+                  </button>
+                </div>
               `;
             }).join('')}
           </div>
         </div>
       `;
+
+      // ★ FAVORITE RADAR PANEL (Luz Verde ≥70% · Zona Skill · Guardia Anti-Troll)
+      const favVerdicts = res.favoriteVerdicts || [];
+      if (!isLocked && favVerdicts.length > 0) {
+        const greenFavs = favVerdicts.filter((v) => v.favStatus === 'green');
+        const skillFavs = favVerdicts.filter((v) => v.favStatus === 'skill');
+        const blockedFavs = favVerdicts.filter((v) => v.favStatus === 'blocked');
+        const topIsGreenFav = !!(heroPick && heroPick.champion.favorite && heroPick.favStatus === 'green');
+        const altGreenFavs = greenFavs.filter((v) => !heroPick || v.champion.id !== heroPick.champion.id);
+        const top1Name = heroPick ? ((heroPick.dd && heroPick.dd.name) || heroPick.champion.id) : 'el Top 1';
+
+        if (topIsGreenFav) {
+          const bestName = (heroPick.dd && heroPick.dd.name) || heroPick.champion.id;
+          rightHtml += `
+            <div class="rounded-lg bg-[#111A18] border border-[#34A87E]/45 px-3.5 py-2.5 space-y-1.5 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="inline-flex items-center gap-2 text-[#B7E4D1]">
+                  <span class="text-[#6FE0B4]">${ICONS.starFilled}</span>
+                  <span><strong class="text-[#F5F7FA]">Luz Verde total para tu favorito (${esc(bestName)}):</strong> lidera este draft (${heroPick.pureScore}% objetivo · ${heroPick.score}/100 con maestría).</span>
+                </div>
+                ${blockedFavs.length > 0 ? `<span class="text-[11px] text-[#C89398]">Anti-Troll frenados: ${esc(blockedFavs.map((b) => (b.dd && b.dd.name) || b.champion.id).join(', '))}</span>` : ''}
+              </div>
+              ${altGreenFavs.length > 0 ? `
+                <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#1D322C]">
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-[#6FE0B4]">Otros favoritos también con Luz Verde:</span>
+                  ${altGreenFavs.map((og) => {
+                    const oname = (og.dd && og.dd.name) || og.champion.id;
+                    return `
+                      <button type="button" data-lock-champ="${esc(og.champion.id)}"
+                        class="inline-flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded bg-[#0C1312] border border-[#34A87E]/40 hover:border-[#34A87E] text-[11px] text-[#D5E6DF] cursor-pointer transition-colors">
+                        ${renderAvatar(og.champion.id, 'xs')}
+                        <span class="font-medium">${esc(oname)}</span>
+                        <span class="text-[#6FE0B4] tabular-nums font-semibold">${og.pureScore}%</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        } else if (altGreenFavs.length > 0) {
+          const bestFav = altGreenFavs[0];
+          const favName = (bestFav.dd && bestFav.dd.name) || bestFav.champion.id;
+          const playbook = buildFavoriteLanePlaybook(bestFav.champion.id, res.analysis, bestFav);
+          const otherGreens = altGreenFavs.slice(1);
+          rightHtml += `
+            <section class="rounded-xl bg-[#111A18] border border-[#34A87E]/50 overflow-hidden">
+              <div class="h-[2px] w-full bg-[#34A87E]/80"></div>
+              <div class="p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    ${renderAvatar(bestFav.champion.id, 'md', 'border-[#34A87E]/65')}
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#34A87E]/20 border border-[#34A87E]/50 text-[10px] font-bold uppercase tracking-wider text-[#6FE0B4]">
+                          ${ICONS.starFilled}
+                          <span>Luz Verde · Tu Favorito (${bestFav.pureScore}% matchup)</span>
+                        </span>
+                        <span class="text-[11px] font-semibold text-[#C8AA6E] tabular-nums">${bestFav.score}/100 con maestría</span>
+                      </div>
+                      <p class="text-xs text-[#D5E6DF] mt-1 leading-snug">
+                        Puedes pickear a <strong class="text-[#F5F7FA]">${esc(favName)}</strong> aquí sin trolear: ${esc(bestFav.headline)}
+                      </p>
+                    </div>
+                  </div>
+                  <button type="button" data-lock-champ="${esc(bestFav.champion.id)}"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#34A87E] hover:bg-[#3FC091] text-[#081310] text-xs font-bold cursor-pointer transition-colors shrink-0">
+                    ${ICONS.starFilled}
+                    <span>Elegir ${esc(favName)} · Ver Build</span>
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                  <div class="rounded-lg bg-[#0C1312] border border-[#223B34] p-2.5 space-y-1">
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-[#6FE0B4]">Cómo actuar en línea</span>
+                    <p class="text-[11px] text-[#C9DBD4] leading-relaxed">${esc(playbook.laneStep)}</p>
+                  </div>
+                  <div class="rounded-lg bg-[#0C1312] border border-[#223B34] p-2.5 space-y-1">
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-[#C8AA6E]">Pico y plan de carry</span>
+                    <p class="text-[11px] text-[#D7DCE7] leading-relaxed">${esc(playbook.winStep)}</p>
+                  </div>
+                  <div class="rounded-lg bg-[#0C1312] border border-[#223B34] p-2.5 space-y-1">
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-[#DF848B]">Único peligro a respetar</span>
+                    <p class="text-[11px] text-[#D5BDC0] leading-relaxed">${esc(playbook.watchStep)}</p>
+                  </div>
+                </div>
+
+                ${otherGreens.length > 0 ? `
+                  <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#1D322C]">
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-[#6FE0B4]">Otros favoritos con Luz Verde:</span>
+                    ${otherGreens.map((og) => {
+                      const oname = (og.dd && og.dd.name) || og.champion.id;
+                      return `
+                        <button type="button" data-lock-champ="${esc(og.champion.id)}"
+                          class="inline-flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded bg-[#0C1312] border border-[#34A87E]/40 hover:border-[#34A87E] text-[11px] text-[#D5E6DF] cursor-pointer transition-colors">
+                          ${renderAvatar(og.champion.id, 'xs')}
+                          <span class="font-medium">${esc(oname)}</span>
+                          <span class="text-[#6FE0B4] tabular-nums font-semibold">${og.pureScore}%</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                ` : ''}
+
+                ${blockedFavs.length > 0 ? `
+                  <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#1D322C] text-[11px] text-[#C89398]">
+                    <span class="font-semibold text-[#DF848B]">Anti-Troll frenado:</span>
+                    ${blockedFavs.map((bf) => {
+                      const bname = (bf.dd && bf.dd.name) || bf.champion.id;
+                      return `<span><strong class="text-[#E8C5C8]">${esc(bname)}</strong> (${bf.score === 0 ? 'cogido' : `${bf.pureScore}%`})</span>`;
+                    }).join(' · ')}
+                  </div>
+                ` : ''}
+              </div>
+            </section>
+          `;
+        } else if (skillFavs.length > 0) {
+          const sf = skillFavs[0];
+          const sfName = (sf.dd && sf.dd.name) || sf.champion.id;
+          const playbook = buildFavoriteLanePlaybook(sf.champion.id, res.analysis, sf);
+          rightHtml += `
+            <section class="rounded-xl bg-[#181611] border border-[#C8AA6E]/40 p-3.5 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  ${renderAvatar(sf.champion.id, 'sm', 'border-[#C8AA6E]/55')}
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#C8AA6E]/15 border border-[#C8AA6E]/40 text-[10px] font-bold uppercase tracking-wider text-[#E5CA8E]">
+                        ${ICONS.starFilled}
+                        <span>Favorito · Zona Skill (${sf.pureScore}%)</span>
+                      </span>
+                      <span class="text-[11px] text-[#A4AEBF]">No es troll, pero exige disciplina en línea</span>
+                    </div>
+                    <p class="text-xs text-[#D8CFC0] mt-1 leading-snug"><strong class="text-[#F4E7C8]">${esc(sfName)}:</strong> ${esc(playbook.laneStep)}</p>
+                  </div>
+                </div>
+                <button type="button" data-lock-champ="${esc(sf.champion.id)}"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-[#1F1B14] hover:bg-[#2A241A] border border-[#C8AA6E]/55 text-[11px] font-semibold text-[#E5CA8E] cursor-pointer shrink-0 transition-colors">
+                  ${ICONS.lock}
+                  <span>Probar ${esc(sfName)}</span>
+                </button>
+              </div>
+              ${blockedFavs.length > 0 ? `<p class="text-[11px] text-[#C89398] pt-1 border-t border-[#2A251B]"><strong class="text-[#DF848B]">Anti-Troll frenado:</strong> ${esc(blockedFavs.map((b) => `${(b.dd && b.dd.name) || b.champion.id} (${b.pureScore}%)`).join(', '))}</p>` : ''}
+            </section>
+          `;
+        } else if (blockedFavs.length > 0) {
+          const bf = blockedFavs[0];
+          const bfName = (bf.dd && bf.dd.name) || bf.champion.id;
+          rightHtml += `
+            <div class="rounded-xl bg-[#171115] border border-[#4A252C] px-3.5 py-2.5 flex items-start gap-2.5 text-xs">
+              <span class="text-[#DF7A82] mt-0.5 shrink-0">${ICONS.shieldAlert}</span>
+              <div class="min-w-0 leading-relaxed">
+                <span class="font-semibold text-[#F09BA3] uppercase tracking-wider text-[10px] mr-1.5">Guardia Anti-Troll · Favorito frenado</span>
+                <span class="text-[#DFC5C8]">Te encanta <strong class="text-[#F5F7FA]">${esc(bfName)}</strong> (${bf.score === 0 ? 'ya cogido' : `${bf.pureScore}%`}), pero aquí sería trolear: ${esc(bf.avoidReason)} Quédate con <strong class="text-[#E5CA8E]">${esc(top1Name)}</strong> esta partida.</span>
+              </div>
+            </div>
+          `;
+        }
+      }
 
       if (heroPick) {
         const tp = heroPick;
@@ -4154,6 +4433,7 @@
         const banNames = banList.slice(0, 2).map((bid) => (state.championMap[bid] && state.championMap[bid].name) || bid);
         const spikeInfo = POWER_SPIKES[tp.champion.id] || null;
         const dmgBadge = (CHAMP_DMG_TYPE[tp.champion.id] || 'ad').toUpperCase();
+        const tpFav = !!tp.champion.favorite;
 
         rightHtml += `
           <article class="rounded-xl bg-[#151922] border ${isLocked ? 'border-[#C8AA6E]/80' : 'border-[#C8AA6E]/45'} overflow-hidden">
@@ -4174,6 +4454,11 @@
                     ${ICONS.lock}
                     <span>En partida</span>
                   </div>
+                ` : tpFav ? `
+                  <div class="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#0B0E14]/90 border border-[#C8AA6E]/70 text-[10px] font-bold uppercase tracking-wider text-[#E5CA8E]">
+                    ${ICONS.starFilled}
+                    <span>Favorito</span>
+                  </div>
                 ` : ''}
                 <div class="absolute bottom-3 left-3 right-3">
                   <span class="inline-block text-[10px] font-semibold tracking-widest uppercase text-[#C8AA6E]">${esc(PRIORITY_META[tp.champion.priority].badge)} · ${esc(dmgBadge)}</span>
@@ -4187,10 +4472,18 @@
                   <div class="space-y-2">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                       <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#C8AA6E]">
-                        ${isLocked ? ICONS.lock : ICONS.award}
+                        ${isLocked ? ICONS.lock : tpFav ? ICONS.starFilled : ICONS.award}
                         <span>${isLocked ? 'Pick Fijado en Partida' : (tp.score < 50 ? 'Mejor opción disponible (Draft difícil)' : `Mejor Pick ${esc(roleMeta.short)} · Top 1`)}</span>
                       </div>
-                      <div class="flex items-center gap-2">
+                      <div class="flex items-center gap-1.5">
+                        <button type="button" data-toggle-favorite="${esc(tp.champion.id)}"
+                          title="${tpFav ? 'Quitar de Favoritos' : 'Marcar como Favorito'}"
+                          aria-label="Favorito ${esc(name)}"
+                          class="p-1.5 rounded-md border cursor-pointer transition-colors ${
+                            tpFav
+                              ? 'bg-[#C8AA6E]/18 border-[#C8AA6E]/65 text-[#C8AA6E]'
+                              : 'bg-[#0F131B] border-[#232936] hover:border-[#C8AA6E]/55 text-[#737D91] hover:text-[#C8AA6E]'
+                          }">${tpFav ? ICONS.starFilled : ICONS.star}</button>
                         ${isLocked ? `
                           <button type="button" data-unlock-champ="1"
                             class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#1B202C] hover:bg-[#232936] border border-[#323B4D] text-[11px] font-semibold text-[#D7DCE7] cursor-pointer transition-colors">
@@ -4286,8 +4579,9 @@
                   const name = alt.dd ? alt.dd.name : alt.champion.id;
                   const expanded = state.expandedAlts.has(alt.champion.id);
                   const altLoadout = expanded ? buildCarryLoadout(alt.champion.id, res.analysis) : null;
+                  const isFav = !!alt.champion.favorite;
                   return `
-                    <div class="rounded-lg bg-[#151922] border border-[#232936] hover:border-[#2E3647] transition-colors">
+                    <div class="rounded-lg bg-[#151922] border ${isFav && alt.favStatus === 'green' ? 'border-[#34A87E]/45' : isFav ? 'border-[#C8AA6E]/35' : 'border-[#232936] hover:border-[#2E3647]'} transition-colors">
                       <div class="flex items-start gap-2 pr-3">
                         <button type="button" data-toggle-alt="${esc(alt.champion.id)}" class="flex-1 min-w-0 p-3.5 text-left flex items-start gap-3.5 cursor-pointer">
                           <div class="relative shrink-0">
@@ -4296,8 +4590,9 @@
                           </div>
                           <div class="flex-1 min-w-0">
                             <div class="flex items-center justify-between gap-2">
-                              <div class="flex items-center gap-2 min-w-0">
+                              <div class="flex items-center gap-1.5 min-w-0">
                                 <h4 class="text-sm font-semibold text-[#F1F3F8] truncate">${esc(name)}</h4>
+                                ${isFav && alt.favStatus === 'green' ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-[#34A87E]/15 border border-[#34A87E]/45 text-[#6FE0B4] shrink-0">Luz verde</span>` : ''}
                                 <div class="hidden sm:flex items-center gap-1">
                                   ${alt.champion.roles.slice(0, 2).map((r) => `<span class="px-1.5 py-0.5 text-[11px] rounded bg-[#1B202C] text-[#9AA4B8] border border-[#232936]">${esc(r)}</span>`).join('')}
                                 </div>
@@ -4313,11 +4608,19 @@
                             <p class="mt-1 text-xs text-[#B5BECE] leading-relaxed">${esc(alt.headline)}</p>
                           </div>
                         </button>
-                        <button type="button" data-lock-champ="${esc(alt.champion.id)}" title="Fijar ${esc(name)} para esta partida"
-                          class="mt-3.5 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#0F131B] hover:bg-[#1C2230] border border-[#2B3344] hover:border-[#C8AA6E]/60 text-[11px] font-medium text-[#C8AA6E] shrink-0 cursor-pointer transition-colors">
-                          ${ICONS.lock}
-                          <span>Fijar</span>
-                        </button>
+                        <div class="mt-3.5 flex items-center gap-1 shrink-0">
+                          <button type="button" data-toggle-favorite="${esc(alt.champion.id)}"
+                            title="${isFav ? 'Quitar de Favoritos' : 'Marcar como Favorito'}"
+                            aria-label="Favorito ${esc(name)}"
+                            class="p-1.5 rounded-md border cursor-pointer transition-colors ${
+                              isFav ? 'bg-[#C8AA6E]/15 border-[#C8AA6E]/55 text-[#C8AA6E]' : 'bg-[#0F131B] border-[#232936] hover:border-[#C8AA6E]/55 text-[#667085] hover:text-[#C8AA6E]'
+                            }">${isFav ? ICONS.starFilled : ICONS.star}</button>
+                          <button type="button" data-lock-champ="${esc(alt.champion.id)}" title="Fijar ${esc(name)} para esta partida"
+                            class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#0F131B] hover:bg-[#1C2230] border border-[#2B3344] hover:border-[#C8AA6E]/60 text-[11px] font-medium text-[#C8AA6E] shrink-0 cursor-pointer transition-colors">
+                            ${ICONS.lock}
+                            <span>Fijar</span>
+                          </button>
+                        </div>
                       </div>
                       ${expanded ? `
                         <div class="px-3.5 pb-4 pt-2 border-t border-[#1E2430] space-y-2.5">
@@ -4347,13 +4650,17 @@
               <div class="divide-y divide-[#2B181D]">
                 ${remainingAvoid.map((av) => {
                   const name = av.dd ? av.dd.name : av.champion.id;
+                  const isFav = !!av.champion.favorite;
                   return `
                     <div class="py-2.5 first:pt-0 last:pb-0 flex items-start gap-3">
                       ${renderAvatar(av.champion.id, 'md', 'opacity-80 border-[#3B2026]')}
                       <div class="flex-1 min-w-0">
                         <div class="flex items-center justify-between gap-2">
-                          <span class="text-sm font-semibold text-[#E8C5C8]">${esc(name)}</span>
-                          <span class="text-xs font-semibold text-[#C96B73] tabular-nums">${av.score === 0 ? 'Bloqueado' : `${av.score} pts`}</span>
+                          <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="text-sm font-semibold text-[#E8C5C8] truncate">${esc(name)}</span>
+                            ${isFav ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#2B151A] border border-[#5A2932] text-[10px] font-semibold text-[#EB9EA4] shrink-0">${ICONS.starFilled}<span>Favorito frenado</span></span>` : ''}
+                          </div>
+                          <span class="text-xs font-semibold text-[#C96B73] tabular-nums shrink-0">${av.score === 0 ? 'Bloqueado' : `${av.score} pts`}</span>
                         </div>
                         <p class="text-xs text-[#BA898E] leading-relaxed mt-0.5">${esc(av.avoidReason)}</p>
                       </div>
@@ -4412,6 +4719,7 @@
     const roleMeta = ROLE_META[state.activeRole] || ROLE_META.adc;
     const catalog = getCatalogChampions();
     const tiers = ['core', 'situational', 'pocket'];
+    const favCount = state.pool.filter((c) => c.favorite).length;
     const filterTabs = [
       { id: 'primary', label: roleMeta.catPrimary },
       { id: 'secondary', label: roleMeta.catSecondary },
@@ -4423,12 +4731,13 @@
         <!-- Top Header Strip -->
         <div class="rounded-xl bg-[#151922] border border-[#232936] px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <div class="flex items-center gap-2.5">
+            <div class="flex flex-wrap items-center gap-2.5">
               <h2 class="text-base font-semibold text-[#F1F3F8] tracking-tight">Champion Pool · ${esc(roleMeta.label)}</h2>
               <span class="px-2 py-0.5 rounded bg-[#1B202C] border border-[#2B3344] text-xs font-medium text-[#C8AA6E] tabular-nums">${state.pool.length} activos</span>
+              ${favCount > 0 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#C8AA6E]/15 border border-[#C8AA6E]/45 text-xs font-semibold text-[#E5CA8E] tabular-nums">${ICONS.starFilled}<span>${favCount} ${favCount === 1 ? 'favorito' : 'favoritos'}</span></span>` : ''}
             </div>
             <p class="text-xs text-[#8C96AA] mt-0.5">
-              Pool independiente para <strong class="text-[#D8BD85]">${esc(roleMeta.label)}</strong>. Arrastra campeones a <strong class="text-[#D8BD85]">Core</strong>, <strong class="text-[#D7DCE7]">Situacional</strong> o <strong class="text-[#D7DCE7]">Pocket</strong>, o reordena entre niveles.
+              Arrastra campeones entre <strong class="text-[#D8BD85]">Core</strong>, <strong class="text-[#D7DCE7]">Situacional</strong> o <strong class="text-[#D7DCE7]">Pocket</strong>, y pulsa la <strong class="text-[#D8BD85]">estrella</strong> en los que más disfrutas jugar para activar ventanas Luz Verde (≥70%) sin trolear.
             </p>
           </div>
 
@@ -4521,17 +4830,28 @@
                         const droppedCls = state.justDroppedId === c.id ? 'card-just-dropped' : '';
                         return `
                           <article draggable="true" data-drag-source="pool" data-drag-id="${esc(c.id)}" data-pool-card-tier="${tier}"
-                            class="drag-tile group rounded-lg bg-[#10141D] border border-[#242B3A] hover:border-[#343E54] p-3 flex flex-col justify-between gap-2.5 cursor-grab active:cursor-grabbing ${droppedCls}">
+                            class="drag-tile group rounded-lg bg-[#10141D] border ${c.favorite ? 'border-[#C8AA6E]/55' : 'border-[#242B3A] hover:border-[#343E54]'} p-3 flex flex-col justify-between gap-2.5 cursor-grab active:cursor-grabbing ${droppedCls}">
                             <div class="flex items-start justify-between gap-2">
                               <div class="flex items-center gap-2.5 min-w-0">
                                 <span class="text-[#4B556B] group-hover:text-[#C8AA6E] transition-colors">${ICONS.grip}</span>
-                                ${renderAvatar(c.id, 'md')}
+                                ${renderAvatar(c.id, 'md', c.favorite ? 'border-[#C8AA6E]/60' : '')}
                                 <div class="min-w-0">
-                                  <h4 class="text-sm font-semibold text-[#F1F3F8] truncate">${esc(name)}</h4>
+                                  <div class="flex items-center gap-1.5 min-w-0">
+                                    <h4 class="text-sm font-semibold text-[#F1F3F8] truncate">${esc(name)}</h4>
+                                    ${c.favorite ? `<span class="text-[10px] font-semibold text-[#C8AA6E] shrink-0">Fav</span>` : ''}
+                                  </div>
                                   <p class="text-[11px] text-[#7D879B] truncate">${esc(c.synergies.length ? 'Sinergia: ' + c.synergies.map((s) => SUPPORT_META[s].short).join(', ') : 'Sin sinergia')}</p>
                                 </div>
                               </div>
                               <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" data-toggle-favorite="${esc(c.id)}"
+                                  title="${c.favorite ? 'Quitar de Favoritos' : 'Marcar como Favorito (activa Luz Verde ≥70%)'}"
+                                  aria-label="Favorito ${esc(name)}"
+                                  class="p-1.5 rounded border cursor-pointer transition-colors ${
+                                    c.favorite
+                                      ? 'bg-[#C8AA6E]/18 border-[#C8AA6E]/60 text-[#C8AA6E]'
+                                      : 'bg-[#151922] border-[#232936] hover:border-[#C8AA6E]/55 text-[#667085] hover:text-[#C8AA6E]'
+                                  }">${c.favorite ? ICONS.starFilled : ICONS.star}</button>
                                 <button type="button" data-edit-champ="${esc(c.id)}" aria-label="Editar ${esc(name)}"
                                   class="p-1.5 rounded bg-[#151922] border border-[#232936] hover:border-[#C8AA6E]/55 text-[#8C96AA] hover:text-[#C8AA6E] cursor-pointer">${ICONS.pencil}</button>
                                 <button type="button" data-delete-champ="${esc(c.id)}" aria-label="Quitar ${esc(name)}"
@@ -4575,7 +4895,7 @@
       return `<div class="col-span-full py-8 text-center text-xs text-[#737D91]">Sin campeones disponibles para este filtro.</div>`;
     }
     return catalog.slice(0, 48).map((c) => {
-      const preset = ADC_PRESETS[c.id];
+      const preset = ALL_CHAMP_PRESETS[c.id];
       const tagHint = preset ? preset.roles[0] : (c.tags[0] || '');
       return `
         <div draggable="true" data-drag-source="catalog" data-drag-id="${esc(c.id)}"
@@ -4845,6 +5165,24 @@
           </div>
 
           <div class="p-5 overflow-y-auto space-y-5">
+            <button type="button" data-modal-favorite="1"
+              class="w-full flex items-center justify-between gap-3 p-3 rounded-lg border text-left transition-colors cursor-pointer ${
+                champ.favorite
+                  ? 'bg-[#C8AA6E]/15 border-[#C8AA6E]/65 text-[#F4E7C8]'
+                  : 'bg-[#0F131B] border-[#232936] hover:border-[#323B4E] text-[#A4AEBF]'
+              }">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="${champ.favorite ? 'text-[#C8AA6E]' : 'text-[#667085]'}">${champ.favorite ? ICONS.starFilled : ICONS.star}</span>
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold ${champ.favorite ? 'text-[#F4E7C8]' : 'text-[#E6E9F0]'}">Campeón Favorito (Me encanta jugarlo)</p>
+                  <p class="text-[11px] text-[#7D879B] mt-0.5">Si el draft es ≥70% favorable y sin hard-counter, te avisa con Luz Verde y guía de línea (nunca te deja trolear).</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider shrink-0 ${
+                champ.favorite ? 'bg-[#C8AA6E] text-[#0B0E14]' : 'bg-[#181D28] text-[#7D879B] border border-[#262E3E]'
+              }">${champ.favorite ? 'Favorito' : 'Activar'}</span>
+            </button>
+
             <div class="space-y-2">
               <p class="text-xs font-semibold uppercase tracking-wider text-[#9AA4B8]">Nivel en la Pool</p>
               <div class="grid grid-cols-3 gap-2">
@@ -5133,6 +5471,21 @@
       return;
     }
 
+    if (el.dataset.toggleFavorite) {
+      const id = el.dataset.toggleFavorite;
+      const target = state.pool.find((c) => c.id === id);
+      if (target) {
+        target.favorite = !target.favorite;
+        savePool(state.pool);
+        render();
+        const champName = (state.championMap[id] && state.championMap[id].name) || id;
+        showToast(target.favorite
+          ? `${champName} marcado como Favorito: activará Luz Verde si el draft es ≥70% seguro (sin trolear)`
+          : `${champName} quitado de Favoritos`);
+      }
+      return;
+    }
+
     if (el.dataset.lockChamp) {
       const id = el.dataset.lockChamp;
       const isSame = state.draft.lockedChampId === id;
@@ -5369,6 +5722,7 @@
     if (el.dataset.modalClose) { state.modal = null; renderModal(); return; }
     if (state.modal.type !== 'edit') return;
 
+    if (el.dataset.modalFavorite) { state.modal.champ.favorite = !state.modal.champ.favorite; renderModal(); return; }
     if (el.dataset.modalPriority) { state.modal.champ.priority = el.dataset.modalPriority; renderModal(); return; }
     if (el.dataset.modalRole) {
       const r = el.dataset.modalRole;
