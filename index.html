@@ -44,13 +44,82 @@
       from { opacity: 0; transform: translateY(10px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
+    @keyframes heroSwapIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.992); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes itemCascade {
+      0% { opacity: 0; transform: translateY(8px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes starPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.42) rotate(-8deg); filter: drop-shadow(0 0 6px rgba(200, 170, 110, 0.65)); }
+      70% { transform: scale(0.9) rotate(4deg); }
+      100% { transform: scale(1) rotate(0deg); filter: none; }
+    }
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-120%); }
+      35% { transform: translateX(220%); }
+      100% { transform: translateX(220%); }
+    }
 
-    .panel-in { animation: fadeSlide 170ms ease-out; }
+    .panel-in { animation: fadeSlide 190ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .hero-swap-in {
+      animation: heroSwapIn 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity;
+    }
+    .hero-swap-in .item-cascade {
+      animation: itemCascade 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--i, 0) * 42ms);
+    }
+    .star-pop {
+      animation: starPop 380ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .shimmer-line {
+      position: relative;
+      overflow: hidden;
+    }
+    .shimmer-line::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+      animation: shimmerSweep 4.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      pointer-events: none;
+    }
+    .deck-card {
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 180ms ease,
+                  background-color 180ms ease,
+                  box-shadow 220ms ease;
+    }
+    .deck-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.78);
+    }
+    .deck-card:active {
+      transform: translateY(0) scale(0.985);
+    }
+    .score-ring-arc {
+      transition: stroke-dashoffset 520ms cubic-bezier(0.22, 1, 0.36, 1), stroke 220ms ease;
+    }
     .card-just-dropped {
       animation: dropPopIn 320ms cubic-bezier(0.22, 1, 0.36, 1), goldSettle 950ms ease-out;
     }
     .slot-pop { animation: slotPop 200ms cubic-bezier(0.22, 1, 0.36, 1); }
     .toast-in { animation: toastRise 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .panel-in, .hero-swap-in, .hero-swap-in .item-cascade, .star-pop,
+      .shimmer-line::after, .card-just-dropped, .slot-pop, .toast-in {
+        animation: none !important;
+      }
+      .deck-card, .score-ring-arc {
+        transition: none !important;
+      }
+    }
 
     /* Drag & Drop interactive states */
     .drag-tile {
@@ -267,6 +336,7 @@
       { id:'control_tf', label:'Vs Ryze + Frontline Lenta', isFirstPick:false, allyFrontline:true, enemies:['Ryze','Sejuani','Ornn'], laneOpponents:['Ryze'] }
     ],
     adc: [
+      { id:'allin_bot', label:'Vs All-in Bot (Alistar + Tristana)', isFirstPick:false, allySupport:'peel', allySupportChamp:'Lulu', allyFrontline:true, allyDamage:'mixed', allyScalingSupport:true, enemies:['Alistar','Tristana'], laneOpponents:['Alistar','Tristana'] },
       { id:'dive', label:'Vs Dive (Vi + J4)', isFirstPick:true, allySupport:'peel', allySupportChamp:'Lulu', allyFrontline:true, allyDamage:'mixed', enemies:['Vi','JarvanIV'] },
       { id:'antidash', label:'Vs Anti-Dash (Gragas + Sylas)', isFirstPick:false, allySupport:'peel', allySupportChamp:'Lulu', allyFrontline:true, allyDamage:'mixed', enemies:['Gragas','Jhin','Sylas'], laneOpponents:['Jhin','Sylas'] },
       { id:'heal', label:'Vs Curas (Soraka + Mundo)', isFirstPick:false, allySupport:'engage', allySupportChamp:'Nautilus', allyFrontline:true, allyDamage:'mixed', enemies:['Soraka','DrMundo','Sion'], laneOpponents:['Soraka'] },
@@ -844,6 +914,7 @@
       allyDamage: 'mixed',
       allyFullAd: false,
       allyNeedEngage: false,
+      allyScalingSupport: false,
       enemyChampions: [],
       laneOpponents: [],
       manualThreats: [],
@@ -878,7 +949,8 @@
             pools[r] = parsed.pools[r] ? sanitizePoolList(parsed.pools[r], r) : defaults[r];
           }
           const activeRole = ROLE_KEYS.includes(parsed.activeRole) ? parsed.activeRole : 'adc';
-          return { activeRole, pools };
+          const draftMode = ['balanced', 'counter', 'comfort'].includes(parsed.draftMode) ? parsed.draftMode : 'balanced';
+          return { activeRole, draftMode, pools };
         }
       }
       // Seamless migration from legacy ADC-only storage
@@ -889,10 +961,10 @@
           defaults.adc = sanitizePoolList(parsedLegacy, 'adc');
         }
       }
-      return { activeRole: 'adc', pools: defaults };
+      return { activeRole: 'adc', draftMode: 'balanced', pools: defaults };
     } catch {
       storageAvailable = false;
-      return { activeRole: 'adc', pools: defaults };
+      return { activeRole: 'adc', draftMode: 'balanced', pools: defaults };
     }
   }
 
@@ -900,6 +972,7 @@
     try {
       window.localStorage.setItem(STORAGE_KEY_V5, JSON.stringify({
         activeRole: state.activeRole,
+        draftMode: state.draftMode,
         pools: state.poolsByRole
       }));
       if (state.poolsByRole.adc) {
@@ -932,10 +1005,15 @@
     championMap: initialRoster.map,
     activeTab: 'draft', // 'draft' | 'pool' | 'analysis'
     activeRole: initialStored.activeRole,
+    draftMode: initialStored.draftMode, // 'balanced' (50/50) | 'counter' (100%) | 'comfort' (Mi estilo / Late)
     poolsByRole: initialStored.pools,
     pool: initialStored.pools[initialStored.activeRole],
     previousPoolSnapshot: null,
     draft: createEmptyDraft(),
+    selectedChampId: null,
+    showPoolCompare: false,
+    justStarredId: null,
+    heroSwapAnim: true,
     showSupportChamps: false,
     showAdcChamps: false,
     showLockedOthers: false,
@@ -976,6 +1054,9 @@
     state.showSupportChamps = false;
     state.showAdcChamps = false;
     state.showLockedOthers = false;
+    state.showPoolCompare = false;
+    state.selectedChampId = null;
+    state.heroSwapAnim = true;
     state.topNotesOpen = false;
     state.expandedAlts = new Set();
     state.draft = createEmptyDraft();
@@ -1398,22 +1479,32 @@
   function evaluateDraft() {
     const analysis = analyzeEnemyDraft();
     const role = state.activeRole;
+    const mode = state.draftMode || 'balanced'; // 'balanced' (50/50) | 'counter' (100%) | 'comfort' (Mi estilo / Late)
+    const modeWeight = mode === 'counter' ? 1.0 : mode === 'comfort' ? 0.42 : 0.55;
     const enemySet = new Set(state.draft.enemyChampions);
     const laneOppSet = new Set(state.draft.laneOpponents || []);
+    const SCALING_SET = new Set([
+      'Smolder','Vayne','Jinx','KogMaw','Aphelios','Zeri','Twitch','Sivir','Senna',
+      'Kayle','Gwen','Jax','Camille','Ornn','Lillia','Viktor','Orianna','Yone',
+      'Kassadin','AurelionSol','Veigar','Vladimir','Karthus','Milio','Lulu','Sona'
+    ]);
 
     const scored = state.pool.map((champ) => {
       const dd = state.championMap[champ.id];
       if (enemySet.has(champ.id)) {
         const displayName = dd ? dd.name : champ.id;
         return {
-          champion: champ, dd, score: 0, pureScore: 0, rawScore: -999, favStatus: champ.favorite ? 'blocked' : null, tier: 'avoid',
+          champion: champ, dd, score: 0, pureScore: 0, rawScore: -999,
+          favStatus: champ.favorite ? 'blocked' : null,
+          tier: 'avoid', verdictTier: 'troll',
           headline: `${displayName} ya ha sido seleccionado por el equipo enemigo.`,
           avoidReason: 'No disponible: ya bloqueado por el rival en este draft.',
           reasons: [{ type: 'negative', text: 'Campeón ya pickeado por el equipo enemigo', weight: 100 }]
         };
       }
 
-      let score = 56;
+      // Neutral champion starts genuinely Jugable (64) so only real hard-traps fall into Troleada (<48)
+      let score = 64;
       let hardAvoid = false;
       let hardAvoidReason = null;
       let laneLossCount = 0;
@@ -1427,102 +1518,120 @@
       const isRangePrio = champ.roles.includes('Rango/Prio');
       const isAntiTank = champ.roles.includes('Anti-Tanques');
       const isAntiMelee = champ.roles.includes('Anti-Melee');
+      const isScaler = SCALING_SET.has(champ.id) || champ.roles.includes('Escalado');
       const dmgType = CHAMP_DMG_TYPE[champ.id] || (['Mage','Support'].includes(dd?.tags?.[0]) ? 'ap' : 'ad');
       const isTankFront = TANK_SET.has(champ.id) || ['Ornn','Malphite','Sejuani','Nautilus','Braum','Rell','Galio','Aatrox','Renekton','JarvanIV','Vi'].includes(champ.id);
       const isHardEngage = ['Ornn','Malphite','Camille','JarvanIV','Vi','Sejuani','Nocturne','Galio','Ahri','Nautilus','Rell','Thresh','Leona','Alistar','Amumu','Zac','Rakan','Ashe','Varus'].includes(champ.id);
 
-      if (champ.priority === 'core') score += 3;
-      else if (champ.priority === 'pocket') score -= 3;
+      // Keep priority bias subtle so Core doesn't steamroll Situational/Pocket picks every game
+      if (champ.priority === 'core') score += 1;
+      else if (champ.priority === 'pocket') score -= 1;
 
       // 1. Turn / Smart Blind Pick Context
       if (state.draft.isFirstPick) {
         if (isBlind) {
-          score += 18;
+          const b = Math.round(14 * (mode === 'counter' ? 1.15 : 0.85));
+          score += b;
           const banTop = (BAN_RECOMMENDATIONS[champ.id] || [])[0];
           const banNote = banTop ? ` (banea a ${state.championMap[banTop]?.name || banTop})` : '';
-          reasons.push({ type: 'positive', text: `Blind pick sólido de Master sin counters imposibles${banNote}`, weight: 18 });
+          reasons.push({ type: 'positive', text: `Blind pick fiable sin counters imposibles${banNote}`, weight: b });
         } else if (isCounter || isPocket) {
-          score -= 26;
-          hardAvoid = true;
-          hardAvoidReason = 'Counterpick situacional demasiado arriesgado en First Pick; muy fácil de castigar en línea.';
-          reasons.push({ type: 'negative', text: 'Evitar en First Pick: requiere ver al rival para no quedar countereado', weight: 26 });
+          if (mode === 'counter') {
+            score -= 22;
+            hardAvoid = true;
+            hardAvoidReason = 'Counterpick arriesgado en First Pick (modo Counter Duro); fácil de castigar en línea.';
+            reasons.push({ type: 'negative', text: 'Evitar en First Pick: requiere ver al rival para no quedar countereado', weight: 22 });
+          } else {
+            score -= 9;
+            reasons.push({ type: 'negative', text: 'Arriesgado en First Pick: puede quedar expuesto si te counterpickean', weight: 9 });
+          }
         } else {
-          score -= 11;
-          reasons.push({ type: 'negative', text: 'Menos seguro como Blind Pick sin ver al rival de tu línea', weight: 11 });
+          score -= 5;
+          reasons.push({ type: 'neutral', text: 'Menos seguro como Blind Pick; juega disciplinado si te sacan presión', weight: 5 });
         }
       } else if (!analysis.hasAnyEnemyContext) {
         if (isBlind) {
-          score += 9;
-          reasons.push({ type: 'positive', text: 'Opción muy fiable mientras se revela el draft rival', weight: 9 });
-        } else if (isCounter || isPocket) {
-          score -= 6;
-          reasons.push({ type: 'neutral', text: 'Mejor reservarlo como respuesta cuando el rival muestre sus amenazas', weight: 6 });
+          score += 5;
+          reasons.push({ type: 'positive', text: 'Opción muy fiable mientras se revela el draft rival', weight: 5 });
+        } else if (isScaler && state.draft.allyScalingSupport) {
+          score += 6;
+          reasons.push({ type: 'positive', text: 'Gran escalado si tu equipo te permite farmear cómodo', weight: 6 });
         }
       }
 
-      // 2. Ally Composition Context (Frontline, Engage & Damage Balance: Full AD / Full AP)
+      // 2. Ally Composition Context (Scaling Team, Frontline, Engage & Damage Balance)
+      if (state.draft.allyScalingSupport && isScaler) {
+        const scBonus = mode === 'comfort' ? 14 : mode === 'balanced' ? 11 : 7;
+        score += scBonus;
+        reasons.push({
+          type: 'positive',
+          text: 'Tu equipo facilita el farmeo y alarga la partida: amortigua el early y asegura tu pico de late',
+          weight: scBonus + 4
+        });
+      }
+
       if (!state.draft.allyFrontline) {
         if (role !== 'adc') {
           if (isTankFront) {
-            score += 14;
-            reasons.push({ type: 'positive', text: 'Aporta la frontline y aguante que le faltan a tu equipo en peleas', weight: 14 });
+            score += 11;
+            reasons.push({ type: 'positive', text: 'Aporta la frontline y aguante que le faltan a tu equipo en peleas', weight: 11 });
           } else if (['Khazix','Syndra','Viktor','Karma','Lulu','Milio','Gwen'].includes(champ.id) && role !== 'mid') {
-            score -= 6;
-            reasons.push({ type: 'negative', text: 'Tu equipo sigue sin frontline clara para abrir objetivos', weight: 6 });
+            score -= 5;
+            reasons.push({ type: 'negative', text: 'Tu equipo sigue sin frontline clara para abrir objetivos', weight: 5 });
           }
         } else {
           if (isAntiDive || isSelfPeel || champ.id === 'Ezreal' || champ.id === 'Xayah' || champ.id === 'Tristana') {
-            score += 9;
-            reasons.push({ type: 'positive', text: 'Alta autonomía sin frontline aliada gracias a su movilidad y autodefensa', weight: 9 });
+            score += 6;
+            reasons.push({ type: 'positive', text: 'Alta autonomía sin frontline aliada gracias a su movilidad y autodefensa', weight: 6 });
           } else if (champ.id === 'Smolder') {
-            score += 4;
-            reasons.push({ type: 'neutral', text: 'Su E da escape propio aunque sin frontline debe vigilar flanqueos', weight: 4 });
+            score += 3;
+            reasons.push({ type: 'neutral', text: 'Su E da escape propio aunque sin frontline debe vigilar flanqueos', weight: 3 });
           } else if (champ.id === 'Caitlyn' && analysis.threats.dive.active) {
-            score -= 9;
-            reasons.push({ type: 'negative', text: 'Sin frontline aliada y contra dive rival, Caitlyn queda muy vendida', weight: 9 });
+            score -= 7;
+            reasons.push({ type: 'negative', text: 'Sin frontline aliada y contra dive rival, Caitlyn requiere mucho spacing', weight: 7 });
           } else if (['Jinx','KogMaw','Aphelios','Varus','Ashe','MissFortune'].includes(champ.id)) {
-            score -= 10;
-            reasons.push({ type: 'negative', text: 'Sin frontline aliada sufre mucho para posicionarse en peleas abiertas', weight: 10 });
+            score -= 7;
+            reasons.push({ type: 'negative', text: 'Sin frontline aliada exige posicionamiento muy disciplinado en peleas', weight: 7 });
           } else if (champ.id === 'Samira' && state.draft.allySupport !== 'engage') {
-            score -= 11;
-            reasons.push({ type: 'negative', text: 'Sin frontline ni engage, Samira no tiene espacio para entrar con R', weight: 11 });
+            score -= 9;
+            reasons.push({ type: 'negative', text: 'Sin frontline ni engage, Samira tiene pocas entradas limpias para R', weight: 9 });
           }
         }
       }
 
       if (state.draft.allyNeedEngage) {
         if (isHardEngage) {
-          score += 13;
-          reasons.push({ type: 'positive', text: 'Aporta iniciación directa clave para forzar objetivos y peleas', weight: 13 });
+          score += 10;
+          reasons.push({ type: 'positive', text: 'Aporta iniciación directa clave para forzar objetivos y peleas', weight: 10 });
         } else if (role === 'jungle' || role === 'support') {
-          score -= 5;
+          score -= 4;
         }
       }
 
       if (state.draft.allyDamage === 'full_ad' || state.draft.allyFullAd) {
         const heavyArmor = analysis.threats.tanks.active || analysis.armorStackerCount >= 1;
         if (dmgType === 'ap' || dmgType === 'hybrid' || ['Vayne','Smolder','Kaisa','KogMaw','Ziggs','Seraphine','Varus','Gwen','Lillia'].includes(champ.id)) {
-          const bonus = role === 'adc' ? (heavyArmor ? 14 : 8) : (heavyArmor ? 22 : 16);
+          const bonus = role === 'adc' ? (heavyArmor ? 11 : 7) : (heavyArmor ? 17 : 12);
           score += bonus;
           const dmgNote = (champ.id === 'Vayne' || champ.id === 'Smolder' || champ.id === 'Gwen')
             ? 'Su daño mágico/verdadero resuelve por completo el problema de equipo Full AD'
             : 'Aporta el daño mágico clave para evitar que el rival acumule armadura gratis';
           reasons.push({ type: 'positive', text: dmgNote, weight: bonus });
         } else if (champ.id === 'Nilah') {
-          score += heavyArmor ? 7 : 4;
-          reasons.push({ type: 'positive', text: 'La penetración de armadura pasiva de su Q amortigua el draft Full AD', weight: 7 });
+          score += heavyArmor ? 6 : 3;
+          reasons.push({ type: 'positive', text: 'La penetración de armadura pasiva de su Q amortigua el draft Full AD', weight: 6 });
         } else if (heavyArmor && role !== 'support') {
-          score -= 12;
-          reasons.push({ type: 'negative', text: 'Equipo Full AD frente a acumuladores de armadura: exige penetración muy temprana', weight: 12 });
+          score -= Math.round(10 * modeWeight);
+          reasons.push({ type: 'negative', text: 'Equipo Full AD frente a acumuladores de armadura: exige penetración temprana', weight: 9 });
         }
       } else if (state.draft.allyDamage === 'full_ap') {
         if (dmgType === 'ad' || dmgType === 'hybrid') {
-          const bonus = role === 'mid' || role === 'jungle' || role === 'top' ? 20 : 8;
+          const bonus = role === 'mid' || role === 'jungle' || role === 'top' ? 16 : 7;
           score += bonus;
-          reasons.push({ type: 'positive', text: 'Aporta daño físico (AD) clave para castigar las compras de resistencia mágica rivales', weight: bonus + 2 });
+          reasons.push({ type: 'positive', text: 'Aporta daño físico (AD) clave para castigar las compras de resistencia mágica rivales', weight: bonus + 1 });
         } else if (dmgType === 'ap' && role !== 'support') {
-          score -= 14;
-          reasons.push({ type: 'negative', text: 'Equipo Full AP: el rival puede neutralizaros con Botas de mercurio y Rookern/Fauces', weight: 14 });
+          score -= Math.round(12 * modeWeight);
+          reasons.push({ type: 'negative', text: 'Equipo Full AP: el rival puede neutralizaros con Botas de mercurio y Rookern/Fauces', weight: 10 });
         }
       }
 
@@ -1542,21 +1651,21 @@
             analysis.threats.anti_dash.triggeredBy.length ? analysis.threats.anti_dash.triggeredBy : analysis.threats.early_all_in.triggeredBy,
             2
           );
-          score -= 9;
+          score -= Math.round(8 * modeWeight);
           reasons.push({
             type: 'negative',
-            text: `Tristana + ${supDesc} pierde su pico de all-in frente a ${frictionNames || 'este draft'}: sin engage aliado no puedes saltar hacia delante`,
-            weight: 12
+            text: `Tristana + ${supDesc} pierde su pico de all-in frente a ${frictionNames || 'este draft'}: juega más reactivo`,
+            weight: 9
           });
         } else if (champ.synergies.includes(state.draft.allySupport)) {
-          let bonus = 11;
-          if (champ.id === 'Samira' && state.draft.allySupport === 'engage') bonus = 16;
-          if (champ.id === 'Nilah' && state.draft.allySupport === 'peel') bonus = 15;
-          if (champ.id === 'Caitlyn' && state.draft.allySupport === 'poke') bonus = 14;
-          if ((champ.id === 'Smolder' || champ.id === 'Vayne') && state.draft.allySupport === 'peel') bonus = 13;
-          if (champ.id === 'Tristana' && state.draft.allySupport === 'engage') bonus = 15;
-          if (champ.id === 'Tristana' && state.draft.allySupport === 'peel') bonus = 5;
-          if (champ.id === 'Xayah' && state.draft.allySupport === 'peel' && (analysis.threats.dive.active || analysis.threats.anti_dash.active)) bonus = 14;
+          let bonus = 8;
+          if (champ.id === 'Samira' && state.draft.allySupport === 'engage') bonus = 12;
+          if (champ.id === 'Nilah' && state.draft.allySupport === 'peel') bonus = 11;
+          if (champ.id === 'Caitlyn' && state.draft.allySupport === 'poke') bonus = 10;
+          if ((champ.id === 'Smolder' || champ.id === 'Vayne') && state.draft.allySupport === 'peel') bonus = 10;
+          if (champ.id === 'Tristana' && state.draft.allySupport === 'engage') bonus = 11;
+          if (champ.id === 'Tristana' && state.draft.allySupport === 'peel') bonus = 4;
+          if (champ.id === 'Xayah' && state.draft.allySupport === 'peel' && analysis.threats.dive.active) bonus = 9;
           score += bonus;
 
           const text =
@@ -1566,20 +1675,20 @@
                 ? `Gran sinergia con ${supDesc} para encadenar pasiva y all-in`
                 : champ.id === 'Caitlyn' && state.draft.allySupport === 'poke'
                   ? `Presión asfixiante en línea junto a ${supDesc}`
-                  : champ.id === 'Xayah' && state.draft.allySupport === 'peel' && analysis.threats.dive.active
-                    ? `Dúo élite anti-dive junto a ${supDesc}: kiteo y contraataque imposibles de romper`
+                  : champ.id === 'Smolder' && state.draft.allySupport === 'peel'
+                    ? `${supDesc} te protege la fase de cargas para llegar limpio a 225`
                     : `Buena sinergia directa con ${supDesc}`;
           reasons.push({ type: 'positive', text, weight: bonus });
         } else {
-          let penalty = 9;
-          if (champ.id === 'Samira' && state.draft.allySupport !== 'engage') {
-            penalty = 16;
-            if (state.draft.allySupport === 'poke') {
+          let penalty = Math.round(6 * modeWeight);
+          if (champ.id === 'Samira' && state.draft.allySupport === 'poke') {
+            penalty = 12;
+            if (analysis.threats.instant_cc.active) {
               hardAvoid = true;
-              hardAvoidReason = `Samira pierde casi toda su presión junto a ${supDesc} sin iniciación directa.`;
+              hardAvoidReason = `Samira sin engage aliado (${supDesc}) y contra CC instantáneo no tiene ventana de entrada.`;
             }
           }
-          if (champ.id === 'Nilah' && state.draft.allySupport === 'poke') penalty = 13;
+          if (champ.id === 'Nilah' && state.draft.allySupport === 'poke') penalty = Math.round(10 * modeWeight);
           score -= penalty;
           reasons.push({ type: 'negative', text: `Sinergia limitada con ${supDesc}`, weight: penalty });
         }
@@ -1590,24 +1699,24 @@
           : adcMeta.label;
         const supArch = SUPPORT_CHAMPION_ARCHETYPE[champ.id] || 'peel';
         if (state.draft.allyAdc === 'hyper' && (supArch === 'peel' || champ.id === 'Thresh')) {
-          const b = ['Lulu','Milio','Janna'].includes(champ.id) ? 18 : 11;
+          const b = ['Lulu','Milio','Janna'].includes(champ.id) ? 13 : 8;
           score += b;
           reasons.push({ type: 'positive', text: `Multiplicas el escalado 1v9 de ${adcName} con peel, escudos y buffos`, weight: b + 2 });
         } else if (state.draft.allyAdc === 'allin' && (supArch === 'engage' || champ.id === 'Braum')) {
-          const b = ['Nautilus','Rell','Leona','Alistar'].includes(champ.id) ? 16 : 12;
+          const b = ['Nautilus','Rell','Leona','Alistar'].includes(champ.id) ? 13 : 9;
           score += b;
           reasons.push({ type: 'positive', text: `Sinergia explosiva nivel 2–3 con el all-in de ${adcName}`, weight: b + 1 });
         } else if (state.draft.allyAdc === 'poke' && (supArch === 'poke' || champ.id === 'Thresh' || champ.id === 'Milio')) {
-          const b = supArch === 'poke' ? 18 : 9;
+          const b = supArch === 'poke' ? 13 : 7;
           score += b;
           reasons.push({ type: 'positive', text: `Dominio de línea, oleadas y placas junto a ${adcName}`, weight: b + 2 });
         } else if (state.draft.allyAdc === 'allin' && supArch === 'poke') {
-          score -= 10;
-          reasons.push({ type: 'negative', text: `Sin engage sólido dejas sin ventanas de all-in a ${adcName}`, weight: 10 });
+          score -= Math.round(8 * modeWeight);
+          reasons.push({ type: 'negative', text: `Sin engage sólido dejas menos ventanas de all-in a ${adcName}`, weight: 8 });
         }
       }
 
-      // 4. Direct Champion-to-Champion Matchup Matrix (with x1.75 weight on Direct Lane Opponents!)
+      // 4. Direct Champion-to-Champion Matchup Matrix (Mode-scaled & capped so 2 enemies don't cause +40 monopolies)
       const dm = DIRECT_MATCHUPS[champ.id];
       if (dm && analysis.enemyIds.length > 0) {
         const directWins = analysis.enemyIds.filter((eid) => dm.strong.includes(eid));
@@ -1618,126 +1727,141 @@
 
         if (laneWins.length > 0) {
           const names = laneWins.map((eid) => state.championMap[eid]?.name || eid);
-          const gain = Math.min(22, laneWins.length * 13);
+          const gain = Math.round(Math.min(16, laneWins.length * 10) * modeWeight);
           score += gain;
           reasons.push({ type: 'positive', text: `Counterpick directo en tu línea contra ${formatNames(names, 2)}`, weight: gain + 5 });
         }
         const nonLaneWins = directWins.filter((eid) => !laneOppSet.has(eid));
         if (nonLaneWins.length > 0) {
           const names = nonLaneWins.map((eid) => state.championMap[eid]?.name || eid);
-          const gain = Math.min(18, nonLaneWins.length * 7);
+          const gain = Math.round(Math.min(12, nonLaneWins.length * 5) * modeWeight);
           score += gain;
-          reasons.push({ type: 'positive', text: `Matchup directo muy favorable frente a ${formatNames(names, 3)}`, weight: gain + 2 });
+          reasons.push({ type: 'positive', text: `Matchup directo favorable frente a ${formatNames(names, 3)}`, weight: gain + 2 });
         }
 
         if (laneLosses.length > 0) {
           const names = laneLosses.map((eid) => state.championMap[eid]?.name || eid);
-          const pen = Math.min(26, laneLosses.length * 15);
+          const earlySoften = (state.draft.allyScalingSupport && isScaler && laneLosses.length === 1) ? 0.65 : 1.0;
+          const pen = Math.round(Math.min(20, laneLosses.length * 11) * modeWeight * earlySoften);
           score -= pen;
-          reasons.push({ type: 'negative', text: `Hard counter directo en tu línea contra ${formatNames(names, 2)}`, weight: pen + 5 });
-          if (pen >= 15 && score < 52) {
+          reasons.push({ type: 'negative', text: `Línea exigente frente a ${formatNames(names, 2)}`, weight: pen + 4 });
+          if (laneLosses.length >= 2 && (mode === 'counter' || !state.draft.allyScalingSupport)) {
             hardAvoid = true;
-            hardAvoidReason = `Matchup de línea muy desfavorable frente a ${formatNames(names, 2)}.`;
+            hardAvoidReason = `Doble counter directo en tu línea contra ${formatNames(names, 2)}: fase inicial casi injugable.`;
           }
         }
         const nonLaneLosses = directLosses.filter((eid) => !laneOppSet.has(eid));
         if (nonLaneLosses.length > 0) {
           const names = nonLaneLosses.map((eid) => state.championMap[eid]?.name || eid);
-          const pen = Math.min(20, nonLaneLosses.length * 8);
+          const pen = Math.round(Math.min(14, nonLaneLosses.length * 6) * modeWeight);
           score -= pen;
-          reasons.push({ type: 'negative', text: `Matchup directo incómodo contra ${formatNames(names, 3)}`, weight: pen + 2 });
+          reasons.push({ type: 'negative', text: `Matchup incómodo contra ${formatNames(names, 3)}`, weight: pen + 2 });
         }
       }
 
-      // 5. Threat Archetype Scoring
+      // 5. Threat Archetype Scoring (Capped before modeWeight to prevent quadruple-stacking monopolies!)
+      let threatPosTotal = 0;
+      let threatNegTotal = 0;
       for (const threatKey of EDITABLE_THREAT_KEYS) {
         const detail = analysis.threats[threatKey];
         if (!detail || !detail.active) continue;
-        let mult = detail.count >= 3 ? 1.32 : detail.count === 2 ? 1.15 : 1.0;
-        if (threatKey === 'poke' && detail.count === 1 && !detail.isManual) mult = 0.65;
+        let mult = detail.count >= 3 ? 1.25 : detail.count === 2 ? 1.1 : 1.0;
+        if (threatKey === 'poke' && detail.count === 1 && !detail.isManual) mult = 0.6;
 
         if (champ.strongAgainst.includes(threatKey)) {
-          let base = 12;
-          if (threatKey === 'dive' && isAntiDive) base = 18;
-          if (threatKey === 'dive' && isSelfPeel && !isAntiDive) base = 12;
-          if (threatKey === 'tanks' && isAntiTank) base = 19;
-          if (threatKey === 'melee_aa' && isAntiMelee) base = 18;
-          if (threatKey === 'low_range' && isRangePrio) base = 15;
-          if (threatKey === 'squishies' && champ.roles.includes('Snowball')) base = 13;
+          let base = 10;
+          if (threatKey === 'dive' && isAntiDive) base = 14;
+          if (threatKey === 'dive' && isSelfPeel && !isAntiDive) base = 10;
+          if (threatKey === 'tanks' && isAntiTank) base = 16;
+          if (threatKey === 'melee_aa' && isAntiMelee) base = 14;
+          if (threatKey === 'low_range' && isRangePrio) base = 12;
+          if (threatKey === 'squishies' && champ.roles.includes('Snowball')) base = 11;
           const gain = Math.round(base * mult);
-          score += gain;
-          reasons.push({ type: 'positive', text: buildStrengthText(champ, threatKey, detail.triggeredBy, enemySet), weight: gain });
+          threatPosTotal += gain;
+          reasons.push({ type: 'positive', text: buildStrengthText(champ, threatKey, detail.triggeredBy, enemySet), weight: Math.round(gain * modeWeight) + 2 });
         }
 
         if (champ.weakAgainst.includes(threatKey)) {
-          let basePen = 13;
+          let basePen = 10;
           if (champ.id === 'Samira' && threatKey === 'instant_cc') {
-            basePen = 28;
-            hardAvoid = true;
-            hardAvoidReason = buildWeaknessText(champ, threatKey, detail.triggeredBy);
-          } else if ((champ.id === 'Nilah' || champ.id === 'Vayne') && threatKey === 'poke') {
-            basePen = 21;
+            basePen = detail.count >= 2 ? 26 : 13;
             if (detail.count >= 2 || detail.isManual) {
               hardAvoid = true;
               hardAvoidReason = buildWeaknessText(champ, threatKey, detail.triggeredBy);
             }
-          } else if (champ.id === 'Smolder' && threatKey === 'early_all_in') basePen = 17;
-          else if (champ.id === 'Vayne' && threatKey === 'instant_cc') basePen = 16;
+          } else if ((champ.id === 'Nilah' || champ.id === 'Vayne') && threatKey === 'poke') {
+            basePen = 20;
+            if (detail.count >= 2 || detail.isManual) {
+              hardAvoid = true;
+              hardAvoidReason = buildWeaknessText(champ, threatKey, detail.triggeredBy);
+            }
+          } else if (champ.id === 'Smolder' && threatKey === 'early_all_in') {
+            basePen = state.draft.allyScalingSupport ? 6 : 11;
+          } else if (champ.id === 'Vayne' && threatKey === 'instant_cc') {
+            basePen = detail.count >= 2 ? 15 : 9;
+          }
           const pen = Math.round(basePen * mult);
-          score -= pen;
-          reasons.push({ type: 'negative', text: buildWeaknessText(champ, threatKey, detail.triggeredBy), weight: pen });
+          threatNegTotal += pen;
+          reasons.push({ type: 'negative', text: buildWeaknessText(champ, threatKey, detail.triggeredBy), weight: Math.round(pen * modeWeight) + 2 });
         }
       }
+      score += Math.round(Math.min(24, threatPosTotal) * modeWeight);
+      score -= Math.round(Math.min(28, threatNegTotal) * modeWeight);
 
-      // 6. Anti-Dash / Knockdown Counter-Check (Gragas, Poppy, Taliyah, Vex, Sylas, Thresh, Janna, Alistar...)
+      // 6. Anti-Dash / Knockdown Counter-Check (True hard-trap ONLY at 2+ anti-dash!)
       if (analysis.threats.anti_dash.active) {
         const antiNames = formatNames(analysis.threats.anti_dash.triggeredBy, 3);
         const adCount = analysis.antiDashCount;
         if (champ.id === 'Tristana') {
-          const pen = adCount >= 2 ? 25 : 13;
+          const pen = adCount >= 2 ? 24 : Math.round(10 * modeWeight);
           score -= pen;
           const msg = `${antiNames} cortan tu salto W en el aire y castigan cada all-in: trampa para Tristana`;
           reasons.push({ type: 'negative', text: msg, weight: pen + 4 });
-          if (adCount >= 2 && !hardAvoid) {
+          if (adCount >= 2) {
             hardAvoid = true;
             hardAvoidReason = `${antiNames} anulan tu salto W en el aire y te impiden ejecutar el all-in de Tristana.`;
           }
         } else if (champ.id === 'Samira') {
-          const pen = adCount >= 2 ? 22 : 14;
+          const pen = adCount >= 2 ? 22 : Math.round(11 * modeWeight);
           score -= pen;
           reasons.push({ type: 'negative', text: `${antiNames} cortan tu entrada E y tu definitiva`, weight: pen + 3 });
+          if (adCount >= 2) {
+            hardAvoid = true;
+            hardAvoidReason = `${antiNames} cortan tu E y tu R en cada pelea: draft casi injugable para Samira.`;
+          }
         } else if (['Nilah','Lucian','Kalista','Zeri','Camille','Renekton','Yone','Khazix'].includes(champ.id)) {
-          const pen = adCount >= 2 ? 15 : 8;
+          const pen = Math.round((adCount >= 2 ? 13 : 7) * modeWeight);
           score -= pen;
-          reasons.push({ type: 'negative', text: `${antiNames} castigan tus entradas con dash y te cortan el combo`, weight: pen });
-        } else if (champ.id === 'Xayah') {
-          const gain = adCount >= 2 ? 12 : 7;
+          reasons.push({ type: 'negative', text: `${antiNames} castigan tus entradas con dash si entras primero`, weight: pen });
+        } else if (champ.id === 'Xayah' && !analysis.threats.dive.active) {
+          // Only add small bonus if dive did NOT already reward Xayah (prevents Xayah double-dip!)
+          const gain = Math.round((adCount >= 2 ? 7 : 4) * modeWeight);
           score += gain;
-          reasons.push({ type: 'positive', text: `Tu R y tus plumas castigan a ${antiNames} cada vez que intentan acercarse`, weight: gain + 2 });
+          reasons.push({ type: 'positive', text: `Tu R y tus plumas castigan a ${antiNames} cada vez que intentan acercarse`, weight: gain + 1 });
         }
       }
 
-      // 7. Cross-Role Elite Draft Detectors (Full AD Malphite, Heavy AP Galio, Sylas Ults, Rell Shields, Milio Cleanse...)
+      // 7. Cross-Role Elite Draft Detectors (True S-Tier win conditions & true hard-traps)
       if (analysis.threats.full_ad_enemy.active) {
         const adNames = formatNames(analysis.threats.full_ad_enemy.triggeredBy, 3);
         if (champ.id === 'Malphite' || champ.id === 'Rammus') {
-          score += 32;
-          reasons.push({ type: 'positive', text: `Free win contra equipo Full AD (${adNames}): tu armadura y reducción de AS los anulan`, weight: 34 });
+          score += Math.round(28 * Math.max(0.75, modeWeight));
+          reasons.push({ type: 'positive', text: `Free win contra equipo Full AD (${adNames}): tu armadura y reducción de AS los anulan`, weight: 30 });
         } else if (['Ornn','Jax','Sejuani','Braum','Nilah','KSante'].includes(champ.id)) {
-          score += 11;
-          reasons.push({ type: 'positive', text: `Brilla contra equipo Full AD (${adNames}) apilando armadura o evasión de AA`, weight: 12 });
+          score += Math.round(10 * modeWeight);
+          reasons.push({ type: 'positive', text: `Brilla contra equipo Full AD (${adNames}) apilando armadura o evasión de AA`, weight: 10 });
         }
       }
 
       if (analysis.threats.heavy_ap_enemy.active || analysis.apCount >= 2) {
         const apNames = formatNames(analysis.threats.ap_threat.triggeredBy, 3);
         if (champ.id === 'Galio' || champ.id === 'Kassadin') {
-          const b = analysis.threats.heavy_ap_enemy.active ? 30 : 20;
+          const b = Math.round((analysis.threats.heavy_ap_enemy.active ? 26 : 16) * Math.max(0.75, modeWeight));
           score += b;
           reasons.push({ type: 'positive', text: `Counterpick brutal contra composición AP (${apNames}): tu escudo mágico y MR los anulan`, weight: b + 4 });
         } else if (champ.id === 'Malphite' && !analysis.threats.full_ad_enemy.active) {
-          score -= 18;
-          reasons.push({ type: 'negative', text: `Mucho daño AP rival (${apNames}): desperdicia la pasiva de armadura de Malphite`, weight: 20 });
+          score -= 22;
+          reasons.push({ type: 'negative', text: `Mucho daño AP rival (${apNames}): desperdicia la pasiva de armadura de Malphite`, weight: 22 });
           if (analysis.threats.heavy_ap_enemy.active) {
             hardAvoid = true;
             hardAvoidReason = `Demasiado daño mágico enemigo (${apNames}) para pickear Malphite.`;
@@ -1748,70 +1872,70 @@
       if (champ.id === 'Sylas' && analysis.enemyIds.length > 0) {
         const stolen = analysis.enemyIds.filter((eid) => SYLAS_S_TIER_ULTS.has(eid)).map((eid) => state.championMap[eid]?.name || eid);
         if (stolen.length > 0) {
-          const b = Math.min(28, stolen.length * 12);
+          const b = Math.round(Math.min(24, stolen.length * 10) * Math.max(0.75, modeWeight));
           score += b;
           reasons.push({ type: 'positive', text: `Definitivas S-Tier para robar (${formatNames(stolen, 3)}): draft soñado para Sylas`, weight: b + 5 });
         } else if (analysis.enemyIds.length >= 2) {
-          score -= 10;
-          reasons.push({ type: 'negative', text: 'El equipo enemigo no ofrece grandes definitivas para robar con Sylas', weight: 10 });
+          score -= Math.round(9 * modeWeight);
+          reasons.push({ type: 'negative', text: 'El equipo enemigo no ofrece grandes definitivas para robar con Sylas', weight: 8 });
         }
       }
 
       if (analysis.threats.heavy_shields.active) {
         const shNames = formatNames(analysis.threats.heavy_shields.triggeredBy, 3);
         if (champ.id === 'Rell') {
-          score += 26;
-          reasons.push({ type: 'positive', text: `Tu Q rompe de golpe todos los escudos de ${shNames}`, weight: 28 });
+          score += Math.round(22 * Math.max(0.75, modeWeight));
+          reasons.push({ type: 'positive', text: `Tu Q rompe de golpe todos los escudos de ${shNames}`, weight: 24 });
         } else if (champ.id === 'Renekton') {
-          score += 12;
-          reasons.push({ type: 'positive', text: `Tu W potenciada rompe los escudos de ${shNames}`, weight: 14 });
+          score += Math.round(10 * modeWeight);
+          reasons.push({ type: 'positive', text: `Tu W potenciada rompe los escudos de ${shNames}`, weight: 11 });
         }
       }
 
       if (champ.id === 'Milio' && analysis.threats.cleanse_cc.active) {
         const ccNames = formatNames(analysis.threats.cleanse_cc.triggeredBy, 3);
-        score += 22;
-        reasons.push({ type: 'positive', text: `Tu R limpia en área el CC clave de ${ccNames} sobre todo tu equipo`, weight: 24 });
+        score += Math.round(18 * Math.max(0.75, modeWeight));
+        reasons.push({ type: 'positive', text: `Tu R limpia en área el CC clave de ${ccNames} sobre todo tu equipo`, weight: 20 });
       }
 
       if (champ.id === 'Gwen' && (analysis.threats.tanks.active || analysis.tankCount >= 2)) {
-        score += 14;
-        reasons.push({ type: 'positive', text: 'Daño verdadero % vida de Q+pasiva derrite a la frontline enemiga en segundos', weight: 16 });
+        score += Math.round(14 * Math.max(0.75, modeWeight));
+        reasons.push({ type: 'positive', text: 'Daño verdadero % vida de Q+pasiva derrite a la frontline enemiga en segundos', weight: 15 });
       }
 
       if (champ.id === 'Lillia' && (analysis.threats.tanks.active || analysis.tankCount >= 2)) {
-        score += 13;
-        reasons.push({ type: 'positive', text: 'Quemadura % vida + kiteo infinito contra composiciones lentas y tanques', weight: 15 });
+        score += Math.round(13 * Math.max(0.75, modeWeight));
+        reasons.push({ type: 'positive', text: 'Quemadura % vida + kiteo infinito contra composiciones lentas y tanques', weight: 14 });
       }
 
       if (role === 'adc' && enemySet.has('Sylas') && ['Lulu','Alistar','Rakan','Sona','Seraphine','Nami','Taric','Renata'].includes(state.draft.allySupportChamp) && ['Tristana','Samira','Nilah'].includes(champ.id)) {
         const supChampName = state.championMap[state.draft.allySupportChamp]?.name || 'tu support';
-        score -= 7;
-        reasons.push({ type: 'negative', text: `Sylas roba la R de ${supChampName} y gira cualquier entrada tuya cuerpo a cuerpo`, weight: 9 });
+        score -= Math.round(7 * modeWeight);
+        reasons.push({ type: 'negative', text: `Sylas roba la R de ${supChampName} y gira cualquier entrada cuerpo a cuerpo`, weight: 8 });
       }
 
       if (champ.id === 'Smolder' && enemySet.has('JarvanIV')) {
-        score += 10;
+        score += 8;
         if (!analysis.threats.tanks.active) {
-          reasons.push({ type: 'positive', text: 'Su E cruza directamente el muro de la R de Jarvan IV para escapar del encierro', weight: 11 });
+          reasons.push({ type: 'positive', text: 'Su E cruza directamente el muro de la R de Jarvan IV para escapar del encierro', weight: 9 });
         }
       }
 
       if (champ.id === 'Samira' && analysis.hasAnyEnemyContext && !analysis.threats.instant_cc.active && !state.draft.isFirstPick) {
-        const noCcBonus = state.draft.allySupport === 'engage' ? 18 : 11;
+        const noCcBonus = state.draft.allySupport === 'engage' ? 14 : 9;
         score += noCcBonus;
         reasons.push({ type: 'positive', text: 'El rival carece de CC instantáneo para cancelar tu R: ventana perfecta de snowball', weight: noCcBonus });
       }
 
       if (champ.id === 'Tristana' && analysis.threats.heavy_heal.active && enemySet.has('Soraka') && !analysis.threats.anti_dash.active) {
-        score += 7;
-        reasons.push({ type: 'positive', text: 'All-in explosivo sobre Soraka antes de que pueda sostener peleas largas', weight: 7 });
+        score += 6;
+        reasons.push({ type: 'positive', text: 'All-in explosivo sobre Soraka antes de que pueda sostener peleas largas', weight: 6 });
       }
 
       if (isAntiTank && analysis.tankCount === 1 && !analysis.threats.tanks.active) {
-        score += 6;
+        score += 5;
         const tankName = analysis.threats.tanks.triggeredBy[0];
-        reasons.push({ type: 'positive', text: `Buena respuesta de escalado contra la frontline de ${tankName}`, weight: 6 });
+        reasons.push({ type: 'positive', text: `Buena respuesta de escalado contra la frontline de ${tankName}`, weight: 5 });
       }
 
       if (champ.id === 'Caitlyn' && analysis.threats.dive.active && state.draft.allySupport === 'peel') {
@@ -1820,11 +1944,16 @@
       }
 
       if (role === 'adc' && analysis.threats.dive.active && state.draft.allySupport === 'poke' && !isAntiDive && !isSelfPeel && champ.weakAgainst.includes('dive')) {
-        score -= 8;
-        reasons.push({ type: 'negative', text: 'Sin peel del support quedas muy expuesto ante el dive enemigo', weight: 8 });
+        score -= Math.round(7 * modeWeight);
+        reasons.push({ type: 'negative', text: 'Sin peel del support debes jugar muy seguro ante el dive enemigo', weight: 7 });
       }
 
-      // Smooth asymptotic compression above 82 so instawin counterpicks (96-99) cleanly separate from solid picks (84-92)
+      // Hard-troll cap: genuine hard-traps stay strictly <= 44 so they ALWAYS trigger the Troleada Real warning
+      if (hardAvoid) {
+        score = Math.min(score, 44);
+      }
+
+      // Smooth asymptotic compression above 82 so instawin counterpicks (94-99) cleanly separate from solid picks (76-88)
       const compressScore = (s) => Math.max(8, Math.min(99, Math.round(
         s <= 82 ? s : 82 + 17 * (1 - Math.exp(-(s - 82) / 30))
       )));
@@ -1832,17 +1961,26 @@
       const pureScore = compressScore(score);
       let favStatus = null;
       if (champ.favorite) {
-        if (!hardAvoid && pureScore >= 70 && laneLossCount === 0) {
+        if (!hardAvoid && pureScore >= 66 && laneLossCount === 0) {
           favStatus = 'green';
-          // Anti-troll SoloQ mastery bonus (+6) ONLY in clean >=70% drafts with zero direct lane counters
-          score += 6;
+          const favBoost = mode === 'comfort' ? 13 : mode === 'balanced' ? 8 : 4;
+          score += favBoost;
           reasons.push({
             type: 'positive',
-            text: `Favorito con luz verde (${pureScore}% matchup limpio): tu maestría convierte este pick en carry real sin trolear`,
-            weight: 9
+            text: `Favorito en ventana limpia (${pureScore}% base): tu maestría compensa aquí sin trolear`,
+            weight: favBoost + 2
           });
-        } else if (!hardAvoid && ((pureScore >= 58 && pureScore < 70 && laneLossCount === 0) || (pureScore >= 70 && laneLossCount === 1))) {
+        } else if (!hardAvoid && pureScore >= 52 && laneLossCount <= 1) {
           favStatus = 'skill';
+          const favBoost = mode === 'comfort' ? 7 : mode === 'balanced' ? 3 : 0;
+          if (favBoost > 0) {
+            score += favBoost;
+            reasons.push({
+              type: 'positive',
+              text: `Favorito jugable (${pureScore}% base): no es troleada si respetas el plan de línea`,
+              weight: favBoost + 1
+            });
+          }
         } else {
           favStatus = 'blocked';
         }
@@ -1853,28 +1991,33 @@
 
       const positives = reasons.filter((r) => r.type === 'positive');
       const negatives = reasons.filter((r) => r.type === 'negative');
+      const isTroll = hardAvoid || finalScore < 48;
+      const verdictTier = isTroll ? 'troll' : finalScore >= 76 ? 'optimal' : 'playable';
+
       let headline = '';
-      if (hardAvoid || finalScore < 50) {
+      if (isTroll) {
         const topNeg = (negatives[0] && negatives[0].text) || hardAvoidReason;
         const secNeg = negatives[1] && negatives[1].text;
         headline = topNeg
           ? (secNeg && topNeg.length < 75 ? `${topNeg}. Además, ${secNeg[0].toLowerCase()}${secNeg.slice(1)}.` : `${topNeg}.`)
-          : 'Encaje desfavorable para el contexto actual de este draft.';
+          : 'Troleada real en este draft: demasiadas respuestas enemigas contra tu kit.';
       } else if (positives.length >= 2) {
         headline = `${positives[0].text}. ${positives[1].text}.`;
       } else if (positives.length === 1) {
         const caution = negatives[0] && negatives[0].text;
         headline = caution ? `${positives[0].text}, aunque vigila: ${caution[0].toLowerCase()}${caution.slice(1)}.` : `${positives[0].text}.`;
+      } else if (negatives.length >= 1) {
+        headline = `Pick jugable si respetas: ${negatives[0].text[0].toLowerCase()}${negatives[0].text.slice(1)}.`;
       } else {
         headline = isBlind
           ? 'Opción equilibrada y segura sin desventajas claras en este draft.'
-          : 'Pick neutral en este contexto; depende de tu ejecución en fase de líneas.';
+          : 'Pick jugable en este draft; depende de tu ejecución y gestión de oleadas.';
       }
 
-      const isAvoid = hardAvoid || finalScore < 50;
       return {
         champion: champ, dd, score: finalScore, pureScore, rawScore: score, favStatus,
-        tier: isAvoid ? 'avoid' : 'viable',
+        tier: isTroll ? 'avoid' : 'viable',
+        verdictTier,
         headline, reasons, avoidReason: hardAvoidReason || (negatives[0] && negatives[0].text) || headline
       };
     });
@@ -3580,7 +3723,7 @@
               const info = ITEMS_DB[slot.itemId] || { name: String(slot.itemId), gold: 3000 };
               const isHighlighted = slot.highlight;
               return `
-                <div class="rounded-lg p-2.5 flex flex-col justify-between gap-2 border ${isHighlighted ? 'bg-[#171C26] border-[#C8AA6E]/55' : 'bg-[#151922] border-[#232936]'}" title="${esc(slot.reason || info.name)}">
+                <div style="--i:${idx}" class="item-cascade rounded-lg p-2.5 flex flex-col justify-between gap-2 border transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C8AA6E]/60 ${isHighlighted ? 'bg-[#171C26] border-[#C8AA6E]/55' : 'bg-[#151922] border-[#232936]'}" title="${esc(slot.reason || info.name)}">
                   <div class="flex items-center justify-between gap-1">
                     <span class="text-[10px] font-bold uppercase tabular-nums ${isHighlighted ? 'text-[#C8AA6E]' : 'text-[#8C96AA]'}">${idx + 1}º Ítem</span>
                     <span class="text-[10px] text-[#667085] tabular-nums">${info.gold}g</span>
@@ -3810,9 +3953,11 @@
       !state.draft.allyFrontline ||
       state.draft.allyDamage !== 'mixed' ||
       state.draft.allyNeedEngage ||
+      state.draft.allyScalingSupport ||
       state.draft.enemyChampions.length > 0 ||
       state.draft.manualThreats.length > 0 ||
-      state.draft.lockedChampId !== null;
+      state.draft.lockedChampId !== null ||
+      state.selectedChampId !== null;
     const enemyFull = state.draft.enemyChampions.length >= 5;
     const enemyResults = filterChampions(state.searchUI.enemyQuery, state.draft.enemyChampions);
 
@@ -3976,6 +4121,30 @@
           ` : ''}
         </div>
 
+        <!-- Draft Philosophy / Mode (50/50 Default vs Counter Duro vs Mi Estilo) -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-[#C8AA6E]">Peso del Counterpick</span>
+            <span class="text-[10px] text-[#7D879B]">
+              ${state.draftMode === 'balanced' ? '50% counter · 50% tu pool' : state.draftMode === 'counter' ? '100% counterpick estricto' : 'Prioriza favoritos y late'}
+            </span>
+          </div>
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#0F131B] border border-[#232936]">
+            ${[
+              { id: 'balanced', label: '50/50 Equilib.' },
+              { id: 'counter', label: 'Counter Duro' },
+              { id: 'comfort', label: 'Mi Estilo / Late' }
+            ].map((m) => `
+              <button type="button" data-set-draft-mode="${m.id}"
+                class="py-1.5 px-2 rounded-md text-[11px] font-semibold transition-all duration-200 cursor-pointer text-center ${
+                  state.draftMode === m.id
+                    ? 'bg-[#C8AA6E]/18 border border-[#C8AA6E]/60 text-[#F4E7C8]'
+                    : 'text-[#8C96AA] hover:text-[#E6E9F0] border border-transparent'
+                }">${m.label}</button>
+            `).join('')}
+          </div>
+        </div>
+
         <!-- Blind vs Counterpick -->
         <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-[#0F131B] border border-[#232936]">
           <button type="button" data-set-first-pick="true"
@@ -4011,7 +4180,7 @@
           </div>
         </div>
 
-        <!-- Frontline & Engage Toggles -->
+        <!-- Frontline, Engage & Scaling-Friendly Team Toggles -->
         <div class="grid grid-cols-2 gap-2">
           <button type="button" data-toggle-frontline="1"
             class="flex items-center justify-between px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
@@ -4032,6 +4201,21 @@
             <span class="text-[10px] ${state.draft.allyNeedEngage ? 'text-[#C8AA6E]' : 'text-[#667085]'}">${state.draft.allyNeedEngage ? 'Falta' : 'OK'}</span>
           </button>
         </div>
+
+        <button type="button" data-toggle-scaling-team="1"
+          class="w-full flex items-center justify-between px-3 py-2 rounded-lg border text-xs font-medium transition-all duration-200 cursor-pointer ${
+            state.draft.allyScalingSupport
+              ? 'bg-[#7DA6F5]/14 border-[#7DA6F5]/55 text-[#D8E5FC]'
+              : 'bg-[#0F131B] border-[#232936] hover:border-[#323B4E] text-[#9AA4B8]'
+          }">
+          <span class="flex items-center gap-2">
+            <span class="${state.draft.allyScalingSupport ? 'text-[#7DA6F5]' : 'text-[#667085]'}">${ICONS.layers}</span>
+            <span>Mi equipo facilita farm / alarga la partida</span>
+          </span>
+          <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${
+            state.draft.allyScalingSupport ? 'bg-[#7DA6F5]/20 text-[#A9C2F8]' : 'bg-[#181D28] text-[#667085]'
+          }">${state.draft.allyScalingSupport ? 'Activo' : 'Off'}</span>
+        </button>
 
         ${partnerSectionHtml}
       </div>
@@ -4175,28 +4359,71 @@
       </div>
     `;
 
-    // Step 3: Live Recommendations / Locked Match Pick + Carry Loadout
+    // Step 3: Interactive Animated Pool Roster Deck + Live War Room
+    const scoredList = res.scored || [];
     const lockedEval = state.draft.lockedChampId
-      ? (res.scored || []).find((item) => item.champion.id === state.draft.lockedChampId) || null
+      ? scoredList.find((item) => item.champion.id === state.draft.lockedChampId) || null
       : null;
     const isLocked = !!lockedEval;
-    const heroPick = isLocked ? lockedEval : res.topPick;
+    const selectedEval = !isLocked && state.selectedChampId
+      ? scoredList.find((item) => item.champion.id === state.selectedChampId) || null
+      : null;
+    const heroPick = isLocked ? lockedEval : (selectedEval || res.topPick);
+    const isInspectingNonTop = !isLocked && heroPick && res.topPick && heroPick.champion.id !== res.topPick.champion.id;
+
+    const renderScoreRing = (score, verdictTier) => {
+      const r = 15;
+      const circ = 2 * Math.PI * r; // ~94.25
+      const pct = Math.max(0, Math.min(100, score));
+      const offset = (circ * (1 - pct / 100)).toFixed(1);
+      const strokeColor = score === 0 ? '#4B556B'
+        : verdictTier === 'optimal' ? '#C8AA6E'
+          : verdictTier === 'playable' ? '#7DA6F5'
+            : '#DF7A82';
+      const textColor = score === 0 ? 'text-[#667085]'
+        : verdictTier === 'optimal' ? 'text-[#E5CA8E]'
+          : verdictTier === 'playable' ? 'text-[#A9C2F8]'
+            : 'text-[#EB9EA4]';
+      return `
+        <div class="relative w-10 h-10 shrink-0 flex items-center justify-center">
+          <svg class="w-10 h-10 -rotate-90" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="${r}" fill="none" stroke="#1E2432" stroke-width="3" />
+            <circle cx="18" cy="18" r="${r}" fill="none" stroke="${strokeColor}" stroke-width="3"
+              stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset}"
+              class="score-ring-arc" />
+          </svg>
+          <span class="absolute text-[11px] font-bold tabular-nums leading-none ${textColor}">${score === 0 ? '—' : score}</span>
+        </div>
+      `;
+    };
+
+    const optimalCount = scoredList.filter((x) => x.verdictTier === 'optimal').length;
+    const playableCount = scoredList.filter((x) => x.verdictTier === 'playable').length;
+    const trollCount = scoredList.filter((x) => x.verdictTier === 'troll').length;
 
     let rightHtml = `
       <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
         <div class="flex items-center gap-2">
           <span class="px-1.5 py-0.5 rounded bg-[#C8AA6E]/15 border border-[#C8AA6E]/35 text-[10px] font-bold text-[#C8AA6E] tabular-nums">03</span>
           <h2 class="text-xs font-semibold uppercase tracking-wider text-[#E6E9F0]">
-            ${isLocked ? `Tu Pick Fijado (${esc(roleMeta.short)}) · Plan en Vivo` : `Mejor Pick ${esc(roleMeta.short)} + Plan Carry`}
+            ${isLocked ? `En Partida (${esc(roleMeta.short)}) · Plan en Vivo` : `Mesa de Pool ${esc(roleMeta.short)} · Elige y Adapta tu Plan`}
           </h2>
         </div>
-        ${isLocked ? `
-          <button type="button" data-unlock-champ="1"
-            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium text-[#D8BD85] bg-[#151922] border border-[#C8AA6E]/45 hover:bg-[#1C212E] cursor-pointer transition-colors">
-            ${ICONS.unlock}
-            <span>Soltar pick</span>
-          </button>
-        ` : `<span class="text-xs text-[#737D91] tabular-nums">${state.pool.length} campeones evaluados</span>`}
+        <div class="flex items-center gap-2">
+          ${isLocked ? `
+            <button type="button" data-unlock-champ="1"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium text-[#D8BD85] bg-[#151922] border border-[#C8AA6E]/45 hover:bg-[#1C212E] cursor-pointer transition-colors">
+              ${ICONS.unlock}
+              <span>Soltar pick</span>
+            </button>
+          ` : `
+            <div class="flex items-center gap-1.5 text-[11px] tabular-nums">
+              ${optimalCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-[#C8AA6E]/15 text-[#E5CA8E] border border-[#C8AA6E]/35">${optimalCount} óptimo${optimalCount > 1 ? 's' : ''}</span>` : ''}
+              ${playableCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-[#7DA6F5]/12 text-[#A9C2F8] border border-[#7DA6F5]/30">${playableCount} jugable${playableCount > 1 ? 's' : ''}</span>` : ''}
+              ${trollCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-[#C7505A]/15 text-[#EB9EA4] border border-[#C7505A]/30">${trollCount} troleada${trollCount > 1 ? 's' : ''}</span>` : ''}
+            </div>
+          `}
+        </div>
       </div>
     `;
 
@@ -4205,56 +4432,77 @@
         <div class="rounded-xl bg-[#151922] border border-[#232936] p-8 text-center space-y-3">
           <div class="text-[#C8AA6E] flex justify-center">${ICONS.alertTri}</div>
           <h3 class="text-base font-semibold text-[#F1F3F8]">Tu Champion Pool de ${esc(roleMeta.label)} está vacía</h3>
-          <p class="text-sm text-[#8C96AA] max-w-md mx-auto">Arrastra campeones a tu Champion Pool para activar las recomendaciones de ${esc(roleMeta.label)}.</p>
+          <p class="text-sm text-[#8C96AA] max-w-md mx-auto">Arrastra campeones a tu Champion Pool para activar la mesa de draft de ${esc(roleMeta.label)}.</p>
           <button type="button" data-tab="pool" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#C8AA6E] hover:bg-[#D8BD85] text-[#0B0E14] text-sm font-semibold cursor-pointer">Ir a Champion Pool</button>
         </div>
       `;
     } else {
-      // Quick-Lock & Favorites Bar: 1-click lock any pool champion or star Favorites
-      const favCountRole = state.pool.filter((c) => c.favorite).length;
+      // Interactive Animated Roster Deck: click ANY champion in your pool to see their tailored Build, Runes & Win Plan
       rightHtml += `
-        <div class="rounded-xl bg-[#151922] border ${isLocked ? 'border-[#C8AA6E]/50' : 'border-[#232936]'} px-3.5 py-2.5 space-y-2">
+        <div class="rounded-xl bg-[#151922] border ${isLocked ? 'border-[#C8AA6E]/55' : 'border-[#232936]'} p-3.5 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider ${isLocked ? 'text-[#C8AA6E]' : 'text-[#9AA4B8]'}">
-              ${isLocked ? ICONS.lock : ICONS.unlock}
-              <span>${isLocked ? 'Pick fijado para esta partida' : '¿Ya pickeaste en LoL? Fija tu campeón o marca Favoritos'}</span>
-            </div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#9AA4B8]">
+              ${isLocked ? 'Pick fijado · Pulsa otro para cambiar en partida' : 'Pulsa cualquier campeón de tu pool para ver su Plan Carry'}
+            </span>
             <span class="text-[11px] text-[#737D91]">
-              ${isLocked
-                ? 'Ya no cambiará aunque añadas más rivales'
-                : (favCountRole > 0
-                  ? `${favCountRole} ${favCountRole === 1 ? 'favorito' : 'favoritos'} · Luz Verde ≥70% anti-troll activa`
-                  : 'Pulsa la estrella en los que te encanta jugar (ventanas ≥70% sin trolear)')}
+              Estrella = Favorito · Solo bloquea troleadas reales
             </span>
           </div>
-          <div class="flex flex-wrap gap-1.5">
-            ${state.pool.map((c) => {
-              const dd = state.championMap[c.id];
-              const cname = dd ? dd.name : c.id;
-              const active = state.draft.lockedChampId === c.id;
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2">
+            ${scoredList.map((item, idx) => {
+              const c = item.champion;
+              const cname = item.dd ? item.dd.name : c.id;
+              const isSelected = heroPick && heroPick.champion.id === c.id;
+              const isLockedCard = state.draft.lockedChampId === c.id;
               const isFav = !!c.favorite;
+              const starBounce = state.justStarredId === c.id ? 'star-pop' : '';
+              const tierLabel = item.score === 0 ? 'Cogido'
+                : item.verdictTier === 'optimal' ? 'Óptimo'
+                  : item.verdictTier === 'playable' ? 'Jugable'
+                    : 'Troleada';
+              const tierPillCls = item.score === 0
+                ? 'bg-[#1A1F2B] text-[#667085] border-[#283042]'
+                : item.verdictTier === 'optimal'
+                  ? 'bg-[#C8AA6E]/18 text-[#E5CA8E] border-[#C8AA6E]/45'
+                  : item.verdictTier === 'playable'
+                    ? 'bg-[#7DA6F5]/14 text-[#A9C2F8] border-[#7DA6F5]/35'
+                    : 'bg-[#C7505A]/18 text-[#EB9EA4] border-[#C7505A]/45';
+              const cardBorder = isSelected
+                ? (item.verdictTier === 'troll'
+                  ? 'border-[#DF7A82]/80 bg-[#1B1317] shadow-[0_0_0_1px_rgba(223,122,130,0.28)]'
+                  : item.verdictTier === 'playable'
+                    ? 'border-[#7DA6F5]/80 bg-[#131926] shadow-[0_0_0_1px_rgba(125,166,245,0.28)]'
+                    : 'border-[#C8AA6E] bg-[#181C26] shadow-[0_0_0_1px_rgba(200,170,110,0.35)]')
+                : 'border-[#232936] bg-[#0F131B] hover:border-[#3A455C] hover:bg-[#131823]';
+
               return `
-                <div class="inline-flex items-center rounded-md border overflow-hidden transition-colors ${
-                  active
-                    ? 'bg-[#C8AA6E]/20 border-[#C8AA6E]'
-                    : isFav
-                      ? 'bg-[#141822] border-[#C8AA6E]/45 hover:border-[#C8AA6E]/75'
-                      : 'bg-[#0F131B] border-[#232936] hover:border-[#3A4458]'
-                }">
-                  <button type="button" data-lock-champ="${esc(c.id)}"
-                    class="inline-flex items-center gap-1.5 pl-1 pr-2 py-1 text-xs font-medium cursor-pointer ${active ? 'text-[#F5F7FA]' : 'text-[#B5BECE] hover:text-[#F1F3F8]'}">
-                    ${renderAvatar(c.id, 'xs', active ? 'border-[#C8AA6E]' : '')}
-                    <span>${esc(cname)}</span>
-                    ${active ? `<span class="text-[#C8AA6E]">${ICONS.lock}</span>` : ''}
-                  </button>
-                  <button type="button" data-toggle-favorite="${esc(c.id)}"
-                    title="${isFav ? `Quitar ${cname} de Favoritos` : `Marcar ${cname} como Favorito (Luz Verde ≥70%)`}"
-                    aria-label="Favorito ${esc(cname)}"
-                    class="px-1.5 py-1 border-l ${active ? 'border-[#C8AA6E]/40' : 'border-[#232936]'} cursor-pointer transition-colors ${
-                      isFav ? 'text-[#C8AA6E] hover:text-[#E5CA8E] bg-[#C8AA6E]/10' : 'text-[#555F73] hover:text-[#C8AA6E]'
-                    }">
-                    ${isFav ? ICONS.starFilled : ICONS.star}
-                  </button>
+                <div style="--i:${idx}" class="deck-card relative rounded-lg border overflow-hidden ${cardBorder} ${item.score === 0 ? 'opacity-55' : ''}">
+                  ${isSelected ? `<div class="shimmer-line h-[2px] w-full ${item.verdictTier === 'troll' ? 'bg-[#DF7A82]' : item.verdictTier === 'playable' ? 'bg-[#7DA6F5]' : 'bg-[#C8AA6E]'}"></div>` : ''}
+                  <div class="p-2 flex items-center gap-2">
+                    <button type="button" data-select-champ="${esc(c.id)}" class="flex-1 min-w-0 flex items-center gap-2 text-left cursor-pointer group">
+                      <div class="relative shrink-0">
+                        ${renderAvatar(c.id, 'sm', isSelected ? 'border-[#C8AA6E]/70' : '')}
+                        <span class="absolute -top-1 -left-1 px-1 rounded bg-[#0B0E14]/95 border border-[#2B3344] text-[9px] font-bold text-[#9AA4B8] tabular-nums leading-tight">#${idx + 1}</span>
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1">
+                          <span class="text-xs font-semibold truncate ${isSelected ? 'text-[#F5F7FA]' : 'text-[#D7DCE7] group-hover:text-[#F5F7FA]'}">${esc(cname)}</span>
+                          ${isLockedCard ? `<span class="text-[#C8AA6E] shrink-0">${ICONS.lock}</span>` : ''}
+                        </div>
+                        <div class="mt-0.5 flex items-center gap-1">
+                          <span class="px-1.5 py-[1px] rounded border text-[9px] font-semibold uppercase tracking-wide ${tierPillCls}">${tierLabel}</span>
+                        </div>
+                      </div>
+                      ${renderScoreRing(item.score, item.verdictTier)}
+                    </button>
+                    <button type="button" data-toggle-favorite="${esc(c.id)}"
+                      title="${isFav ? `Quitar ${cname} de Favoritos` : `Marcar ${cname} como Favorito`}"
+                      aria-label="Favorito ${esc(cname)}"
+                      class="self-start p-1 rounded cursor-pointer transition-colors ${starBounce} ${isFav ? 'text-[#C8AA6E] hover:text-[#E5CA8E]' : 'text-[#495266] hover:text-[#C8AA6E]'}">
+                      ${isFav ? ICONS.starFilled : ICONS.star}
+                    </button>
+                  </div>
                 </div>
               `;
             }).join('')}
@@ -4262,163 +4510,16 @@
         </div>
       `;
 
-      // ★ FAVORITE RADAR PANEL (Luz Verde ≥70% · Zona Skill · Guardia Anti-Troll)
-      const favVerdicts = res.favoriteVerdicts || [];
-      if (!isLocked && favVerdicts.length > 0) {
-        const greenFavs = favVerdicts.filter((v) => v.favStatus === 'green');
-        const skillFavs = favVerdicts.filter((v) => v.favStatus === 'skill');
-        const blockedFavs = favVerdicts.filter((v) => v.favStatus === 'blocked');
-        const topIsGreenFav = !!(heroPick && heroPick.champion.favorite && heroPick.favStatus === 'green');
-        const altGreenFavs = greenFavs.filter((v) => !heroPick || v.champion.id !== heroPick.champion.id);
-        const top1Name = heroPick ? ((heroPick.dd && heroPick.dd.name) || heroPick.champion.id) : 'el Top 1';
-
-        if (topIsGreenFav) {
-          const bestName = (heroPick.dd && heroPick.dd.name) || heroPick.champion.id;
-          rightHtml += `
-            <div class="rounded-lg bg-[#111A18] border border-[#34A87E]/45 px-3.5 py-2.5 space-y-1.5 text-xs">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="inline-flex items-center gap-2 text-[#B7E4D1]">
-                  <span class="text-[#6FE0B4]">${ICONS.starFilled}</span>
-                  <span><strong class="text-[#F5F7FA]">Luz Verde total para tu favorito (${esc(bestName)}):</strong> lidera este draft (${heroPick.pureScore}% objetivo · ${heroPick.score}/100 con maestría).</span>
-                </div>
-                ${blockedFavs.length > 0 ? `<span class="text-[11px] text-[#C89398]">Anti-Troll frenados: ${esc(blockedFavs.map((b) => (b.dd && b.dd.name) || b.champion.id).join(', '))}</span>` : ''}
-              </div>
-              ${altGreenFavs.length > 0 ? `
-                <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#1D322C]">
-                  <span class="text-[10px] font-semibold uppercase tracking-wider text-[#6FE0B4]">Otros favoritos también con Luz Verde:</span>
-                  ${altGreenFavs.map((og) => {
-                    const oname = (og.dd && og.dd.name) || og.champion.id;
-                    return `
-                      <button type="button" data-lock-champ="${esc(og.champion.id)}"
-                        class="inline-flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded bg-[#0C1312] border border-[#34A87E]/40 hover:border-[#34A87E] text-[11px] text-[#D5E6DF] cursor-pointer transition-colors">
-                        ${renderAvatar(og.champion.id, 'xs')}
-                        <span class="font-medium">${esc(oname)}</span>
-                        <span class="text-[#6FE0B4] tabular-nums font-semibold">${og.pureScore}%</span>
-                      </button>
-                    `;
-                  }).join('')}
-                </div>
-              ` : ''}
-            </div>
-          `;
-        } else if (altGreenFavs.length > 0) {
-          const bestFav = altGreenFavs[0];
-          const favName = (bestFav.dd && bestFav.dd.name) || bestFav.champion.id;
-          const playbook = buildFavoriteLanePlaybook(bestFav.champion.id, res.analysis, bestFav);
-          const otherGreens = altGreenFavs.slice(1);
-          rightHtml += `
-            <section class="rounded-xl bg-[#111A18] border border-[#34A87E]/50 overflow-hidden">
-              <div class="h-[2px] w-full bg-[#34A87E]/80"></div>
-              <div class="p-4 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2.5">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    ${renderAvatar(bestFav.champion.id, 'md', 'border-[#34A87E]/65')}
-                    <div class="min-w-0">
-                      <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#34A87E]/20 border border-[#34A87E]/50 text-[10px] font-bold uppercase tracking-wider text-[#6FE0B4]">
-                          ${ICONS.starFilled}
-                          <span>Luz Verde · Tu Favorito (${bestFav.pureScore}% matchup)</span>
-                        </span>
-                        <span class="text-[11px] font-semibold text-[#C8AA6E] tabular-nums">${bestFav.score}/100 con maestría</span>
-                      </div>
-                      <p class="text-xs text-[#D5E6DF] mt-1 leading-snug">
-                        Puedes pickear a <strong class="text-[#F5F7FA]">${esc(favName)}</strong> aquí sin trolear: ${esc(bestFav.headline)}
-                      </p>
-                    </div>
-                  </div>
-                  <button type="button" data-lock-champ="${esc(bestFav.champion.id)}"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#34A87E] hover:bg-[#3FC091] text-[#081310] text-xs font-bold cursor-pointer transition-colors shrink-0">
-                    ${ICONS.starFilled}
-                    <span>Elegir ${esc(favName)} · Ver Build</span>
-                  </button>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
-                  <div class="rounded-lg bg-[#0C1312] border border-[#223B34] p-2.5 space-y-1">
-                    <span class="text-[10px] font-semibold uppercase tracking-wider text-[#6FE0B4]">Cómo actuar en línea</span>
-                    <p class="text-[11px] text-[#C9DBD4] leading-relaxed">${esc(playbook.laneStep)}</p>
-                  </div>
-                  <div class="rounded-lg bg-[#0C1312] border border-[#223B34] p-2.5 space-y-1">
-                    <span class="text-[10px] font-semibold uppercase tracking-wider text-[#C8AA6E]">Pico y plan de carry</span>
-                    <p class="text-[11px] text-[#D7DCE7] leading-relaxed">${esc(playbook.winStep)}</p>
-                  </div>
-                  <div class="rounded-lg bg-[#0C1312] border border-[#223B34] p-2.5 space-y-1">
-                    <span class="text-[10px] font-semibold uppercase tracking-wider text-[#DF848B]">Único peligro a respetar</span>
-                    <p class="text-[11px] text-[#D5BDC0] leading-relaxed">${esc(playbook.watchStep)}</p>
-                  </div>
-                </div>
-
-                ${otherGreens.length > 0 ? `
-                  <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#1D322C]">
-                    <span class="text-[10px] font-semibold uppercase tracking-wider text-[#6FE0B4]">Otros favoritos con Luz Verde:</span>
-                    ${otherGreens.map((og) => {
-                      const oname = (og.dd && og.dd.name) || og.champion.id;
-                      return `
-                        <button type="button" data-lock-champ="${esc(og.champion.id)}"
-                          class="inline-flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded bg-[#0C1312] border border-[#34A87E]/40 hover:border-[#34A87E] text-[11px] text-[#D5E6DF] cursor-pointer transition-colors">
-                          ${renderAvatar(og.champion.id, 'xs')}
-                          <span class="font-medium">${esc(oname)}</span>
-                          <span class="text-[#6FE0B4] tabular-nums font-semibold">${og.pureScore}%</span>
-                        </button>
-                      `;
-                    }).join('')}
-                  </div>
-                ` : ''}
-
-                ${blockedFavs.length > 0 ? `
-                  <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#1D322C] text-[11px] text-[#C89398]">
-                    <span class="font-semibold text-[#DF848B]">Anti-Troll frenado:</span>
-                    ${blockedFavs.map((bf) => {
-                      const bname = (bf.dd && bf.dd.name) || bf.champion.id;
-                      return `<span><strong class="text-[#E8C5C8]">${esc(bname)}</strong> (${bf.score === 0 ? 'cogido' : `${bf.pureScore}%`})</span>`;
-                    }).join(' · ')}
-                  </div>
-                ` : ''}
-              </div>
-            </section>
-          `;
-        } else if (skillFavs.length > 0) {
-          const sf = skillFavs[0];
-          const sfName = (sf.dd && sf.dd.name) || sf.champion.id;
-          const playbook = buildFavoriteLanePlaybook(sf.champion.id, res.analysis, sf);
-          rightHtml += `
-            <section class="rounded-xl bg-[#181611] border border-[#C8AA6E]/40 p-3.5 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  ${renderAvatar(sf.champion.id, 'sm', 'border-[#C8AA6E]/55')}
-                  <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#C8AA6E]/15 border border-[#C8AA6E]/40 text-[10px] font-bold uppercase tracking-wider text-[#E5CA8E]">
-                        ${ICONS.starFilled}
-                        <span>Favorito · Zona Skill (${sf.pureScore}%)</span>
-                      </span>
-                      <span class="text-[11px] text-[#A4AEBF]">No es troll, pero exige disciplina en línea</span>
-                    </div>
-                    <p class="text-xs text-[#D8CFC0] mt-1 leading-snug"><strong class="text-[#F4E7C8]">${esc(sfName)}:</strong> ${esc(playbook.laneStep)}</p>
-                  </div>
-                </div>
-                <button type="button" data-lock-champ="${esc(sf.champion.id)}"
-                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-[#1F1B14] hover:bg-[#2A241A] border border-[#C8AA6E]/55 text-[11px] font-semibold text-[#E5CA8E] cursor-pointer shrink-0 transition-colors">
-                  ${ICONS.lock}
-                  <span>Probar ${esc(sfName)}</span>
-                </button>
-              </div>
-              ${blockedFavs.length > 0 ? `<p class="text-[11px] text-[#C89398] pt-1 border-t border-[#2A251B]"><strong class="text-[#DF848B]">Anti-Troll frenado:</strong> ${esc(blockedFavs.map((b) => `${(b.dd && b.dd.name) || b.champion.id} (${b.pureScore}%)`).join(', '))}</p>` : ''}
-            </section>
-          `;
-        } else if (blockedFavs.length > 0) {
-          const bf = blockedFavs[0];
-          const bfName = (bf.dd && bf.dd.name) || bf.champion.id;
-          rightHtml += `
-            <div class="rounded-xl bg-[#171115] border border-[#4A252C] px-3.5 py-2.5 flex items-start gap-2.5 text-xs">
-              <span class="text-[#DF7A82] mt-0.5 shrink-0">${ICONS.shieldAlert}</span>
-              <div class="min-w-0 leading-relaxed">
-                <span class="font-semibold text-[#F09BA3] uppercase tracking-wider text-[10px] mr-1.5">Guardia Anti-Troll · Favorito frenado</span>
-                <span class="text-[#DFC5C8]">Te encanta <strong class="text-[#F5F7FA]">${esc(bfName)}</strong> (${bf.score === 0 ? 'ya cogido' : `${bf.pureScore}%`}), pero aquí sería trolear: ${esc(bf.avoidReason)} Quédate con <strong class="text-[#E5CA8E]">${esc(top1Name)}</strong> esta partida.</span>
-              </div>
-            </div>
-          `;
-        }
+      // Compact Favorite Quick-Notice if a Favorito is blocked as real troll while viewing another champ
+      const blockedFavs = (res.favoriteVerdicts || []).filter((v) => v.favStatus === 'blocked');
+      if (!isLocked && blockedFavs.length > 0 && heroPick && heroPick.verdictTier !== 'troll') {
+        const bfNames = blockedFavs.map((b) => `${(b.dd && b.dd.name) || b.champion.id} (${b.score === 0 ? 'cogido' : `${b.score}%`})`).join(' · ');
+        rightHtml += `
+          <div class="rounded-lg bg-[#171115] border border-[#4A252C]/80 px-3 py-2 flex items-center gap-2 text-[11px] text-[#DFC5C8]">
+            <span class="text-[#DF7A82] shrink-0">${ICONS.shieldAlert}</span>
+            <span><strong class="text-[#F09BA3]">Aviso Anti-Troll en Favoritos:</strong> ${esc(bfNames)} tiene hard-counter aquí; elige cualquiera de los Óptimos o Jugables de arriba.</span>
+          </div>
+        `;
       }
 
       if (heroPick) {
@@ -4426,20 +4527,73 @@
         const name = tp.dd ? tp.dd.name : tp.champion.id;
         const title = tp.dd ? tp.dd.title : '';
         const mono = getMonogram(name);
-        const scoreColor = tp.score >= 75 ? 'text-[#C8AA6E]' : tp.score >= 55 ? 'text-[#E6E9F0]' : 'text-[#DF7A82]';
-        const barColor = tp.score >= 75 ? 'bg-[#C8AA6E]' : tp.score >= 55 ? 'bg-[#8C96AA]' : 'bg-[#C7505A]';
         const topLoadout = buildCarryLoadout(tp.champion.id, res.analysis);
+        const playbook = buildFavoriteLanePlaybook(tp.champion.id, res.analysis, tp);
         const banList = (BAN_RECOMMENDATIONS[tp.champion.id] || []).filter((bid) => !enemySet.has(bid));
         const banNames = banList.slice(0, 2).map((bid) => (state.championMap[bid] && state.championMap[bid].name) || bid);
         const spikeInfo = POWER_SPIKES[tp.champion.id] || null;
         const dmgBadge = (CHAMP_DMG_TYPE[tp.champion.id] || 'ad').toUpperCase();
         const tpFav = !!tp.champion.favorite;
+        const top1Ref = res.topPick;
+        const top1Name = top1Ref ? ((top1Ref.dd && top1Ref.dd.name) || top1Ref.champion.id) : '';
+        const swapAnimCls = state.heroSwapAnim ? 'hero-swap-in' : '';
+
+        const accentBar = tp.verdictTier === 'troll' ? 'bg-[#DF7A82]' : tp.verdictTier === 'playable' ? 'bg-[#7DA6F5]' : 'bg-[#C8AA6E]';
+        const cardFrame = tp.verdictTier === 'troll'
+          ? 'border-[#C7505A]/65'
+          : tp.verdictTier === 'playable'
+            ? 'border-[#7DA6F5]/55'
+            : (isLocked ? 'border-[#C8AA6E]/85' : 'border-[#C8AA6E]/55');
+        const scoreColor = tp.verdictTier === 'troll' ? 'text-[#DF7A82]' : tp.verdictTier === 'playable' ? 'text-[#A9C2F8]' : 'text-[#C8AA6E]';
+        const badgeTitle = isLocked
+          ? 'Pick Fijado en Partida'
+          : tp.verdictTier === 'troll'
+            ? 'Alerta · Troleada Real en este Draft'
+            : tp.verdictTier === 'playable'
+              ? (isInspectingNonTop ? `Jugable · Tu Elección (No es troleada)` : `Mejor Opción Jugable · ${esc(roleMeta.short)}`)
+              : (isInspectingNonTop ? `Pick Óptimo · Tu Elección` : `Pick Óptimo ${esc(roleMeta.short)} · #1`);
+
+        // Dynamic Verdict / Coaching Banner inside the War Room
+        let contextBannerHtml = '';
+        if (tp.verdictTier === 'troll') {
+          contextBannerHtml = `
+            <div class="rounded-lg px-3 py-2.5 text-xs leading-relaxed border bg-[#1B1115] border-[#5A2630] text-[#E9BCC0] space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <strong class="text-[#F09BA3] uppercase tracking-wider text-[10px]">Aquí sí sería troleada real (${tp.score}/100)</strong>
+                ${top1Ref && top1Ref.champion.id !== tp.champion.id && top1Ref.verdictTier !== 'troll' ? `
+                  <button type="button" data-select-champ="${esc(top1Ref.champion.id)}"
+                    class="text-[11px] font-semibold text-[#E5CA8E] hover:underline cursor-pointer">
+                    Cambiar a ${esc(top1Name)} (${top1Ref.score}/100) →
+                  </button>
+                ` : ''}
+              </div>
+              <p>${esc(tp.avoidReason)} Si ya lo pickeaste o quieres el reto, abajo tienes la build de supervivencia adaptada.</p>
+            </div>
+          `;
+        } else if (tp.verdictTier === 'playable') {
+          contextBannerHtml = `
+            <div class="rounded-lg px-3 py-2.5 text-xs leading-relaxed border bg-[#111724] border-[#7DA6F5]/40 text-[#CFD9EE] space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <strong class="text-[#A9C2F8] uppercase tracking-wider text-[10px]">Pick Jugable · No es troleada (${tp.score}/100)</strong>
+                <span class="text-[10px] text-[#8FA2C4]">50% counter / 50% tu ejecución</span>
+              </div>
+              <p><strong class="text-[#E6E9F0]">Plan en línea:</strong> ${esc(playbook.laneStep)}</p>
+              <p class="text-[11px] text-[#A8B8D4]"><strong class="text-[#D8BD85]">Cómo la ganas:</strong> ${esc(playbook.winStep)}</p>
+            </div>
+          `;
+        } else if (isLocked) {
+          contextBannerHtml = `
+            <div class="rounded-lg px-3 py-2 text-xs leading-snug border bg-[#121722] border-[#C8AA6E]/35 text-[#CFD6E3]">
+              <strong class="text-[#D8BD85]">Modo partida activo:</strong> sigue metiendo rivales (y marca «Línea» en tu rival directo); tu build, runas y plan se recalculan en vivo para ${esc(name)}.
+            </div>
+          `;
+        }
 
         rightHtml += `
-          <article class="rounded-xl bg-[#151922] border ${isLocked ? 'border-[#C8AA6E]/80' : 'border-[#C8AA6E]/45'} overflow-hidden">
-            <div class="h-[2px] w-full ${isLocked ? 'bg-[#C8AA6E]' : 'bg-[#C8AA6E]/75'}"></div>
+          <article class="rounded-xl bg-[#151922] border ${cardFrame} overflow-hidden ${swapAnimCls}">
+            <div class="shimmer-line h-[2px] w-full ${accentBar}"></div>
             <div class="grid grid-cols-1 sm:grid-cols-12">
-              <div class="sm:col-span-4 relative min-h-[210px] sm:min-h-[265px] bg-[#0F131B] overflow-hidden border-b sm:border-b-0 sm:border-r border-[#232936]">
+              <div class="group sm:col-span-4 relative min-h-[210px] sm:min-h-[275px] bg-[#0F131B] overflow-hidden border-b sm:border-b-0 sm:border-r border-[#232936]">
                 <div class="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-[#171C28] via-[#11151E] to-[#0B0E14]">
                   <div class="w-20 h-20 rounded-xl border border-[#C8AA6E]/40 bg-[#151922] flex items-center justify-center mb-2">
                     <span class="text-2xl font-bold tracking-tight text-[#C8AA6E]">${esc(mono)}</span>
@@ -4447,7 +4601,7 @@
                   <span class="text-[10px] uppercase tracking-widest text-[#737D91]">${esc(tp.champion.roles[0] || roleMeta.short)}</span>
                 </div>
                 <img src="${esc(loadingUrl(tp.champion.id))}" alt="${esc(name)}" onerror="this.style.display='none'"
-                  class="w-full h-full object-cover object-top absolute inset-0" />
+                  class="w-full h-full object-cover object-top absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
                 <div class="absolute inset-0 bg-gradient-to-t from-[#0B0E14] via-[#0B0E14]/30 to-transparent"></div>
                 ${isLocked ? `
                   <div class="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#0B0E14]/90 border border-[#C8AA6E]/70 text-[10px] font-bold uppercase tracking-wider text-[#E5CA8E]">
@@ -4471,15 +4625,21 @@
                 <div class="space-y-3">
                   <div class="space-y-2">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                      <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#C8AA6E]">
-                        ${isLocked ? ICONS.lock : tpFav ? ICONS.starFilled : ICONS.award}
-                        <span>${isLocked ? 'Pick Fijado en Partida' : (tp.score < 50 ? 'Mejor opción disponible (Draft difícil)' : `Mejor Pick ${esc(roleMeta.short)} · Top 1`)}</span>
+                      <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider ${scoreColor}">
+                        ${isLocked ? ICONS.lock : tp.verdictTier === 'troll' ? ICONS.alertTri : tpFav ? ICONS.starFilled : ICONS.award}
+                        <span>${badgeTitle}</span>
                       </div>
                       <div class="flex items-center gap-1.5">
+                        ${isInspectingNonTop && top1Ref ? `
+                          <button type="button" data-select-champ="__top__"
+                            class="px-2 py-1 rounded-md bg-[#0F131B] hover:bg-[#1B212E] border border-[#2B3344] text-[11px] font-medium text-[#A4AEBF] hover:text-[#F1F3F8] cursor-pointer transition-colors">
+                            Ver #1 (${esc(top1Name)} · ${top1Ref.score})
+                          </button>
+                        ` : ''}
                         <button type="button" data-toggle-favorite="${esc(tp.champion.id)}"
                           title="${tpFav ? 'Quitar de Favoritos' : 'Marcar como Favorito'}"
                           aria-label="Favorito ${esc(name)}"
-                          class="p-1.5 rounded-md border cursor-pointer transition-colors ${
+                          class="p-1.5 rounded-md border cursor-pointer transition-colors ${state.justStarredId === tp.champion.id ? 'star-pop' : ''} ${
                             tpFav
                               ? 'bg-[#C8AA6E]/18 border-[#C8AA6E]/65 text-[#C8AA6E]'
                               : 'bg-[#0F131B] border-[#232936] hover:border-[#C8AA6E]/55 text-[#737D91] hover:text-[#C8AA6E]'
@@ -4488,7 +4648,7 @@
                           <button type="button" data-unlock-champ="1"
                             class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#1B202C] hover:bg-[#232936] border border-[#323B4D] text-[11px] font-semibold text-[#D7DCE7] cursor-pointer transition-colors">
                             ${ICONS.unlock}
-                            <span>Cambiar</span>
+                            <span>Soltar</span>
                           </button>
                         ` : `
                           <button type="button" data-lock-champ="${esc(tp.champion.id)}"
@@ -4504,19 +4664,13 @@
                       </div>
                     </div>
                     <div class="h-1.5 w-full rounded-full bg-[#0F131B] overflow-hidden border border-[#1E2430]">
-                      <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width:${tp.score}%"></div>
+                      <div class="h-full ${accentBar} rounded-full transition-all duration-500 ease-out" style="width:${tp.score}%"></div>
                     </div>
                   </div>
 
-                  ${isLocked ? `
-                    <div class="rounded-lg px-3 py-2 text-xs leading-snug border ${tp.score < 50 ? 'bg-[#1A1115] border-[#4A252C] text-[#E5B0B5]' : 'bg-[#121722] border-[#C8AA6E]/35 text-[#CFD6E3]'}">
-                      ${tp.score < 50
-                        ? `<strong class="text-[#DF7A82]">Draft complicado tras los últimos picks enemigos:</strong> tu campeón sigue fijado y la build, runas, hechizos y plan táctico de abajo se han adaptado para sobrevivir y carrear.`
-                        : `<strong class="text-[#D8BD85]">Modo partida activo:</strong> sigue añadiendo rivales (y marca «Línea» en tu rival directo); tu build, runas y plan se recalculan en vivo para ${esc(name)}.`}
-                    </div>
-                  ` : ''}
+                  ${contextBannerHtml}
 
-                  <div class="pl-3 border-l-2 border-[#C8AA6E] py-0.5">
+                  <div class="pl-3 border-l-2 ${tp.verdictTier === 'troll' ? 'border-[#DF7A82]' : tp.verdictTier === 'playable' ? 'border-[#7DA6F5]' : 'border-[#C8AA6E]'} py-0.5">
                     <p class="text-sm text-[#EDF0F7] leading-relaxed font-medium">${esc(tp.headline)}</p>
                   </div>
 
@@ -4558,141 +4712,53 @@
         `;
       }
 
-      const remainingViable = isLocked
-        ? (res.scored || []).filter((x) => x.champion.id !== state.draft.lockedChampId && x.tier !== 'avoid')
-        : res.alternatives;
-      const remainingAvoid = isLocked
-        ? (res.scored || []).filter((x) => x.champion.id !== state.draft.lockedChampId && x.tier === 'avoid')
-        : res.avoid;
-
-      const buildSecondaryBlocks = () => {
-        let html = '';
-        if (remainingViable.length > 0) {
-          html += `
-            <div class="space-y-2">
-              <div class="flex items-center justify-between px-0.5">
-                <h3 class="text-xs font-semibold uppercase tracking-wider text-[#9AA4B8]">${isLocked ? 'Otras opciones viables de tu pool' : 'Alternativas Viables · Plan B'}</h3>
-                <span class="text-xs text-[#737D91]">Pulsa para ver build o fijar</span>
-              </div>
-              <div class="space-y-2">
-                ${remainingViable.map((alt, idx) => {
-                  const name = alt.dd ? alt.dd.name : alt.champion.id;
-                  const expanded = state.expandedAlts.has(alt.champion.id);
-                  const altLoadout = expanded ? buildCarryLoadout(alt.champion.id, res.analysis) : null;
-                  const isFav = !!alt.champion.favorite;
+      // Collapsible full comparison drawer (keeps War Room clean & scannable)
+      if (scoredList.length > 1) {
+        rightHtml += `
+          <div class="space-y-2.5">
+            <button type="button" data-toggle-pool-compare="1"
+              class="w-full rounded-xl bg-[#151922] border border-[#232936] hover:border-[#323C50] px-4 py-2.5 flex items-center justify-between text-xs text-[#9AA4B8] hover:text-[#E6E9F0] cursor-pointer transition-colors">
+              <span class="font-medium">Ver comparativa completa de los ${scoredList.length} campeones de tu pool</span>
+              <span class="inline-flex items-center gap-1.5 text-[11px] text-[#7D879B]">
+                <span>${state.showPoolCompare ? 'Ocultar' : 'Desplegar'}</span>
+                ${state.showPoolCompare ? ICONS.chevUp : ICONS.chevDown}
+              </span>
+            </button>
+            ${state.showPoolCompare ? `
+              <div class="rounded-xl bg-[#151922] border border-[#232936] divide-y divide-[#1E2430] overflow-hidden panel-in">
+                ${scoredList.map((item, idx) => {
+                  const cname = item.dd ? item.dd.name : item.champion.id;
+                  const isActive = heroPick && heroPick.champion.id === item.champion.id;
+                  const badgeCls = item.verdictTier === 'troll'
+                    ? 'text-[#DF7A82] bg-[#C7505A]/15 border-[#C7505A]/35'
+                    : item.verdictTier === 'playable'
+                      ? 'text-[#A9C2F8] bg-[#7DA6F5]/12 border-[#7DA6F5]/30'
+                      : 'text-[#E5CA8E] bg-[#C8AA6E]/15 border-[#C8AA6E]/35';
+                  const label = item.score === 0 ? 'Cogido' : item.verdictTier === 'troll' ? 'Troleada' : item.verdictTier === 'playable' ? 'Jugable' : 'Óptimo';
                   return `
-                    <div class="rounded-lg bg-[#151922] border ${isFav && alt.favStatus === 'green' ? 'border-[#34A87E]/45' : isFav ? 'border-[#C8AA6E]/35' : 'border-[#232936] hover:border-[#2E3647]'} transition-colors">
-                      <div class="flex items-start gap-2 pr-3">
-                        <button type="button" data-toggle-alt="${esc(alt.champion.id)}" class="flex-1 min-w-0 p-3.5 text-left flex items-start gap-3.5 cursor-pointer">
-                          <div class="relative shrink-0">
-                            ${renderAvatar(alt.champion.id, 'lg')}
-                            <span class="absolute -top-1.5 -left-1.5 w-5 h-5 rounded bg-[#0B0E14] border border-[#2B3344] text-[10px] font-semibold text-[#A4AEBF] flex items-center justify-center tabular-nums">#${idx + 2}</span>
+                    <div class="p-3 flex items-center justify-between gap-3 ${isActive ? 'bg-[#191F2C]' : 'hover:bg-[#121620]'} transition-colors">
+                      <button type="button" data-select-champ="${esc(item.champion.id)}" class="flex-1 min-w-0 flex items-center gap-3 text-left cursor-pointer">
+                        <span class="text-xs font-semibold text-[#737D91] tabular-nums w-5">#${idx + 1}</span>
+                        ${renderAvatar(item.champion.id, 'sm')}
+                        <div class="min-w-0 flex-1">
+                          <div class="flex items-center gap-2">
+                            <span class="text-xs font-semibold text-[#F1F3F8] truncate">${esc(cname)}</span>
+                            <span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold ${badgeCls}">${label} · ${item.score}</span>
                           </div>
-                          <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2">
-                              <div class="flex items-center gap-1.5 min-w-0">
-                                <h4 class="text-sm font-semibold text-[#F1F3F8] truncate">${esc(name)}</h4>
-                                ${isFav && alt.favStatus === 'green' ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-[#34A87E]/15 border border-[#34A87E]/45 text-[#6FE0B4] shrink-0">Luz verde</span>` : ''}
-                                <div class="hidden sm:flex items-center gap-1">
-                                  ${alt.champion.roles.slice(0, 2).map((r) => `<span class="px-1.5 py-0.5 text-[11px] rounded bg-[#1B202C] text-[#9AA4B8] border border-[#232936]">${esc(r)}</span>`).join('')}
-                                </div>
-                              </div>
-                              <div class="flex items-center gap-2 shrink-0">
-                                <div class="hidden sm:block w-12 h-1.5 rounded-full bg-[#0F131B] overflow-hidden">
-                                  <div class="h-full bg-[#C8AA6E]/75 rounded-full" style="width:${alt.score}%"></div>
-                                </div>
-                                <span class="text-sm font-semibold text-[#D8BD85] tabular-nums w-6 text-right">${alt.score}</span>
-                                <span class="text-[#737D91]">${expanded ? ICONS.chevUp : ICONS.chevDown}</span>
-                              </div>
-                            </div>
-                            <p class="mt-1 text-xs text-[#B5BECE] leading-relaxed">${esc(alt.headline)}</p>
-                          </div>
-                        </button>
-                        <div class="mt-3.5 flex items-center gap-1 shrink-0">
-                          <button type="button" data-toggle-favorite="${esc(alt.champion.id)}"
-                            title="${isFav ? 'Quitar de Favoritos' : 'Marcar como Favorito'}"
-                            aria-label="Favorito ${esc(name)}"
-                            class="p-1.5 rounded-md border cursor-pointer transition-colors ${
-                              isFav ? 'bg-[#C8AA6E]/15 border-[#C8AA6E]/55 text-[#C8AA6E]' : 'bg-[#0F131B] border-[#232936] hover:border-[#C8AA6E]/55 text-[#667085] hover:text-[#C8AA6E]'
-                            }">${isFav ? ICONS.starFilled : ICONS.star}</button>
-                          <button type="button" data-lock-champ="${esc(alt.champion.id)}" title="Fijar ${esc(name)} para esta partida"
-                            class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#0F131B] hover:bg-[#1C2230] border border-[#2B3344] hover:border-[#C8AA6E]/60 text-[11px] font-medium text-[#C8AA6E] shrink-0 cursor-pointer transition-colors">
-                            ${ICONS.lock}
-                            <span>Fijar</span>
-                          </button>
+                          <p class="text-[11px] text-[#8C96AA] truncate mt-0.5">${esc(item.verdictTier === 'troll' ? item.avoidReason : item.headline)}</p>
                         </div>
-                      </div>
-                      ${expanded ? `
-                        <div class="px-3.5 pb-4 pt-2 border-t border-[#1E2430] space-y-2.5">
-                          ${alt.reasons.length ? `<ul class="space-y-1">${alt.reasons.slice(0,4).map((r) => `<li class="flex items-start gap-2 text-xs"><span class="${r.type === 'positive' ? 'text-[#49B88E]' : r.type === 'negative' ? 'text-[#DF7A82]' : 'text-[#8C96AA]'} mt-0.5">${r.type === 'positive' ? ICONS.check : r.type === 'negative' ? ICONS.alertCircle : ICONS.layers}</span><span class="text-[#9AA4B8]">${esc(r.text)}</span></li>`).join('')}</ul>` : ''}
-                          ${alt.champion.notes ? `<p class="text-xs text-[#8C96AA] bg-[#0F131B] border border-[#232936] rounded p-2.5 leading-relaxed">${esc(alt.champion.notes)}</p>` : ''}
-                          ${renderCarryLoadout(altLoadout, true)}
-                        </div>
-                      ` : ''}
+                      </button>
+                      <button type="button" data-lock-champ="${esc(item.champion.id)}"
+                        class="px-2 py-1 rounded bg-[#0F131B] hover:bg-[#1D2332] border border-[#2B3344] text-[11px] font-medium text-[#C8AA6E] cursor-pointer shrink-0">
+                        Fijar
+                      </button>
                     </div>
                   `;
                 }).join('')}
               </div>
-            </div>
-          `;
-        }
-
-        if (remainingAvoid.length > 0) {
-          html += `
-            <div class="rounded-xl bg-[#161014] border border-[#3B2026] p-4 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="text-[#D66A73]">${ICONS.alertTri}</span>
-                  <h3 class="text-xs font-semibold uppercase tracking-wider text-[#DF848B]">Evitar en este draft</h3>
-                </div>
-                <span class="text-xs text-[#9C656A] tabular-nums">${remainingAvoid.length} ${remainingAvoid.length === 1 ? 'campeón' : 'campeones'}</span>
-              </div>
-              <div class="divide-y divide-[#2B181D]">
-                ${remainingAvoid.map((av) => {
-                  const name = av.dd ? av.dd.name : av.champion.id;
-                  const isFav = !!av.champion.favorite;
-                  return `
-                    <div class="py-2.5 first:pt-0 last:pb-0 flex items-start gap-3">
-                      ${renderAvatar(av.champion.id, 'md', 'opacity-80 border-[#3B2026]')}
-                      <div class="flex-1 min-w-0">
-                        <div class="flex items-center justify-between gap-2">
-                          <div class="flex items-center gap-1.5 min-w-0">
-                            <span class="text-sm font-semibold text-[#E8C5C8] truncate">${esc(name)}</span>
-                            ${isFav ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#2B151A] border border-[#5A2932] text-[10px] font-semibold text-[#EB9EA4] shrink-0">${ICONS.starFilled}<span>Favorito frenado</span></span>` : ''}
-                          </div>
-                          <span class="text-xs font-semibold text-[#C96B73] tabular-nums shrink-0">${av.score === 0 ? 'Bloqueado' : `${av.score} pts`}</span>
-                        </div>
-                        <p class="text-xs text-[#BA898E] leading-relaxed mt-0.5">${esc(av.avoidReason)}</p>
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          `;
-        }
-        return html;
-      };
-
-      if (isLocked) {
-        const othersCount = remainingViable.length + remainingAvoid.length;
-        if (othersCount > 0) {
-          rightHtml += `
-            <div class="space-y-3">
-              <button type="button" data-toggle-locked-others="1"
-                class="w-full rounded-xl bg-[#151922] border border-[#232936] hover:border-[#2E3647] px-4 py-2.5 flex items-center justify-between text-xs text-[#9AA4B8] hover:text-[#E6E9F0] cursor-pointer transition-colors">
-                <span class="font-medium">Otros campeones de tu pool (referencia · ${othersCount})</span>
-                <span class="inline-flex items-center gap-1.5 text-[11px] text-[#7D879B]">
-                  <span>${state.showLockedOthers ? 'Ocultar' : 'Mostrar'}</span>
-                  ${state.showLockedOthers ? ICONS.chevUp : ICONS.chevDown}
-                </span>
-              </button>
-              ${state.showLockedOthers ? buildSecondaryBlocks() : ''}
-            </div>
-          `;
-        }
-      } else {
-        rightHtml += buildSecondaryBlocks();
+            ` : ''}
+          </div>
+        `;
       }
     }
 
@@ -5300,6 +5366,8 @@
     renderModal();
     renderToast();
     state.lastAddedEnemyId = null;
+    state.justStarredId = null;
+    state.heroSwapAnim = false;
   }
 
   function updateEnemyDropdownInPlace() {
@@ -5460,14 +5528,61 @@
           allyDamage: sc.allyDamage || (sc.allyFullAd ? 'full_ad' : 'mixed'),
           allyFullAd: sc.allyDamage === 'full_ad' || !!sc.allyFullAd,
           allyNeedEngage: !!sc.allyNeedEngage,
+          allyScalingSupport: !!sc.allyScalingSupport,
           enemyChampions: [...(sc.enemies || [])],
           laneOpponents: [...(sc.laneOpponents || [])],
           manualThreats: [],
           lockedChampId: null
         };
+        state.selectedChampId = null;
         state.showLockedOthers = false;
+        state.heroSwapAnim = true;
         render();
       }
+      return;
+    }
+
+    if (el.dataset.setDraftMode) {
+      const m = el.dataset.setDraftMode;
+      if (['balanced', 'counter', 'comfort'].includes(m) && state.draftMode !== m) {
+        state.draftMode = m;
+        if (!state.draft.lockedChampId) state.selectedChampId = null;
+        state.heroSwapAnim = true;
+        saveAllPools();
+        render();
+        const modeNames = {
+          balanced: 'Modo 50/50 Equilibrado: balancea counterpick y tu pool (solo bloquea troleadas)',
+          counter: 'Modo Counter Duro: prioridad total al counterpick puro de Master',
+          comfort: 'Modo Mi Estilo / Late: prioriza tus favoritos y picks de escalado seguros'
+        };
+        showToast(modeNames[m]);
+      }
+      return;
+    }
+
+    if (el.dataset.selectChamp) {
+      const id = el.dataset.selectChamp;
+      if (id === '__top__') {
+        state.selectedChampId = null;
+        if (state.draft.lockedChampId) state.draft.lockedChampId = null;
+      } else {
+        state.selectedChampId = id;
+        if (state.draft.lockedChampId) state.draft.lockedChampId = id;
+      }
+      state.heroSwapAnim = true;
+      render();
+      return;
+    }
+
+    if (el.dataset.toggleScalingTeam) {
+      state.draft.allyScalingSupport = !state.draft.allyScalingSupport;
+      render();
+      return;
+    }
+
+    if (el.dataset.togglePoolCompare) {
+      state.showPoolCompare = !state.showPoolCompare;
+      render();
       return;
     }
 
@@ -5476,11 +5591,12 @@
       const target = state.pool.find((c) => c.id === id);
       if (target) {
         target.favorite = !target.favorite;
+        if (target.favorite) state.justStarredId = id;
         savePool(state.pool);
         render();
         const champName = (state.championMap[id] && state.championMap[id].name) || id;
         showToast(target.favorite
-          ? `${champName} marcado como Favorito: activará Luz Verde si el draft es ≥70% seguro (sin trolear)`
+          ? `${champName} marcado como Favorito: suma prioridad en drafts jugables (nunca si es troleada)`
           : `${champName} quitado de Favoritos`);
       }
       return;
@@ -5490,20 +5606,24 @@
       const id = el.dataset.lockChamp;
       const isSame = state.draft.lockedChampId === id;
       state.draft.lockedChampId = isSame ? null : id;
+      state.selectedChampId = isSame ? null : id;
       state.showLockedOthers = false;
+      state.heroSwapAnim = true;
       render();
       const champName = (state.championMap[id] && state.championMap[id].name) || id;
       showToast(isSame
-        ? 'Pick soltado · Modo recomendación en directo activo'
-        : `${champName} fijado para esta partida · Build, runas y plan siguen actualizándose`);
+        ? 'Pick soltado · Puedes explorar toda tu pool en directo'
+        : `${champName} fijado para esta partida · Build, runas y plan siguen adaptándose`);
       return;
     }
 
     if (el.dataset.unlockChamp) {
       state.draft.lockedChampId = null;
+      state.selectedChampId = null;
       state.showLockedOthers = false;
+      state.heroSwapAnim = true;
       render();
-      showToast('Pick soltado · Modo recomendación en directo activo');
+      showToast('Pick soltado · Modo exploración de pool activo');
       return;
     }
 
@@ -5666,7 +5786,9 @@
 
     if (el.dataset.resetDraft) {
       state.draft = createEmptyDraft();
+      state.selectedChampId = null;
       state.showLockedOthers = false;
+      state.heroSwapAnim = true;
       state.searchUI.enemyQuery = '';
       state.searchUI.enemyOpen = false;
       render();
