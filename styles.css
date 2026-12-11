@@ -318,12 +318,6 @@
   .ml-1\.5 {
     margin-left: calc(var(--spacing) * 1.5);
   }
-  .line-clamp-2 {
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
   .block {
     display: block;
   }
@@ -862,9 +856,6 @@
   .bg-\[\#1A1F2B\] {
     background-color: #1A1F2B;
   }
-  .bg-\[\#1A202D\] {
-    background-color: #1A202D;
-  }
   .bg-\[\#1A1115\] {
     background-color: #1A1115;
   }
@@ -885,6 +876,9 @@
   }
   .bg-\[\#1D2330\] {
     background-color: #1D2330;
+  }
+  .bg-\[\#1E2432\] {
+    background-color: #1E2432;
   }
   .bg-\[\#7DA6F5\] {
     background-color: #7DA6F5;

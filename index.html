@@ -5373,54 +5373,6 @@
                     <p class="text-sm text-[#EDF0F7] leading-relaxed font-medium">${esc(tp.headline)}</p>
                   </div>
 
-                  <!-- 3-Pillar Valuation Strip: Support Duo + Team Composition + Vs Enemy -->
-                  ${(() => {
-                    const compInfo = res.allyComp;
-                    const showDuo = (role === 'adc' && (state.draft.allySupport || state.draft.allySupportChamp)) || (role === 'support' && (state.draft.allyAdc || state.draft.allyAdcChamp));
-                    const duoTitle = role === 'adc'
-                      ? (supChampionName ? `Duo con ${supChampionName}` : `Duo (${state.draft.allySupport ? SUPPORT_META[state.draft.allySupport].short : 'Support'})`)
-                      : (adcChampionName ? `Duo con ${adcChampionName}` : 'Sinergia Bot');
-                    const pillarColor = (val) => val >= 78 ? 'text-[#E5CA8E]' : val >= 58 ? 'text-[#A9C2F8]' : 'text-[#EB9EA4]';
-                    const pillarBar = (val) => val >= 78 ? 'bg-[#C8AA6E]' : val >= 58 ? 'bg-[#7DA6F5]' : 'bg-[#DF7A82]';
-                    const compSummaryText = compInfo && compInfo.identity ? compInfo.identity : 'Composición';
-                    return `
-                      <div class="grid grid-cols-1 ${showDuo ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-2">
-                        ${showDuo ? `
-                          <div class="rounded-lg bg-[#0F131B] border border-[#232936] p-2.5 space-y-1.5">
-                            <div class="flex items-center justify-between gap-1.5">
-                              <span class="text-[10px] font-semibold uppercase tracking-wider text-[#9AA4B8] truncate">${esc(duoTitle)}</span>
-                              <span class="text-xs font-bold tabular-nums ${pillarColor(tp.duoScore)}">${tp.duoGrade || tp.duoScore}</span>
-                            </div>
-                            <div class="h-1 rounded-full bg-[#1A202D] overflow-hidden">
-                              <div class="h-full ${pillarBar(tp.duoScore)} rounded-full transition-all duration-500" style="width:${tp.duoScore}%"></div>
-                            </div>
-                            <p class="text-[11px] text-[#9AA4B8] leading-snug line-clamp-2">${esc(tp.duoNote || 'Sinergia neutra en fase de líneas.')}</p>
-                          </div>
-                        ` : ''}
-                        <div class="rounded-lg bg-[#0F131B] border border-[#232936] p-2.5 space-y-1.5">
-                          <div class="flex items-center justify-between gap-1.5">
-                            <span class="text-[10px] font-semibold uppercase tracking-wider text-[#9AA4B8] truncate">${esc(compSummaryText)}</span>
-                            <span class="text-xs font-bold tabular-nums ${pillarColor(tp.compScore)}">${tp.compScore}%</span>
-                          </div>
-                          <div class="h-1 rounded-full bg-[#1A202D] overflow-hidden">
-                            <div class="h-full ${pillarBar(tp.compScore)} rounded-full transition-all duration-500" style="width:${tp.compScore}%"></div>
-                          </div>
-                          <p class="text-[11px] text-[#9AA4B8] leading-snug line-clamp-2">${esc(tp.compNote || 'Encaje sólido con el perfil de tu equipo.')}</p>
-                        </div>
-                        <div class="rounded-lg bg-[#0F131B] border border-[#232936] p-2.5 space-y-1.5">
-                          <div class="flex items-center justify-between gap-1.5">
-                            <span class="text-[10px] font-semibold uppercase tracking-wider text-[#9AA4B8] truncate">Vs Draft Rival</span>
-                            <span class="text-xs font-bold tabular-nums ${pillarColor(tp.matchupScore)}">${tp.matchupScore}%</span>
-                          </div>
-                          <div class="h-1 rounded-full bg-[#1A202D] overflow-hidden">
-                            <div class="h-full ${pillarBar(tp.matchupScore)} rounded-full transition-all duration-500" style="width:${tp.matchupScore}%"></div>
-                          </div>
-                          <p class="text-[11px] text-[#9AA4B8] leading-snug line-clamp-2">${esc(tp.matchupNote || (res.analysis.hasAnyEnemyContext ? 'Matchup jugable frente al draft rival.' : 'Añade enemigos para afinar el matchup.'))}</p>
-                        </div>
-                      </div>
-                    `;
-                  })()}
-
                   <div class="flex flex-wrap items-center gap-1.5">
                     ${tp.champion.roles.map((r) => `<span class="px-2 py-0.5 text-xs font-medium rounded bg-[#1B202C] border border-[#2B3344] text-[#D7DCE7]">${esc(r)}</span>`).join('')}
                     ${banNames.length > 0 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded bg-[#1A1115] border border-[#4A252C] text-[#E8A5AB]">Ban clave: ${esc(banNames.join(' / '))}</span>` : ''}
@@ -5452,6 +5404,56 @@
                 ` : ''}
               </div>
             </div>
+
+            <!-- Full-Width 3-Pillar Valuation Band: Support Duo + Team Composition + Vs Enemy -->
+            ${(() => {
+              const compInfo = res.allyComp;
+              const showDuo = (role === 'adc' && (state.draft.allySupport || state.draft.allySupportChamp)) || (role === 'support' && (state.draft.allyAdc || state.draft.allyAdcChamp));
+              const duoTitle = role === 'adc'
+                ? (supChampionName ? `Duo con ${supChampionName}` : `Duo (${state.draft.allySupport ? SUPPORT_META[state.draft.allySupport].short : 'Support'})`)
+                : (adcChampionName ? `Duo con ${adcChampionName}` : 'Sinergia Bot');
+              const pillarColor = (val) => val >= 78 ? 'text-[#E5CA8E]' : val >= 58 ? 'text-[#A9C2F8]' : 'text-[#EB9EA4]';
+              const pillarBar = (val) => val >= 78 ? 'bg-[#C8AA6E]' : val >= 58 ? 'bg-[#7DA6F5]' : 'bg-[#DF7A82]';
+              const compSummaryText = compInfo && compInfo.identity ? compInfo.identity : 'Composición';
+              return `
+                <div class="border-t border-[#232936] bg-[#10141D] px-4 py-3">
+                  <div class="grid grid-cols-1 ${showDuo ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-2.5">
+                    ${showDuo ? `
+                      <div class="rounded-lg bg-[#151922] border border-[#232936] p-3 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-[11px] font-semibold uppercase tracking-wide text-[#D7DCE7]">${esc(duoTitle)}</span>
+                          <span class="text-xs font-bold tabular-nums shrink-0 ${pillarColor(tp.duoScore)}">${tp.duoGrade || tp.duoScore}</span>
+                        </div>
+                        <div class="h-1 rounded-full bg-[#1E2432] overflow-hidden">
+                          <div class="h-full ${pillarBar(tp.duoScore)} rounded-full transition-all duration-500" style="width:${tp.duoScore}%"></div>
+                        </div>
+                        <p class="text-[11px] text-[#9AA4B8] leading-snug">${esc(tp.duoNote || 'Sinergia neutra en fase de líneas.')}</p>
+                      </div>
+                    ` : ''}
+                    <div class="rounded-lg bg-[#151922] border border-[#232936] p-3 space-y-1.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold uppercase tracking-wide text-[#D7DCE7]">${esc(compSummaryText)}</span>
+                        <span class="text-xs font-bold tabular-nums shrink-0 ${pillarColor(tp.compScore)}">${tp.compScore}%</span>
+                      </div>
+                      <div class="h-1 rounded-full bg-[#1E2432] overflow-hidden">
+                        <div class="h-full ${pillarBar(tp.compScore)} rounded-full transition-all duration-500" style="width:${tp.compScore}%"></div>
+                      </div>
+                      <p class="text-[11px] text-[#9AA4B8] leading-snug">${esc(tp.compNote || 'Encaje sólido con el perfil de tu equipo.')}</p>
+                    </div>
+                    <div class="rounded-lg bg-[#151922] border border-[#232936] p-3 space-y-1.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold uppercase tracking-wide text-[#D7DCE7]">Vs Draft Rival</span>
+                        <span class="text-xs font-bold tabular-nums shrink-0 ${pillarColor(tp.matchupScore)}">${tp.matchupScore}%</span>
+                      </div>
+                      <div class="h-1 rounded-full bg-[#1E2432] overflow-hidden">
+                        <div class="h-full ${pillarBar(tp.matchupScore)} rounded-full transition-all duration-500" style="width:${tp.matchupScore}%"></div>
+                      </div>
+                      <p class="text-[11px] text-[#9AA4B8] leading-snug">${esc(tp.matchupNote || (res.analysis.hasAnyEnemyContext ? 'Matchup jugable frente al draft rival.' : 'Añade enemigos para afinar el matchup.'))}</p>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })()}
 
             <!-- Instant Carry Build, Strict Runes & Summoner Spells -->
             ${renderCarryLoadout(topLoadout, false)}
