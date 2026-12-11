@@ -4372,8 +4372,8 @@
     const isInspectingNonTop = !isLocked && heroPick && res.topPick && heroPick.champion.id !== res.topPick.champion.id;
 
     const renderScoreRing = (score, verdictTier) => {
-      const r = 15;
-      const circ = 2 * Math.PI * r; // ~94.25
+      const r = 14;
+      const circ = 2 * Math.PI * r; // ~87.96
       const pct = Math.max(0, Math.min(100, score));
       const offset = (circ * (1 - pct / 100)).toFixed(1);
       const strokeColor = score === 0 ? '#4B556B'
@@ -4385,21 +4385,21 @@
           : verdictTier === 'playable' ? 'text-[#A9C2F8]'
             : 'text-[#EB9EA4]';
       return `
-        <div class="relative w-10 h-10 shrink-0 flex items-center justify-center">
-          <svg class="w-10 h-10 -rotate-90" viewBox="0 0 36 36">
-            <circle cx="18" cy="18" r="${r}" fill="none" stroke="#1E2432" stroke-width="3" />
-            <circle cx="18" cy="18" r="${r}" fill="none" stroke="${strokeColor}" stroke-width="3"
+        <div class="relative w-9 h-9 shrink-0 flex items-center justify-center">
+          <svg class="w-9 h-9 -rotate-90" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="${r}" fill="none" stroke="#1E2432" stroke-width="2.8" />
+            <circle cx="18" cy="18" r="${r}" fill="none" stroke="${strokeColor}" stroke-width="2.8"
               stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset}"
               class="score-ring-arc" />
           </svg>
-          <span class="absolute text-[11px] font-bold tabular-nums leading-none ${textColor}">${score === 0 ? '—' : score}</span>
+          <span class="absolute text-[10.5px] font-bold tabular-nums leading-none ${textColor}">${score === 0 ? '—' : score}</span>
         </div>
       `;
     };
 
     const optimalCount = scoredList.filter((x) => x.verdictTier === 'optimal').length;
     const playableCount = scoredList.filter((x) => x.verdictTier === 'playable').length;
-    const trollCount = scoredList.filter((x) => x.verdictTier === 'troll').length;
+    const trollCount = scoredList.filter((x) => x.verdictTier === 'troll' && x.score > 0).length;
 
     let rightHtml = `
       <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
@@ -4449,7 +4449,7 @@
             </span>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             ${scoredList.map((item, idx) => {
               const c = item.champion;
               const cname = item.dd ? item.dd.name : c.id;
@@ -4479,19 +4479,19 @@
               return `
                 <div style="--i:${idx}" class="deck-card relative rounded-lg border overflow-hidden ${cardBorder} ${item.score === 0 ? 'opacity-55' : ''}">
                   ${isSelected ? `<div class="shimmer-line h-[2px] w-full ${item.verdictTier === 'troll' ? 'bg-[#DF7A82]' : item.verdictTier === 'playable' ? 'bg-[#7DA6F5]' : 'bg-[#C8AA6E]'}"></div>` : ''}
-                  <div class="p-2 flex items-center gap-2">
+                  <div class="px-2.5 py-2 flex items-center gap-1.5">
                     <button type="button" data-select-champ="${esc(c.id)}" class="flex-1 min-w-0 flex items-center gap-2 text-left cursor-pointer group">
                       <div class="relative shrink-0">
                         ${renderAvatar(c.id, 'sm', isSelected ? 'border-[#C8AA6E]/70' : '')}
                         <span class="absolute -top-1 -left-1 px-1 rounded bg-[#0B0E14]/95 border border-[#2B3344] text-[9px] font-bold text-[#9AA4B8] tabular-nums leading-tight">#${idx + 1}</span>
                       </div>
-                      <div class="min-w-0 flex-1">
+                      <div class="min-w-0 flex-1 overflow-hidden">
                         <div class="flex items-center gap-1">
                           <span class="text-xs font-semibold truncate ${isSelected ? 'text-[#F5F7FA]' : 'text-[#D7DCE7] group-hover:text-[#F5F7FA]'}">${esc(cname)}</span>
                           ${isLockedCard ? `<span class="text-[#C8AA6E] shrink-0">${ICONS.lock}</span>` : ''}
                         </div>
                         <div class="mt-0.5 flex items-center gap-1">
-                          <span class="px-1.5 py-[1px] rounded border text-[9px] font-semibold uppercase tracking-wide ${tierPillCls}">${tierLabel}</span>
+                          <span class="inline-block truncate max-w-full px-1.5 py-[1px] rounded border text-[9px] font-semibold uppercase tracking-wide ${tierPillCls}">${tierLabel}</span>
                         </div>
                       </div>
                       ${renderScoreRing(item.score, item.verdictTier)}
@@ -4499,7 +4499,7 @@
                     <button type="button" data-toggle-favorite="${esc(c.id)}"
                       title="${isFav ? `Quitar ${cname} de Favoritos` : `Marcar ${cname} como Favorito`}"
                       aria-label="Favorito ${esc(cname)}"
-                      class="self-start p-1 rounded cursor-pointer transition-colors ${starBounce} ${isFav ? 'text-[#C8AA6E] hover:text-[#E5CA8E]' : 'text-[#495266] hover:text-[#C8AA6E]'}">
+                      class="shrink-0 p-1 -mr-0.5 rounded cursor-pointer transition-colors ${starBounce} ${isFav ? 'text-[#C8AA6E] hover:text-[#E5CA8E]' : 'text-[#495266] hover:text-[#C8AA6E]'}">
                       ${isFav ? ICONS.starFilled : ICONS.star}
                     </button>
                   </div>

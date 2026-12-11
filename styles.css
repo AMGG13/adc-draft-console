@@ -294,6 +294,9 @@
   .mt-6 {
     margin-top: calc(var(--spacing) * 6);
   }
+  .-mr-0\.5 {
+    margin-right: calc(var(--spacing) * -0.5);
+  }
   .mr-1 {
     margin-right: var(--spacing);
   }
@@ -428,6 +431,9 @@
   }
   .max-w-7xl {
     max-width: var(--container-7xl);
+  }
+  .max-w-full {
+    max-width: 100%;
   }
   .max-w-md {
     max-width: var(--container-md);
@@ -586,9 +592,6 @@
   }
   :where(.divide-\[\#1E2430\] > :not(:last-child)) {
     border-color: #1E2430;
-  }
-  .self-start {
-    align-self: flex-start;
   }
   .truncate {
     overflow: hidden;
@@ -1190,6 +1193,9 @@
   .text-\[9px\] {
     font-size: 9px;
   }
+  .text-\[10\.5px\] {
+    font-size: 10.5px;
+  }
   .text-\[10px\] {
     font-size: 10px;
   }
@@ -1747,11 +1753,6 @@
     }
     .lg\:justify-between {
       justify-content: space-between;
-    }
-  }
-  @media (width >= 80rem) {
-    .xl\:grid-cols-4 {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 }
