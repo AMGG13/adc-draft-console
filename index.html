@@ -823,7 +823,13 @@
     lock: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
     unlock: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>',
     star: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
-    starFilled: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+    starFilled: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    user: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+    externalLink: '<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+    upload: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+    download: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+    trendingUp: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
+    clock: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'
   };
 
   /* =========================================================================
@@ -1136,18 +1142,423 @@
     return { list, map };
   }
 
+  const STORAGE_KEY_PROFILE_V7 = 'lol_draft_console_v7_profile';
+  const REGION_META = {
+    EUW1: { label: 'EUW (Europa Oeste)', opgg: 'euw', ugg: 'euw1', deeplol: 'EUW', log: 'euw', lola: 'euw' },
+    NA1:  { label: 'NA (Norteamérica)',  opgg: 'na',  ugg: 'na1',  deeplol: 'NA',  log: 'na',  lola: 'na' },
+    LA1:  { label: 'LAN (Latinoamérica N)', opgg: 'lan', ugg: 'la1', deeplol: 'LAN', log: 'lan', lola: 'lan' },
+    LA2:  { label: 'LAS (Latinoamérica S)', opgg: 'las', ugg: 'la2', deeplol: 'LAS', log: 'las', lola: 'las' },
+    EUN1: { label: 'EUNE (Europa NE)',   opgg: 'eune', ugg: 'eun1', deeplol: 'EUNE', log: 'eune', lola: 'eune' },
+    BR1:  { label: 'BR (Brasil)',        opgg: 'br',  ugg: 'br1',  deeplol: 'BR',  log: 'br',  lola: 'br' },
+    KR:   { label: 'KR (Corea)',         opgg: 'kr',  ugg: 'kr',   deeplol: 'KR',  log: 'kr',  lola: 'kr' }
+  };
+
+  function createDefaultProfile() {
+    return {
+      account: { gameName: '', tagLine: 'EUW', region: 'EUW1', eloGoal: 'Esmeralda', proxyUrl: '', lastSyncAt: null },
+      matches: [],
+      importedStats: {}
+    };
+  }
+
+  function sanitizeProfile(raw) {
+    const def = createDefaultProfile();
+    if (!raw || typeof raw !== 'object') return def;
+    const acct = raw.account && typeof raw.account === 'object' ? raw.account : {};
+    const account = {
+      gameName: typeof acct.gameName === 'string' ? acct.gameName.slice(0, 40) : '',
+      tagLine: typeof acct.tagLine === 'string' ? acct.tagLine.slice(0, 12) : 'EUW',
+      region: REGION_META[acct.region] ? acct.region : 'EUW1',
+      eloGoal: typeof acct.eloGoal === 'string' ? acct.eloGoal.slice(0, 24) : 'Esmeralda',
+      proxyUrl: typeof acct.proxyUrl === 'string' ? acct.proxyUrl.slice(0, 240) : '',
+      lastSyncAt: acct.lastSyncAt || null
+    };
+    const matches = Array.isArray(raw.matches)
+      ? raw.matches.filter((m) => m && typeof m.champId === 'string').slice(0, 200).map((m) => ({
+          id: String(m.id || `m_${Date.now()}`),
+          ts: Number(m.ts) || Date.now(),
+          role: ROLE_KEYS.includes(m.role) ? m.role : 'adc',
+          champId: m.champId,
+          win: !!m.win,
+          kills: Math.max(0, Number(m.kills) || 0),
+          deaths: Math.max(0, Number(m.deaths) || 0),
+          assists: Math.max(0, Number(m.assists) || 0),
+          csMin: Math.max(0, Number(m.csMin) || 0),
+          supportChamp: typeof m.supportChamp === 'string' ? m.supportChamp : null,
+          supportArch: typeof m.supportArch === 'string' ? m.supportArch : null,
+          enemies: Array.isArray(m.enemies) ? m.enemies.filter((x) => typeof x === 'string').slice(0, 5) : [],
+          allyChampions: Array.isArray(m.allyChampions) ? m.allyChampions.filter((x) => typeof x === 'string').slice(0, 4) : [],
+          tag: typeof m.tag === 'string' ? m.tag.slice(0, 40) : '',
+          note: typeof m.note === 'string' ? m.note.slice(0, 180) : ''
+        }))
+      : [];
+    const importedStats = {};
+    if (raw.importedStats && typeof raw.importedStats === 'object') {
+      for (const [cid, st] of Object.entries(raw.importedStats)) {
+        if (st && Number(st.games) > 0) {
+          const g = Math.max(1, Math.min(2000, Math.round(Number(st.games))));
+          const w = Math.max(0, Math.min(g, Math.round(Number(st.wins) || 0)));
+          importedStats[cid] = {
+            games: g,
+            wins: w,
+            kda: Number(st.kda) > 0 ? Number(Number(st.kda).toFixed(2)) : null,
+            csMin: Number(st.csMin) > 0 ? Number(Number(st.csMin).toFixed(1)) : null
+          };
+        }
+      }
+    }
+    return { account, matches, importedStats };
+  }
+
+  function loadProfile() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY_PROFILE_V7);
+      if (raw) return sanitizeProfile(JSON.parse(raw));
+    } catch {
+      storageAvailable = false;
+    }
+    return createDefaultProfile();
+  }
+
+  function saveProfile() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY_PROFILE_V7, JSON.stringify(state.profile));
+    } catch {
+      storageAvailable = false;
+    }
+  }
+
+  function getExternalProfileUrls() {
+    const acct = state.profile && state.profile.account;
+    if (!acct || !acct.gameName) return null;
+    const reg = REGION_META[acct.region] || REGION_META.EUW1;
+    const tag = (acct.tagLine || 'EUW').replace(/^#/, '');
+    const slugOpgg = encodeURIComponent(`${acct.gameName}-${tag}`);
+    const slugDash = encodeURIComponent(`${acct.gameName}-${tag}`);
+    const encName = encodeURIComponent(acct.gameName);
+    const encTag = encodeURIComponent(tag);
+    return [
+      { label: 'OP.GG', href: `https://www.op.gg/summoners/${reg.opgg}/${slugOpgg}` },
+      { label: 'U.GG', href: `https://u.gg/lol/profile/${reg.ugg}/${slugDash}/overview` },
+      { label: 'DeepLoL', href: `https://www.deeplol.gg/summoner/${reg.deeplol}/${encName}-${encTag}` },
+      { label: 'LeagueOfGraphs', href: `https://www.leagueofgraphs.com/es/summoner/${reg.log}/${slugDash}` },
+      { label: 'Lolalytics', href: `https://lolalytics.com/lol/summoner/${reg.lola}/${slugDash}/` }
+    ];
+  }
+
+  function getPersonalChampStats(champId) {
+    if (!state || !state.profile) return null;
+    const imp = state.profile.importedStats && state.profile.importedStats[champId];
+    const logged = (state.profile.matches || []).filter((m) => m.champId === champId);
+    const impGames = imp ? imp.games : 0;
+    const impWins = imp ? imp.wins : 0;
+    const logGames = logged.length;
+    const logWins = logged.filter((m) => m.win).length;
+    const games = impGames + logGames;
+    if (games === 0) return null;
+    const wins = impWins + logWins;
+    const losses = Math.max(0, games - wins);
+    const wr = Math.round((wins / games) * 100);
+
+    let kda = null;
+    if (logGames > 0) {
+      const k = logged.reduce((s, m) => s + m.kills, 0);
+      const d = logged.reduce((s, m) => s + m.deaths, 0);
+      const a = logged.reduce((s, m) => s + m.assists, 0);
+      const logKda = (k + a) / Math.max(1, d);
+      kda = imp && imp.kda ? Number(((imp.kda * impGames + logKda * logGames) / games).toFixed(2)) : Number(logKda.toFixed(2));
+    } else if (imp && imp.kda) {
+      kda = imp.kda;
+    }
+
+    let csMin = null;
+    const csLogged = logged.filter((m) => m.csMin > 0);
+    if (csLogged.length > 0) {
+      const avgCs = csLogged.reduce((s, m) => s + m.csMin, 0) / csLogged.length;
+      csMin = Number(avgCs.toFixed(1));
+    } else if (imp && imp.csMin) {
+      csMin = imp.csMin;
+    }
+
+    const status = games >= 5 && wr >= 58 ? 'climb' : games >= 5 && wr <= 42 ? 'cold' : games >= 3 && wr >= 50 ? 'solid' : 'sample';
+    const dd = state.championMap[champId];
+    return { champId, name: dd ? dd.name : champId, games, wins, losses, wr, kda, csMin, status };
+  }
+
+  function computeAccountAnalytics() {
+    const matches = (state && state.profile && state.profile.matches) || [];
+    const imported = (state && state.profile && state.profile.importedStats) || {};
+    const allChampIds = new Set([...Object.keys(imported), ...matches.map((m) => m.champId)]);
+    const champRows = [];
+    let totalGames = 0, totalWins = 0;
+    for (const cid of allChampIds) {
+      const st = getPersonalChampStats(cid);
+      if (st && st.games > 0) {
+        champRows.push(st);
+        totalGames += st.games;
+        totalWins += st.wins;
+      }
+    }
+    champRows.sort((a, b) => (b.games !== a.games ? b.games - a.games : b.wr - a.wr));
+    const totalLosses = Math.max(0, totalGames - totalWins);
+    const overallWr = totalGames > 0 ? Math.round((totalWins / totalGames) * 100) : 0;
+
+    // Streak from newest logged matches
+    let streakType = null, streakCount = 0;
+    if (matches.length > 0) {
+      streakType = matches[0].win ? 'win' : 'loss';
+      for (const m of matches) {
+        if ((m.win ? 'win' : 'loss') === streakType) streakCount++;
+        else break;
+      }
+    }
+    const tiltAlert = streakType === 'loss' && streakCount >= 2;
+
+    // Average KDA & CS/min
+    let avgKda = null;
+    if (matches.length > 0) {
+      const k = matches.reduce((s, m) => s + m.kills, 0);
+      const d = matches.reduce((s, m) => s + m.deaths, 0);
+      const a = matches.reduce((s, m) => s + m.assists, 0);
+      avgKda = Number(((k + a) / Math.max(1, d)).toFixed(2));
+    } else if (champRows.some((r) => r.kda !== null)) {
+      const withKda = champRows.filter((r) => r.kda !== null);
+      const wSum = withKda.reduce((s, r) => s + r.games, 0);
+      avgKda = Number((withKda.reduce((s, r) => s + r.kda * r.games, 0) / Math.max(1, wSum)).toFixed(2));
+    }
+    const csMatches = matches.filter((m) => m.csMin > 0);
+    const avgCsMin = csMatches.length > 0 ? Number((csMatches.reduce((s, m) => s + m.csMin, 0) / csMatches.length).toFixed(1)) : null;
+
+    // Best climb champion (>= 3 games, highest WR then games)
+    const eligibleClimb = champRows.filter((r) => r.games >= 3).sort((a, b) => (b.wr !== a.wr ? b.wr - a.wr : b.games - a.games));
+    const bestClimb = eligibleClimb[0] || champRows[0] || null;
+
+    // Nemesis enemy tracker (from logged matches with enemies)
+    const enemyMap = {};
+    for (const m of matches) {
+      for (const eid of (m.enemies || [])) {
+        if (!enemyMap[eid]) enemyMap[eid] = { enemyId: eid, games: 0, wins: 0, losses: 0 };
+        enemyMap[eid].games++;
+        if (m.win) enemyMap[eid].wins++;
+        else enemyMap[eid].losses++;
+      }
+    }
+    const nemesisList = Object.values(enemyMap)
+      .filter((e) => e.losses >= 2 || (e.games >= 2 && e.losses / e.games >= 0.6))
+      .map((e) => ({
+        ...e,
+        name: (state.championMap[e.enemyId] && state.championMap[e.enemyId].name) || e.enemyId,
+        wrAgainst: Math.round((e.wins / e.games) * 100)
+      }))
+      .sort((a, b) => (b.losses !== a.losses ? b.losses - a.losses : a.wrAgainst - b.wrAgainst));
+    const topNemesis = nemesisList[0] || null;
+
+    // Support archetype & Role breakdowns from logged matches
+    const supStats = {};
+    const roleStats = {};
+    for (const m of matches) {
+      if (!roleStats[m.role]) roleStats[m.role] = { role: m.role, label: (ROLE_META[m.role] && ROLE_META[m.role].label) || m.role, games: 0, wins: 0 };
+      roleStats[m.role].games++;
+      if (m.win) roleStats[m.role].wins++;
+      if (m.role === 'adc' && (m.supportArch || m.supportChamp)) {
+        const arch = m.supportArch || SUPPORT_CHAMPION_ARCHETYPE[m.supportChamp] || 'peel';
+        if (!supStats[arch]) supStats[arch] = { arch, label: (SUPPORT_META[arch] && SUPPORT_META[arch].label) || arch, games: 0, wins: 0 };
+        supStats[arch].games++;
+        if (m.win) supStats[arch].wins++;
+      }
+    }
+    const supBreakdown = Object.values(supStats)
+      .map((s) => ({ ...s, losses: s.games - s.wins, wr: Math.round((s.wins / s.games) * 100) }))
+      .sort((a, b) => b.games - a.games);
+    const roleBreakdown = Object.values(roleStats)
+      .map((r) => ({ ...r, losses: r.games - r.wins, wr: Math.round((r.wins / r.games) * 100) }))
+      .sort((a, b) => b.games - a.games);
+
+    // Data-driven SoloQ Insights
+    const insights = [];
+    const climbPicks = champRows.filter((r) => r.status === 'climb');
+    const coldPicks = champRows.filter((r) => r.status === 'cold');
+    if (climbPicks.length > 0) {
+      const topNames = climbPicks.slice(0, 2).map((r) => `${r.name} (${r.wr}% en ${r.games}G)`).join(' y ');
+      insights.push({ tone: 'good', text: `Tus picks más rentables para subir LP ahora mismo son ${topNames}: el Asistente de Draft ya prioriza tu maestría con ellos.` });
+    }
+    if (coldPicks.length > 0) {
+      const badNames = coldPicks.slice(0, 2).map((r) => `${r.name} (${r.wr}% en ${r.games}G)`).join(' y ');
+      insights.push({ tone: 'warn', text: `Fuga de LP detectada en ${badNames}: evita forzarlos en drafts neutrales hasta afinar su fase de líneas.` });
+    }
+    if (topNemesis) {
+      insights.push({ tone: 'warn', text: `Tu mayor Némesis es ${topNemesis.name} (${topNemesis.wrAgainst}% WR en ${topNemesis.games} partidas): considera fijarlo como tu ban personal.` });
+    }
+    if (supBreakdown.length >= 2) {
+      const bestSup = [...supBreakdown].sort((a, b) => b.wr - a.wr)[0];
+      const worstSup = [...supBreakdown].sort((a, b) => a.wr - b.wr)[0];
+      if (bestSup.wr - worstSup.wr >= 15) {
+        insights.push({ tone: 'info', text: `Rindes mucho mejor con supports de ${bestSup.label} (${bestSup.wr}% WR) que con ${worstSup.label} (${worstSup.wr}% WR).` });
+      }
+    }
+    if (avgCsMin !== null && avgCsMin < 6.8 && state.activeRole === 'adc') {
+      insights.push({ tone: 'info', text: `Tu media de farmeo es ${avgCsMin} CS/min: subir a 7.5+ CS/min en mid-game te dará medio ítem extra antes del 3er Dragón.` });
+    }
+
+    return {
+      totalGames, totalWins, totalLosses, overallWr,
+      streakType, streakCount, tiltAlert,
+      avgKda, avgCsMin, bestClimb, topNemesis,
+      champRows, supBreakdown, roleBreakdown, insights: insights.slice(0, 4)
+    };
+  }
+
+  function parseExternalStatsText(rawText) {
+    const text = String(rawText || '').trim();
+    if (!text) return [];
+    // Build lookup map of normalized champion names & IDs (longest first to match multi-word names cleanly)
+    const champLookup = state.champions.map((c) => ({
+      id: c.id,
+      names: [...new Set([normQuery(c.name), normQuery(c.id)])].filter((n) => n.length >= 2)
+    })).sort((a, b) => Math.max(...b.names.map((x) => x.length)) - Math.max(...a.names.map((x) => x.length)));
+
+    const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const chunks = [];
+    let current = null;
+
+    const matchChampAtStart = (line) => {
+      const cleanLine = normQuery(line);
+      for (const item of champLookup) {
+        for (const nm of item.names) {
+          if (cleanLine === nm) return item.id;
+          // Match champion name followed by separator/digit at start of line
+          const re = new RegExp(`^${nm}(?=[\\s0-9%:|\\-,]|$)`);
+          if (re.test(line.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['.]/g, ''))) {
+            return item.id;
+          }
+        }
+      }
+      return null;
+    };
+
+    for (const line of lines) {
+      const foundId = matchChampAtStart(line);
+      if (foundId) {
+        if (current) chunks.push(current);
+        current = { champId: foundId, text: line };
+      } else if (current) {
+        current.text += ' ' + line;
+      }
+    }
+    if (current) chunks.push(current);
+
+    const results = [];
+    const seen = new Set();
+    for (const ch of chunks) {
+      if (seen.has(ch.champId)) continue;
+      const body = ch.text;
+      let games = 0, wins = 0, kda = null, csMin = null;
+
+      // Pattern 1: "15W 8L" / "15V 8D" / "15-8"
+      const wlMatch = body.match(/(\d+)\s*[wv]\s*[\-/]?\s*(\d+)\s*[ld]/i) || body.match(/(?:^|\s)(\d+)\s*-\s*(\d+)(?:\s|$)/);
+      if (wlMatch) {
+        wins = parseInt(wlMatch[1], 10);
+        const losses = parseInt(wlMatch[2], 10);
+        games = wins + losses;
+      }
+
+      // Pattern 2: Winrate percentage "64%"
+      const wrMatch = body.match(/(\d{1,3})\s*%/);
+      const wrPct = wrMatch ? Math.min(100, parseInt(wrMatch[1], 10)) : null;
+
+      // Pattern 3: Explicit games count ("22 games", "22 partidas", "22 played", "22G", or standalone int before %)
+      if (games === 0) {
+        const gMatch = body.match(/(\d+)\s*(?:partidas?|games?|played|jugadas?|g\b)/i) || body.match(/\s(\d{1,3})\s+\d{1,3}\s*%/);
+        if (gMatch) games = parseInt(gMatch[1], 10);
+        if (games > 0 && wrPct !== null) wins = Math.round((games * wrPct) / 100);
+      } else if (wrPct !== null && wins === 0) {
+        wins = Math.round((games * wrPct) / 100);
+      }
+
+      // Pattern 4: KDA ("3.45:1" or "3.8 KDA" or trailing decimal "64% 3.8")
+      const kdaMatch = body.match(/(\d+(?:\.\d+)?)\s*(?::\s*1|kda)/i) || body.match(/%\s+(\d+\.\d+)/);
+      if (kdaMatch) kda = Number(parseFloat(kdaMatch[1]).toFixed(2));
+
+      // Pattern 5: CS/min ("7.4 CS/m" or "(7.4)")
+      const csMatch = body.match(/(\d+(?:\.\d+)?)\s*(?:cs\s*\/?\s*m|\/m)/i);
+      if (csMatch) csMin = Number(parseFloat(csMatch[1]).toFixed(1));
+
+      if (games > 0) {
+        seen.add(ch.champId);
+        results.push({ champId: ch.champId, games, wins: Math.min(games, wins), kda, csMin });
+      }
+    }
+    return results;
+  }
+
+  async function syncFromRiotProxy() {
+    const acct = state.profile.account;
+    const base = (acct.proxyUrl || '').trim();
+    if (!base || !acct.gameName) return;
+    showToast('Sincronizando partidas desde tu proxy Riot API…');
+    try {
+      const sep = base.includes('?') ? '&' : '?';
+      const url = `${base}${sep}gameName=${encodeURIComponent(acct.gameName)}&tagLine=${encodeURIComponent(acct.tagLine || 'EUW')}&region=${encodeURIComponent(acct.region || 'EUW1')}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const incoming = Array.isArray(data) ? data : (Array.isArray(data.matches) ? data.matches : []);
+      if (incoming.length === 0) {
+        showToast('El proxy respondió sin partidas nuevas');
+        return;
+      }
+      const existingIds = new Set(state.profile.matches.map((m) => m.id));
+      let added = 0;
+      for (const m of incoming) {
+        const mid = String(m.id || m.matchId || '');
+        if (!mid || existingIds.has(mid) || !m.champId) continue;
+        state.profile.matches.push({
+          id: mid,
+          ts: Number(m.ts || m.gameEndTimestamp) || Date.now(),
+          role: ROLE_KEYS.includes(m.role) ? m.role : state.activeRole,
+          champId: m.champId,
+          win: !!m.win,
+          kills: Number(m.kills) || 0,
+          deaths: Number(m.deaths) || 0,
+          assists: Number(m.assists) || 0,
+          csMin: Number(m.csMin) || 0,
+          supportChamp: m.supportChamp || null,
+          supportArch: m.supportArch || null,
+          enemies: Array.isArray(m.enemies) ? m.enemies.slice(0, 5) : [],
+          allyChampions: Array.isArray(m.allyChampions) ? m.allyChampions.slice(0, 4) : [],
+          tag: 'Riot API',
+          note: ''
+        });
+        existingIds.add(mid);
+        added++;
+      }
+      state.profile.matches.sort((a, b) => b.ts - a.ts);
+      state.profile.matches = state.profile.matches.slice(0, 200);
+      state.profile.account.lastSyncAt = Date.now();
+      saveProfile();
+      render();
+      showToast(`Sincronizadas ${added} partidas nuevas desde Riot Match-v5`);
+    } catch (err) {
+      showToast(`No se pudo conectar al proxy (${err.message || 'error de red'})`);
+    }
+  }
+
   const initialRoster = buildRoster(EMBEDDED_ROSTER_ROWS);
   const initialStored = loadAllPools();
+  const initialProfile = loadProfile();
 
   const state = {
     version: EMBEDDED_VERSION,
     champions: initialRoster.list,
     championMap: initialRoster.map,
-    activeTab: 'draft', // 'draft' | 'pool' | 'analysis'
+    activeTab: 'draft', // 'draft' | 'pool' | 'analysis' | 'stats'
     activeRole: initialStored.activeRole,
     draftMode: initialStored.draftMode, // 'balanced' (50/50) | 'counter' (100%) | 'comfort' (Mi estilo / Late)
     poolsByRole: initialStored.pools,
     pool: initialStored.pools[initialStored.activeRole],
+    profile: initialProfile,
+    statsImportText: '',
+    statsShowProxyHelp: false,
     previousPoolSnapshot: null,
     draft: createEmptyDraft(),
     selectedChampId: null,
@@ -1160,7 +1571,7 @@
     topNotesOpen: false,
     expandedAlts: new Set(),
     confirmReset: false,
-    modal: null, // { type: 'edit', champ, isNew }
+    modal: null, // { type: 'edit', champ, isNew } | { type: 'log_match', form }
     catalogFilter: 'primary', // 'primary' | 'secondary' | 'all'
     catalogQuery: '',
     justDroppedId: null,
@@ -2491,6 +2902,29 @@
         }
       }
 
+      // 8. Personal Account Performance (Your Real WR% & Games from Mi Cuenta y Stats)
+      const personalStats = getPersonalChampStats(champ.id);
+      if (personalStats && personalStats.games >= 5) {
+        if (!hardAvoid && personalStats.wr >= 58) {
+          const perfBoost = mode === 'counter' ? 2 : personalStats.wr >= 64 ? 6 : 4;
+          score += perfBoost;
+          reasons.push({
+            type: 'positive',
+            text: `Tu rendimiento real con este pick es de subida: ${personalStats.wr}% WR en ${personalStats.games} partidas`,
+            weight: perfBoost + 2
+          });
+        } else if (personalStats.wr <= 42) {
+          const perfPen = mode === 'counter' ? 1 : 3;
+          score -= perfPen;
+          reasons.push({
+            type: 'negative',
+            text: `Aviso de historial personal: llevas ${personalStats.wr}% WR en ${personalStats.games} partidas aquí`,
+            weight: 6
+          });
+        }
+      }
+      if (hardAvoid) score = Math.min(score, 44);
+
       const finalScore = compressScore(score);
       const duoScore = Math.max(22, Math.min(98, compressScore(duoRaw)));
       const duoGrade = duoScore >= 86 ? 'S+' : duoScore >= 74 ? 'Alta' : duoScore >= 58 ? 'Media' : 'Baja';
@@ -2532,6 +2966,7 @@
 
       return {
         champion: champ, dd, score: finalScore, pureScore, rawScore: score, favStatus,
+        personalStats,
         duoScore, duoGrade, duoNote,
         compScore, compNote,
         matchupScore, matchupNote,
@@ -2571,7 +3006,100 @@
         return b.rawScore - a.rawScore;
       });
 
-    return { analysis, allyComp, topPick, alternatives, avoid, scored, favoriteVerdicts };
+    const accountSummary = computeAccountAnalytics();
+    return { analysis, allyComp, accountSummary, topPick, alternatives, avoid, scored, favoriteVerdicts };
+  }
+
+  function computeMatchPowerCurve(champId, allyComp, analysis, loadout) {
+    const EARLY_STRONG = new Set([
+      'Caitlyn','Draven','Lucian','Kalista','Tristana','Samira','Jhin','Varus','Ashe','MissFortune',
+      'Renekton','Darius','Jayce','Pantheon','LeeSin','Elise','Nidalee','XinZhao','JarvanIV','Vi','RekSai','Graves',
+      'Leona','Nautilus','Pyke','Blitzcrank','Karma','Lux','Zyra','Alistar','Thresh','Leblanc','Talon','Qiyana','Zed'
+    ]);
+    const LATE_MONSTER = new Set([
+      'Smolder','Vayne','Jinx','KogMaw','Aphelios','Zeri','Twitch','Sivir','Senna','Nilah','Xayah','Kaisa',
+      'Kayle','Gwen','Jax','Camille','Ornn','Vladimir','Kassadin','AurelionSol','Azir','Viktor','Orianna','Syndra',
+      'Veigar','Ryze','Cassiopeia','Yone','Lillia','Karthus','Kindred','Sona','Milio','Lulu','Janna','Soraka','Yuumi','Taric','Seraphine'
+    ]);
+
+    const scoreTeam = (ids, isAlly) => {
+      let early = 58, mid = 64, late = 60;
+      const list = ids.filter(Boolean);
+      for (const id of list) {
+        if (EARLY_STRONG.has(id)) { early += 9; mid += 3; late -= 3; }
+        if (LATE_MONSTER.has(id)) { early -= 4; mid += 4; late += 11; }
+      }
+      if (isAlly) {
+        if (allyComp.hasScalingTeam) { late += 9; early -= 2; }
+        if (allyComp.hasWombo) { mid += 8; late += 6; }
+        if (allyComp.hasPokeComp) { early += 7; mid += 6; }
+        if (allyComp.supArch === 'engage') { early += 6; mid += 4; }
+        if (allyComp.supArch === 'peel') { late += 7; }
+        if (allyComp.supArch === 'poke') { early += 7; }
+        if (!allyComp.hasFrontline) { late -= 6; }
+      } else {
+        if (analysis.threats.early_all_in.active) { early += 10; late -= 4; }
+        if (analysis.threats.poke.active) { early += 6; }
+        if (analysis.threats.tanks.active) { mid += 5; late += 7; }
+        if (analysis.threats.slow_comp.active) { early -= 5; late += 8; }
+      }
+      const clamp = (v) => Math.max(25, Math.min(96, Math.round(v)));
+      return { early: clamp(early), mid: clamp(mid), late: clamp(late) };
+    };
+
+    const allyIds = [champId, ...(allyComp.allAllies || [])];
+    const allyCurve = scoreTeam(allyIds, true);
+    const enemyCurve = scoreTeam(analysis.enemyIds || [], false);
+
+    const dEarly = allyCurve.early - enemyCurve.early;
+    const dMid = allyCurve.mid - enemyCurve.mid;
+    const dLate = allyCurve.late - enemyCurve.late;
+
+    let advantagePhase = 'MID';
+    let advantageBadge = 'Pico en Mid-Game';
+    let winCondition = 'Juega alrededor de tu pico de 2 ítems: empuja medio antes de cada Dragón/Atakhan y pelea en 5v5 con visión.';
+    const cname = (state.championMap[champId] && state.championMap[champId].name) || champId;
+
+    if (dLate >= dEarly + 5 && dLate >= 4) {
+      advantagePhase = 'LATE';
+      advantageBadge = `Ventaja en LATE (+${dLate})`;
+      winCondition = `No regales peleas tempranas ni dragones 1–2 sin prioridad: prioriza farm limpio (7.5+ CS/m), aguanta con tu equipo y ${cname} cierra la partida tras 2–3 ítems.`;
+    } else if (dEarly >= dLate + 5 && dEarly >= 4) {
+      advantagePhase = 'EARLY';
+      advantageBadge = `Ventaja en EARLY (+${dEarly})`;
+      winCondition = `Busca nivel 2 primero (9 minions = 1ª oleada + 3 melees), castiga en línea para sacar placas antes del 14' y acelera el mapa con Heraldo/Dragones antes de que escalen.`;
+    } else if (dMid >= 4) {
+      advantagePhase = 'MID';
+      advantageBadge = `Ventaja en MID (+${dMid})`;
+      winCondition = `Tu ventana dorada está entre el minuto 14 y 25 (1–2 ítems): rota a medio tras tirar torre bot y fuerza peleas de objetivos mientras tenéis más tempo.`;
+    } else {
+      advantagePhase = 'EVEN';
+      advantageBadge = 'Draft Parejo · Macro';
+      winCondition = 'Ningún equipo regala la partida gratis: respeta timers de oleadas, llega 25s antes a objetivos con pink ward y castiga el primer error enemigo.';
+    }
+
+    // Ideal 1st Recall Gold Target tailored to 1st Core Item
+    const firstItemId = loadout && loadout.core && loadout.core[0] ? loadout.core[0].id : null;
+    let firstBackHint = '1300g (Espadón / Carcaj)';
+    if (firstItemId === 3508) firstBackHint = '1300g (Espadón) o 900g (Brillo/Martillo)';
+    else if (firstItemId === 3032 || firstItemId === 3031) firstBackHint = '1300g (Espadón) o 875g (Pico)';
+    else if (firstItemId === 6676) firstBackHint = '1000g (Puñal serrado) o 875g (Pico)';
+    else if (firstItemId === 3153 || firstItemId === 3091) firstBackHint = '900g (Cetro vampírico) o 1100g (Grebas)';
+    else if (firstItemId === 3004) firstBackHint = '400g (Lágrima) + 700g (2 Espadas)';
+    else if (firstItemId === 3078 || firstItemId === 6610 || firstItemId === 6692) firstBackHint = '900g (Brillo / Bacteriófago)';
+    else if (firstItemId === 3115 || firstItemId === 6653 || firstItemId === 6655 || firstItemId === 2503 || firstItemId === 3118) firstBackHint = '1200g (Capítulo perdido / Ceniza)';
+    else if (firstItemId === 3068 || firstItemId === 6664 || firstItemId === 3084 || firstItemId === 3110) firstBackHint = '900g (Ceniza de Bami / Chaleco)';
+    else if (firstItemId === 3190 || firstItemId === 3107 || firstItemId === 3504 || firstItemId === 6617 || firstItemId === 3050) firstBackHint = '800g (Botas + Espejo/Gema)';
+
+    return {
+      early: { ally: allyCurve.early, enemy: enemyCurve.early },
+      mid: { ally: allyCurve.mid, enemy: enemyCurve.mid },
+      late: { ally: allyCurve.late, enemy: enemyCurve.late },
+      advantagePhase,
+      advantageBadge,
+      winCondition,
+      firstBackHint
+    };
   }
 
   function computePoolCoverage() {
@@ -4109,10 +4637,16 @@
    * ========================================================================= */
   function renderHeader() {
     const { missingRolesCount } = computePoolCoverage();
+    const acct = state.profile && state.profile.account ? state.profile.account : {};
+    const analytics = computeAccountAnalytics();
+    const statsBadge = acct.gameName
+      ? acct.gameName.slice(0, 10)
+      : (analytics.totalGames > 0 ? `${analytics.totalGames}G` : 'Nuevo');
     const navItems = [
       { id: 'draft', label: 'Asistente de Draft', icon: 'swords' },
       { id: 'pool', label: 'Champion Pool', icon: 'users', badge: String(state.pool.length), tone: 'neutral' },
-      { id: 'analysis', label: 'Análisis de Pool', icon: 'chart', badge: missingRolesCount > 0 ? String(missingRolesCount) : null, tone: 'warn' }
+      { id: 'analysis', label: 'Análisis de Pool', icon: 'chart', badge: missingRolesCount > 0 ? String(missingRolesCount) : null, tone: 'warn' },
+      { id: 'stats', label: 'Mi Cuenta y Stats', icon: 'user', badge: statsBadge, tone: acct.gameName || analytics.totalGames > 0 ? 'accent' : 'neutral' }
     ];
 
     document.getElementById('main-nav').innerHTML = navItems.map((item) => {
@@ -4120,7 +4654,8 @@
       const badgeHtml = item.badge
         ? `<span class="px-1.5 py-0.5 text-[11px] leading-none rounded font-medium tabular-nums ${
             item.tone === 'warn' ? 'bg-[#C7505A]/20 text-[#E0858D] border border-[#C7505A]/35'
-              : active ? 'bg-[#C8AA6E]/15 text-[#C8AA6E]' : 'bg-[#1B202C] text-[#8C96AA]'
+              : item.tone === 'accent' ? 'bg-[#C8AA6E]/18 text-[#E5CA8E] border border-[#C8AA6E]/35'
+                : active ? 'bg-[#C8AA6E]/15 text-[#C8AA6E]' : 'bg-[#1B202C] text-[#8C96AA]'
           }">${esc(item.badge)}</span>`
         : '';
       return `
@@ -5191,6 +5726,7 @@
                         </div>
                         <div class="mt-0.5 flex items-center gap-1">
                           <span class="inline-block truncate max-w-full px-1.5 py-[1px] rounded border text-[9px] font-semibold uppercase tracking-wide ${tierPillCls}">${tierLabel}</span>
+                          ${item.personalStats && item.personalStats.games > 0 ? `<span class="text-[9px] font-bold tabular-nums shrink-0 ${item.personalStats.wr >= 56 ? 'text-[#49B88E]' : item.personalStats.wr <= 42 ? 'text-[#DF7A82]' : 'text-[#8C96AA]'}" title="Tu Winrate real: ${item.personalStats.wr}% en ${item.personalStats.games} partidas">${item.personalStats.wr}%</span>` : ''}
                         </div>
                       </div>
                       ${renderScoreRing(item.score, item.verdictTier)}
@@ -5356,6 +5892,12 @@
                             <span>Fijar pick</span>
                           </button>
                         `}
+                        <button type="button" data-open-log-match="${esc(tp.champion.id)}"
+                          title="Guardar resultado de esta partida en Mi Cuenta y Stats"
+                          class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#0F131B] hover:bg-[#1B212E] border border-[#2B3344] hover:border-[#49B88E]/55 text-[11px] font-medium text-[#A4AEBF] hover:text-[#8AE0BE] cursor-pointer transition-colors">
+                          ${ICONS.plus}
+                          <span class="hidden sm:inline">Resultado</span>
+                        </button>
                         <div class="inline-flex items-baseline gap-1 px-2.5 py-1 rounded-md bg-[#0F131B] border border-[#232936]">
                           <span class="text-lg font-bold tabular-nums leading-none ${scoreColor}">${tp.score}</span>
                           <span class="text-[11px] text-[#737D91] tabular-nums">/ 100</span>
@@ -5375,7 +5917,9 @@
 
                   <div class="flex flex-wrap items-center gap-1.5">
                     ${tp.champion.roles.map((r) => `<span class="px-2 py-0.5 text-xs font-medium rounded bg-[#1B202C] border border-[#2B3344] text-[#D7DCE7]">${esc(r)}</span>`).join('')}
+                    ${tp.personalStats && tp.personalStats.games > 0 ? `<span class="px-2 py-0.5 text-xs font-semibold rounded border tabular-nums ${tp.personalStats.wr >= 56 ? 'bg-[#111C19] border-[#264A3E] text-[#83D6B4]' : tp.personalStats.wr <= 42 ? 'bg-[#1D1316] border-[#4A252C] text-[#E8A5AB]' : 'bg-[#111724] border-[#7DA6F5]/35 text-[#A9C2F8]'}">Tu WR: ${tp.personalStats.wr}% (${tp.personalStats.games}G)</span>` : ''}
                     ${banNames.length > 0 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded bg-[#1A1115] border border-[#4A252C] text-[#E8A5AB]">Ban clave: ${esc(banNames.join(' / '))}</span>` : ''}
+                    ${res.accountSummary && res.accountSummary.topNemesis && !enemySet.has(res.accountSummary.topNemesis.enemyId) ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded bg-[#1D1316] border border-[#5A2630] text-[#F09BA3]">Tu Némesis: ${esc(res.accountSummary.topNemesis.name)}</span>` : ''}
                     ${spikeInfo ? `<span class="px-2 py-0.5 text-xs rounded bg-[#C8AA6E]/10 border border-[#C8AA6E]/25 text-[#D8BD85]">Picos: ${esc(spikeInfo)}</span>` : ''}
                   </div>
 
@@ -5450,6 +5994,62 @@
                       </div>
                       <p class="text-[11px] text-[#9AA4B8] leading-snug">${esc(tp.matchupNote || (res.analysis.hasAnyEnemyContext ? 'Matchup jugable frente al draft rival.' : 'Añade enemigos para afinar el matchup.'))}</p>
                     </div>
+                  </div>
+                </div>
+              `;
+            })()}
+
+            <!-- 5v5 Power Curve (Early / Mid / Late) + Win Condition + 1er Back Ideal -->
+            ${(() => {
+              const curve = computeMatchPowerCurve(tp.champion.id, res.allyComp, res.analysis, topLoadout);
+              const phases = [
+                { label: 'Early (0–14m)', ally: curve.early.ally, enemy: curve.early.enemy },
+                { label: 'Mid (14–25m)',  ally: curve.mid.ally,   enemy: curve.mid.enemy },
+                { label: 'Late (25m+)',   ally: curve.late.ally,  enemy: curve.late.enemy }
+              ];
+              const advCls = curve.advantagePhase === 'LATE'
+                ? 'bg-[#7DA6F5]/14 border-[#7DA6F5]/40 text-[#A9C2F8]'
+                : curve.advantagePhase === 'EARLY'
+                  ? 'bg-[#49B88E]/14 border-[#49B88E]/40 text-[#8AE0BE]'
+                  : 'bg-[#C8AA6E]/15 border-[#C8AA6E]/45 text-[#E5CA8E]';
+              return `
+                <div class="border-t border-[#232936] bg-[#0E121A] px-4 py-3 space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="text-[#C8AA6E]">${ICONS.clock}</span>
+                      <span class="text-[11px] font-semibold uppercase tracking-wider text-[#E6E9F0]">Curva de Poder 5v5 y Condición de Victoria</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-2 py-0.5 rounded border text-[10px] font-bold uppercase tracking-wider ${advCls}">${esc(curve.advantageBadge)}</span>
+                      <span class="px-2 py-0.5 rounded bg-[#151922] border border-[#232936] text-[10px] text-[#D8BD85] tabular-nums">1er Back: ${esc(curve.firstBackHint)}</span>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2.5">
+                    ${phases.map((p) => {
+                      const diff = p.ally - p.enemy;
+                      const diffLabel = diff >= 6 ? `+${diff}` : diff <= -6 ? `${diff}` : 'Parejo';
+                      const diffColor = diff >= 6 ? 'text-[#49B88E]' : diff <= -6 ? 'text-[#DF7A82]' : 'text-[#9AA4B8]';
+                      return `
+                        <div class="rounded-md bg-[#151922] border border-[#232936] px-2.5 py-2 space-y-1.5">
+                          <div class="flex items-center justify-between text-[10px]">
+                            <span class="font-semibold text-[#B5BECE]">${esc(p.label)}</span>
+                            <span class="font-bold tabular-nums ${diffColor}">${diffLabel}</span>
+                          </div>
+                          <div class="space-y-1">
+                            <div class="h-1 rounded-full bg-[#1C2230] overflow-hidden" title="Tu equipo: ${p.ally}">
+                              <div class="h-full bg-[#C8AA6E] rounded-full transition-all duration-500" style="width:${p.ally}%"></div>
+                            </div>
+                            <div class="h-1 rounded-full bg-[#1C2230] overflow-hidden" title="Equipo rival: ${p.enemy}">
+                              <div class="h-full bg-[#5B667D] rounded-full transition-all duration-500" style="width:${p.enemy}%"></div>
+                            </div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#B5BECE] leading-snug">
+                    <p><strong class="text-[#E5CA8E]">Cómo cerrar esta partida:</strong> ${esc(curve.winCondition)}</p>
+                    <span class="text-[10px] text-[#7D879B] shrink-0">Dorado = Tu equipo · Gris = Rival</span>
                   </div>
                 </div>
               `;
@@ -5953,11 +6553,513 @@
   }
 
   /* =========================================================================
-   * 15. MODAL: CHAMPION EDITOR
+   * 14B. RENDERER: MI CUENTA, HISTORIAL REAL Y STATS SOLOQ (v7)
+   * ========================================================================= */
+  function renderStatsView() {
+    const acct = state.profile.account || {};
+    const analytics = computeAccountAnalytics();
+    const urls = getExternalProfileUrls();
+    const roleMeta = ROLE_META[state.activeRole] || ROLE_META.adc;
+
+    const streakColor = analytics.streakType === 'win'
+      ? 'text-[#49B88E]'
+      : analytics.streakType === 'loss'
+        ? 'text-[#DF7A82]'
+        : 'text-[#8C96AA]';
+    const streakLabel = analytics.streakCount > 0
+      ? (analytics.streakType === 'win' ? `+${analytics.streakCount} Victoria${analytics.streakCount > 1 ? 's' : ''}` : `${analytics.streakCount} Derrota${analytics.streakCount > 1 ? 's' : ''}`)
+      : 'Sin racha';
+
+    return `
+      <section class="space-y-4 panel-in">
+        <!-- Account Linking & Official Tracker Deep-Links -->
+        <div class="rounded-xl bg-[#151922] border border-[#232936] p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-2">
+                <span class="px-1.5 py-0.5 rounded bg-[#C8AA6E]/15 border border-[#C8AA6E]/35 text-[10px] font-bold text-[#C8AA6E] uppercase tracking-wider">Cuenta LoL</span>
+                <h2 class="text-sm font-semibold text-[#F1F3F8]">Vinculación de Cuenta, Stats Reales y Coach de Subida</h2>
+              </div>
+              <p class="text-xs text-[#8C96AA] max-w-2xl">
+                Vincula tu <strong class="text-[#D7DCE7]">Riot ID</strong> (0% riesgo de ban) para abrir tus perfiles en 1 clic, importar tus stats reales de OP.GG/U.GG o registrar partidas en 5 segundos. Tus números entran en vivo en el motor de pick.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-open-log-match="__current__"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#C8AA6E] hover:bg-[#D8BD85] text-[#0B0E14] text-xs font-bold cursor-pointer transition-colors">
+                ${ICONS.plus}<span>Registrar Partida (5s)</span>
+              </button>
+              <button type="button" data-export-backup="1"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0F131B] border border-[#232936] hover:border-[#3A455C] text-xs text-[#B5BECE] hover:text-[#F1F3F8] cursor-pointer transition-colors" title="Descargar copia de seguridad JSON">
+                ${ICONS.download}<span>Backup</span>
+              </button>
+              <button type="button" data-import-backup-trigger="1"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0F131B] border border-[#232936] hover:border-[#3A455C] text-xs text-[#B5BECE] hover:text-[#F1F3F8] cursor-pointer transition-colors" title="Restaurar copia de seguridad JSON">
+                ${ICONS.upload}<span>Restaurar</span>
+              </button>
+              <input id="backup-file-input" type="file" accept=".json,application/json" class="hidden" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
+            <div class="md:col-span-4 space-y-1">
+              <label for="acct-gamename" class="block text-[10px] font-semibold uppercase tracking-wider text-[#8C96AA]">Riot ID (Nombre)</label>
+              <input id="acct-gamename" type="text" value="${esc(acct.gameName || '')}" placeholder="Ej. TuNombre (o Nombre#EUW)"
+                class="w-full px-3 py-2 rounded-lg bg-[#0F131B] border border-[#232936] focus:border-[#C8AA6E]/70 focus:outline-none text-xs text-[#F1F3F8] placeholder-[#5F697D]" />
+            </div>
+            <div class="md:col-span-2 space-y-1">
+              <label for="acct-tagline" class="block text-[10px] font-semibold uppercase tracking-wider text-[#8C96AA]">#Tag</label>
+              <input id="acct-tagline" type="text" value="${esc(acct.tagLine || 'EUW')}" placeholder="EUW"
+                class="w-full px-3 py-2 rounded-lg bg-[#0F131B] border border-[#232936] focus:border-[#C8AA6E]/70 focus:outline-none text-xs text-[#F1F3F8] placeholder-[#5F697D]" />
+            </div>
+            <div class="md:col-span-2 space-y-1">
+              <label for="acct-region" class="block text-[10px] font-semibold uppercase tracking-wider text-[#8C96AA]">Región</label>
+              <select id="acct-region" class="w-full px-2.5 py-2 rounded-lg bg-[#0F131B] border border-[#232936] focus:border-[#C8AA6E]/70 focus:outline-none text-xs text-[#F1F3F8]">
+                ${Object.entries(REGION_META).map(([k, r]) => `<option value="${k}" ${acct.region === k ? 'selected' : ''}>${esc(r.label)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="md:col-span-2 space-y-1">
+              <label for="acct-elo" class="block text-[10px] font-semibold uppercase tracking-wider text-[#8C96AA]">Objetivo Elo</label>
+              <input id="acct-elo" type="text" value="${esc(acct.eloGoal || 'Esmeralda')}" placeholder="Esmeralda / Diamante"
+                class="w-full px-3 py-2 rounded-lg bg-[#0F131B] border border-[#232936] focus:border-[#C8AA6E]/70 focus:outline-none text-xs text-[#F1F3F8] placeholder-[#5F697D]" />
+            </div>
+            <div class="md:col-span-2">
+              <button type="button" data-save-account="1"
+                class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#1D2330] hover:bg-[#252C3C] border border-[#C8AA6E]/55 text-xs font-semibold text-[#F4E7C8] cursor-pointer transition-colors">
+                ${ICONS.save}<span>Guardar</span>
+              </button>
+            </div>
+          </div>
+
+          ${urls ? `
+            <div class="pt-2 border-t border-[#1E2430] flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-medium text-[#9AA4B8] mr-1">Abrir perfil oficial de <strong class="text-[#E5CA8E]">${esc(acct.gameName)}#${esc(acct.tagLine)}</strong>:</span>
+                ${urls.map((u) => `
+                  <a href="${esc(u.href)}" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0F131B] border border-[#232936] hover:border-[#C8AA6E]/60 text-[11px] font-medium text-[#D7DCE7] hover:text-[#F4E7C8] transition-colors">
+                    <span>${esc(u.label)}</span>
+                    <span class="text-[#7D879B]">${ICONS.externalLink}</span>
+                  </a>
+                `).join('')}
+              </div>
+              <button type="button" data-toggle-proxy-help="1"
+                class="text-[11px] text-[#7DA6F5] hover:text-[#A9C2F8] cursor-pointer">
+                ${state.statsShowProxyHelp ? 'Ocultar conexión Riot API' : '¿Sync automático Riot API?'}
+              </button>
+            </div>
+          ` : `
+            <div class="pt-2 border-t border-[#1E2430] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#7D879B]">
+              <span>Introduce tu Riot ID y pulsa Guardar para activar los accesos directos a OP.GG, U.GG, DeepLoL y Lolalytics.</span>
+              <button type="button" data-toggle-proxy-help="1" class="text-[#7DA6F5] hover:text-[#A9C2F8] cursor-pointer">
+                ${state.statsShowProxyHelp ? 'Ocultar info Riot API' : '¿Cómo funciona la Riot API?'}
+              </button>
+            </div>
+          `}
+
+          ${state.statsShowProxyHelp ? `
+            <div class="rounded-lg bg-[#0F131B] border border-[#2A3346] p-3.5 space-y-2.5 text-xs text-[#A4AEBF]">
+              <p class="leading-relaxed">
+                <strong class="text-[#E6E9F0]">Transparencia técnica (0% riesgo de ban):</strong> La API oficial de Riot Games es 100% legal, pero bloquea peticiones directas desde el navegador (CORS) y prohíbe poner una API Key privada en webs públicas como GitHub Pages. Por eso aquí tienes <strong class="text-[#E5CA8E]">3 vías sin riesgo</strong>: (1) pegar tu tabla de OP.GG/U.GG abajo en 5 segundos, (2) pulsar <em>Registrar Partida</em> tras cada ranked, o (3) conectar opcionalmente tu propio proxy (ej. Cloudflare Worker con tu Riot API Key):
+              </p>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="acct-proxy" type="url" value="${esc(acct.proxyUrl || '')}" placeholder="https://tu-worker.workers.dev/riot-matches (opcional)"
+                  class="flex-1 px-3 py-1.5 rounded-lg bg-[#151922] border border-[#232936] focus:border-[#7DA6F5]/65 focus:outline-none text-xs text-[#E6E9F0] placeholder-[#5F697D]" />
+                <button type="button" data-save-account="1" class="px-3 py-1.5 rounded-lg bg-[#1B202C] border border-[#2E3647] text-xs font-medium text-[#D7DCE7] cursor-pointer">Guardar URL</button>
+                <button type="button" data-sync-riot-proxy="1" class="px-3 py-1.5 rounded-lg bg-[#7DA6F5]/18 border border-[#7DA6F5]/55 text-xs font-semibold text-[#C8DCFC] hover:bg-[#7DA6F5]/25 cursor-pointer">Sincronizar Match-v5</button>
+              </div>
+              ${acct.lastSyncAt ? `<p class="text-[11px] text-[#7D879B]">Última sincronización: ${esc(new Date(acct.lastSyncAt).toLocaleString('es-ES'))}</p>` : ''}
+            </div>
+          ` : `<input id="acct-proxy" type="hidden" value="${esc(acct.proxyUrl || '')}" />`}
+        </div>
+
+        ${analytics.tiltAlert ? `
+          <div class="rounded-xl bg-[#1A1216] border border-[#5A2630] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#E9BCC0]">
+            <div class="flex items-center gap-2">
+              <span class="text-[#DF7A82]">${ICONS.shieldAlert}</span>
+              <span><strong class="text-[#F09BA3]">Control de Tilt (${analytics.streakCount} derrotas seguidas):</strong> descansa 10 minutos, vuelve a tu pick con mejor WR (${esc(analytics.bestClimb ? analytics.bestClimb.name : 'tu Core')}) y evita forzar drafts arriesgados.</span>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- 4 SoloQ KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="rounded-xl bg-[#151922] border border-[#232936] p-3.5 space-y-1">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-[#7D879B]">Winrate Global</span>
+            <div class="flex items-baseline gap-2">
+              <span class="text-2xl font-bold tabular-nums ${analytics.totalGames === 0 ? 'text-[#667085]' : analytics.overallWr >= 54 ? 'text-[#49B88E]' : analytics.overallWr >= 48 ? 'text-[#E5CA8E]' : 'text-[#DF7A82]'}">
+                ${analytics.totalGames > 0 ? `${analytics.overallWr}%` : '—'}
+              </span>
+              <span class="text-xs text-[#8C96AA] tabular-nums">${analytics.totalWins}V · ${analytics.totalLosses}D (${analytics.totalGames}G)</span>
+            </div>
+            <div class="h-1 rounded-full bg-[#0F131B] overflow-hidden">
+              <div class="h-full ${analytics.overallWr >= 54 ? 'bg-[#49B88E]' : analytics.overallWr >= 48 ? 'bg-[#C8AA6E]' : 'bg-[#DF7A82]'}" style="width:${analytics.totalGames > 0 ? analytics.overallWr : 0}%"></div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-[#151922] border border-[#232936] p-3.5 space-y-1">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-[#7D879B]">Racha y KDA Medio</span>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-lg font-bold tabular-nums ${streakColor}">${esc(streakLabel)}</span>
+              <span class="text-xs font-semibold text-[#D7DCE7] tabular-nums">${analytics.avgKda !== null ? `${analytics.avgKda} KDA` : '— KDA'}</span>
+            </div>
+            <p class="text-[11px] text-[#7D879B]">${analytics.avgCsMin !== null ? `Media farm: ${analytics.avgCsMin} CS/min` : 'Registra partidas para medir CS/min'}</p>
+          </div>
+
+          <div class="rounded-xl bg-[#151922] border border-[#232936] p-3.5 space-y-1">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-[#C8AA6E]">Mejor Pick de Subida</span>
+            ${analytics.bestClimb ? `
+              <div class="flex items-center gap-2 pt-0.5">
+                ${renderAvatar(analytics.bestClimb.champId, 'xs')}
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-[#F5F7FA] truncate leading-tight">${esc(analytics.bestClimb.name)}</p>
+                  <p class="text-[11px] text-[#49B88E] tabular-nums">${analytics.bestClimb.wr}% WR · ${analytics.bestClimb.games} partidas</p>
+                </div>
+              </div>
+            ` : `<p class="text-xs text-[#667085] pt-1">Importa o registra 3+ partidas</p>`}
+          </div>
+
+          <div class="rounded-xl bg-[#151922] border border-[#232936] p-3.5 space-y-1">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-[#DF7A82]">Tu Némesis (Ban Clave)</span>
+            ${analytics.topNemesis ? `
+              <div class="flex items-center gap-2 pt-0.5">
+                ${renderAvatar(analytics.topNemesis.enemyId, 'xs')}
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-[#F5F7FA] truncate leading-tight">${esc(analytics.topNemesis.name)}</p>
+                  <p class="text-[11px] text-[#DF7A82] tabular-nums">${analytics.topNemesis.wrAgainst}% WR vs él (${analytics.topNemesis.losses}D / ${analytics.topNemesis.games}G)</p>
+                </div>
+              </div>
+            ` : `<p class="text-xs text-[#667085] pt-1">Registra partidas con rivales para detectarlo</p>`}
+          </div>
+        </div>
+
+        <!-- Coaching Insights from Your Real Data -->
+        ${analytics.insights.length > 0 ? `
+          <div class="rounded-xl bg-[#111724] border border-[#7DA6F5]/35 p-4 space-y-2">
+            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#A9C2F8]">
+              ${ICONS.trendingUp}<span>Diagnóstico Personalizado para Subir LP</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+              ${analytics.insights.map((ins) => `
+                <div class="flex items-start gap-2 rounded-lg bg-[#0F131B]/80 border border-[#232936] p-2.5 text-xs text-[#CFD9EE]">
+                  <span class="${ins.tone === 'good' ? 'text-[#49B88E]' : ins.tone === 'warn' ? 'text-[#DF7A82]' : 'text-[#C8AA6E]'} mt-0.5 shrink-0">
+                    ${ins.tone === 'good' ? ICONS.check : ins.tone === 'warn' ? ICONS.alertCircle : ICONS.award}
+                  </span>
+                  <span class="leading-snug">${esc(ins.text)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Main 2-Column Workspace: Left = Importer + Quick Pool Stats | Right = Mastery Table + Match History -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <!-- Left Column (5 cols) -->
+          <div class="lg:col-span-5 space-y-4">
+            <!-- Smart Paste Importer (OP.GG / U.GG / Quick Text) -->
+            <div class="rounded-xl bg-[#151922] border border-[#232936] p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-[#C8AA6E]">Importar Stats de OP.GG / U.GG</h3>
+                <span class="text-[10px] text-[#7D879B]">Pega y analiza en 1 clic</span>
+              </div>
+              <p class="text-[11px] text-[#8C96AA] leading-relaxed">
+                Abre tu perfil en OP.GG o U.GG, copia tu lista de campeones de temporada y pégala aquí (o escribe líneas rápidas como <code class="text-[#D8BD85]">Smolder 22 64% 3.8</code> o <code class="text-[#D8BD85]">Xayah 15W 8L</code>).
+              </p>
+              <textarea id="stats-import-textarea" rows="4"
+                placeholder="Pega aquí tu tabla de OP.GG / U.GG o escribe:&#10;Smolder 22 64% 3.8&#10;Xayah 18 61% 3.4&#10;Tristana 10 40% 2.1"
+                class="w-full rounded-lg bg-[#0F131B] border border-[#232936] focus:border-[#C8AA6E]/70 focus:outline-none p-2.5 text-xs text-[#E6E9F0] placeholder-[#5B6478] font-mono resize-y">${esc(state.statsImportText || '')}</textarea>
+              <button type="button" data-run-import-stats="1"
+                class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#C8AA6E] hover:bg-[#D8BD85] text-[#0B0E14] text-xs font-bold cursor-pointer transition-colors">
+                ${ICONS.upload}<span>Analizar e Importar Stats al Draft</span>
+              </button>
+            </div>
+
+            <!-- Fast Inline Editor for Current Role Pool -->
+            <div class="rounded-xl bg-[#151922] border border-[#232936] p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-[#E6E9F0]">Stats Rápidas de tu Pool (${esc(roleMeta.short)})</h3>
+                <span class="text-[10px] text-[#7D879B]">Partidas · % WR · KDA</span>
+              </div>
+              <div class="space-y-2">
+                ${state.pool.map((c) => {
+                  const cname = (state.championMap[c.id] && state.championMap[c.id].name) || c.id;
+                  const imp = state.profile.importedStats[c.id];
+                  const impWr = imp && imp.games > 0 ? Math.round((imp.wins / imp.games) * 100) : '';
+                  return `
+                    <div class="flex items-center gap-2 p-2 rounded-lg bg-[#0F131B] border border-[#232936]">
+                      ${renderAvatar(c.id, 'xs')}
+                      <span class="text-xs font-medium text-[#E6E9F0] truncate w-20 shrink-0">${esc(cname)}</span>
+                      <input id="qs-games-${esc(c.id)}" type="number" min="0" max="2000" value="${imp ? imp.games : ''}" placeholder="G"
+                        aria-label="Partidas ${esc(cname)}"
+                        class="w-14 px-1.5 py-1 rounded bg-[#151922] border border-[#232936] text-xs text-[#E6E9F0] text-center tabular-nums" />
+                      <input id="qs-wr-${esc(c.id)}" type="number" min="0" max="100" value="${impWr}" placeholder="WR%"
+                        aria-label="Winrate ${esc(cname)}"
+                        class="w-14 px-1.5 py-1 rounded bg-[#151922] border border-[#232936] text-xs text-[#E6E9F0] text-center tabular-nums" />
+                      <input id="qs-kda-${esc(c.id)}" type="number" step="0.1" min="0" max="30" value="${imp && imp.kda ? imp.kda : ''}" placeholder="KDA"
+                        aria-label="KDA ${esc(cname)}"
+                        class="w-14 px-1.5 py-1 rounded bg-[#151922] border border-[#232936] text-xs text-[#E6E9F0] text-center tabular-nums" />
+                      <button type="button" data-quick-stat-save="${esc(c.id)}"
+                        class="ml-auto px-2 py-1 rounded bg-[#1D2330] hover:bg-[#273042] border border-[#C8AA6E]/45 text-[11px] font-semibold text-[#E5CA8E] cursor-pointer shrink-0">OK</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column (7 cols): Personal Mastery Table + Support Synergy Breakdown + Match History -->
+          <div class="lg:col-span-7 space-y-4">
+            <!-- Mastery Table -->
+            <div class="rounded-xl bg-[#151922] border border-[#232936] overflow-hidden">
+              <div class="px-4 py-3 border-b border-[#232936] flex items-center justify-between gap-2 bg-[#11151D]">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-[#E6E9F0]">Rendimiento por Campeón (Afecta al Draft)</h3>
+                <span class="text-[11px] text-[#7D879B] tabular-nums">${analytics.champRows.length} campeones con datos</span>
+              </div>
+              ${analytics.champRows.length === 0 ? `
+                <div class="p-6 text-center space-y-2">
+                  <p class="text-sm font-medium text-[#CFD6E3]">Todavía no hay estadísticas cargadas</p>
+                  <p class="text-xs text-[#7D879B] max-w-md mx-auto">Pega tus campeones desde OP.GG/U.GG a la izquierda, rellena tu pool en 10 segundos o registra tu primera partida tras jugar un ranked.</p>
+                </div>
+              ` : `
+                <div class="divide-y divide-[#1E2430]">
+                  ${analytics.champRows.map((row) => {
+                    const wrColor = row.wr >= 58 ? 'text-[#49B88E]' : row.wr >= 50 ? 'text-[#E5CA8E]' : row.wr <= 42 ? 'text-[#DF7A82]' : 'text-[#A9C2F8]';
+                    const barColor = row.wr >= 58 ? 'bg-[#49B88E]' : row.wr >= 50 ? 'bg-[#C8AA6E]' : row.wr <= 42 ? 'bg-[#DF7A82]' : 'bg-[#7DA6F5]';
+                    const badge = row.status === 'climb'
+                      ? '<span class="px-1.5 py-0.5 rounded bg-[#49B88E]/15 border border-[#49B88E]/40 text-[10px] font-semibold text-[#8AE0BE]">Pick de Subida · +Draft</span>'
+                      : row.status === 'cold'
+                        ? '<span class="px-1.5 py-0.5 rounded bg-[#C7505A]/15 border border-[#C7505A]/40 text-[10px] font-semibold text-[#EB9EA4]">WR Bajo · Aviso</span>'
+                        : row.status === 'solid'
+                          ? '<span class="px-1.5 py-0.5 rounded bg-[#C8AA6E]/12 border border-[#C8AA6E]/35 text-[10px] font-semibold text-[#E5CA8E]">Sólido</span>'
+                          : '<span class="px-1.5 py-0.5 rounded bg-[#181D28] border border-[#262E3E] text-[10px] text-[#8C96AA]">Muestra corta</span>';
+                    return `
+                      <div class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 hover:bg-[#121620]">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          ${renderAvatar(row.champId, 'sm')}
+                          <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                              <span class="text-xs font-semibold text-[#F1F3F8] truncate">${esc(row.name)}</span>
+                              ${badge}
+                            </div>
+                            <div class="mt-1 flex items-center gap-2">
+                              <div class="w-24 h-1.5 rounded-full bg-[#0F131B] overflow-hidden">
+                                <div class="h-full ${barColor}" style="width:${row.wr}%"></div>
+                              </div>
+                              <span class="text-[11px] font-bold tabular-nums ${wrColor}">${row.wr}% WR</span>
+                              <span class="text-[11px] text-[#7D879B] tabular-nums">(${row.wins}V-${row.losses}D)</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs tabular-nums">
+                          ${row.kda !== null ? `<span class="text-[#CFD6E3]">${row.kda} <span class="text-[#7D879B] text-[10px]">KDA</span></span>` : ''}
+                          ${row.csMin !== null ? `<span class="text-[#A9C2F8]">${row.csMin} <span class="text-[#7D879B] text-[10px]">CS/m</span></span>` : ''}
+                          ${state.profile.importedStats[row.champId] ? `
+                            <button type="button" data-clear-imported-stat="${esc(row.champId)}" title="Borrar stats importadas" class="text-[#667085] hover:text-[#DF7A82] cursor-pointer">${ICONS.trash}</button>
+                          ` : ''}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+
+            <!-- Real Support Archetype & Role Breakdown -->
+            ${(analytics.supBreakdown.length > 0 || analytics.roleBreakdown.length > 0) ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="rounded-xl bg-[#151922] border border-[#232936] p-3.5 space-y-2">
+                  <h4 class="text-[11px] font-semibold uppercase tracking-wider text-[#9AA4B8]">Tu WR por Tipo de Support (ADC)</h4>
+                  ${analytics.supBreakdown.length === 0 ? `<p class="text-xs text-[#667085]">Registra partidas de ADC con support elegido.</p>` : `
+                    <div class="space-y-1.5">
+                      ${analytics.supBreakdown.map((s) => `
+                        <div class="flex items-center justify-between text-xs">
+                          <span class="text-[#D7DCE7]">${esc(s.label)}</span>
+                          <span class="tabular-nums font-semibold ${s.wr >= 55 ? 'text-[#49B88E]' : s.wr < 45 ? 'text-[#DF7A82]' : 'text-[#E5CA8E]'}">${s.wr}% (${s.wins}V-${s.losses}D)</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                  `}
+                </div>
+                <div class="rounded-xl bg-[#151922] border border-[#232936] p-3.5 space-y-2">
+                  <h4 class="text-[11px] font-semibold uppercase tracking-wider text-[#9AA4B8]">Tu WR por Rol</h4>
+                  ${analytics.roleBreakdown.length === 0 ? `<p class="text-xs text-[#667085]">Registra partidas para ver tu mejor rol.</p>` : `
+                    <div class="space-y-1.5">
+                      ${analytics.roleBreakdown.map((r) => `
+                        <div class="flex items-center justify-between text-xs">
+                          <span class="text-[#D7DCE7]">${esc(r.label)}</span>
+                          <span class="tabular-nums font-semibold ${r.wr >= 55 ? 'text-[#49B88E]' : r.wr < 45 ? 'text-[#DF7A82]' : 'text-[#E5CA8E]'}">${r.wr}% (${r.wins}V-${r.losses}D)</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                  `}
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Logged Match History -->
+            <div class="rounded-xl bg-[#151922] border border-[#232936] overflow-hidden">
+              <div class="px-4 py-3 border-b border-[#232936] flex items-center justify-between gap-2 bg-[#11151D]">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-[#E6E9F0]">Historial de Partidas Registradas</h3>
+                <span class="text-[11px] text-[#7D879B] tabular-nums">${state.profile.matches.length} partidas</span>
+              </div>
+              ${state.profile.matches.length === 0 ? `
+                <div class="p-6 text-center space-y-2.5">
+                  <p class="text-xs text-[#8C96AA]">Al terminar una partida, pulsa <strong class="text-[#E5CA8E]">+ Resultado</strong> en el Asistente de Draft: se pre-rellena tu campeón, tu support y tus rivales en 1 clic.</p>
+                  <button type="button" data-open-log-match="__current__"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1D2330] border border-[#C8AA6E]/45 text-xs font-semibold text-[#F4E7C8] cursor-pointer">
+                    ${ICONS.plus}<span>Registrar mi primera partida</span>
+                  </button>
+                </div>
+              ` : `
+                <div class="divide-y divide-[#1E2430] max-h-[380px] overflow-y-auto">
+                  ${state.profile.matches.slice(0, 30).map((m) => {
+                    const cname = (state.championMap[m.champId] && state.championMap[m.champId].name) || m.champId;
+                    const supName = m.supportChamp && state.championMap[m.supportChamp] ? state.championMap[m.supportChamp].name : null;
+                    const kdaVal = ((m.kills + m.assists) / Math.max(1, m.deaths)).toFixed(1);
+                    const dateStr = new Date(m.ts).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
+                    return `
+                      <div class="px-4 py-2.5 flex items-center justify-between gap-3 ${m.win ? 'border-l-2 border-[#49B88E]' : 'border-l-2 border-[#DF7A82]'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          ${renderAvatar(m.champId, 'sm')}
+                          <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                              <span class="text-xs font-bold ${m.win ? 'text-[#49B88E]' : 'text-[#DF7A82]'} uppercase">${m.win ? 'Victoria' : 'Derrota'}</span>
+                              <span class="text-xs font-semibold text-[#F1F3F8]">${esc(cname)}</span>
+                              <span class="px-1 py-[1px] rounded bg-[#1A202D] text-[10px] text-[#9AA4B8] uppercase">${esc((ROLE_META[m.role] && ROLE_META[m.role].short) || m.role)}</span>
+                              ${supName ? `<span class="text-[11px] text-[#D8BD85]">+ ${esc(supName)}</span>` : ''}
+                              ${m.tag ? `<span class="px-1.5 py-[1px] rounded bg-[#0F131B] border border-[#232936] text-[10px] text-[#9AA4B8]">${esc(m.tag)}</span>` : ''}
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 mt-0.5 text-[11px] text-[#8C96AA] tabular-nums">
+                              <span class="font-semibold text-[#D7DCE7]">${m.kills}/${m.deaths}/${m.assists} (${kdaVal})</span>
+                              ${m.csMin > 0 ? `<span>${m.csMin} CS/m</span>` : ''}
+                              ${m.enemies && m.enemies.length > 0 ? `<span class="truncate">vs ${esc(formatNames(m.enemies.map((e) => state.championMap[e]?.name || e), 3))}</span>` : ''}
+                              <span class="text-[#667085]">· ${esc(dateStr)}</span>
+                            </div>
+                            ${m.note ? `<p class="text-[11px] text-[#9AA4B8] mt-0.5 italic truncate">${esc(m.note)}</p>` : ''}
+                          </div>
+                        </div>
+                        <button type="button" data-delete-match="${esc(m.id)}" title="Eliminar partida"
+                          class="p-1 text-[#667085] hover:text-[#DF7A82] cursor-pointer shrink-0">${ICONS.trash}</button>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  /* =========================================================================
+   * 15. MODALS: CHAMPION EDITOR & 5-SECOND POST-GAME MATCH LOGGER
    * ========================================================================= */
   function renderModal() {
     const root = document.getElementById('modal-root');
     if (!state.modal) { root.innerHTML = ''; return; }
+
+    if (state.modal.type === 'log_match') {
+      const f = state.modal.form;
+      const dd = state.championMap[f.champId];
+      const cname = dd ? dd.name : f.champId;
+      const supName = f.supportChamp && state.championMap[f.supportChamp] ? state.championMap[f.supportChamp].name : null;
+      const tags = ['Carreé late', 'Stomp en línea', 'Buen macro', 'Me campearon', 'Mala tf', 'Draft difícil'];
+      root.innerHTML = `
+        <div data-modal-backdrop="1" role="dialog" aria-modal="true" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#05070B]/80 backdrop-blur-sm">
+          <div class="w-full max-w-lg rounded-xl bg-[#151922] border border-[#2A3142] shadow-2xl overflow-hidden panel-in">
+            <div class="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-[#232936] bg-[#11151D]">
+              <div class="flex items-center gap-3 min-w-0">
+                ${renderAvatar(f.champId, 'md')}
+                <div class="min-w-0">
+                  <h2 class="text-sm font-semibold text-[#F1F3F8] truncate">Registrar Partida · ${esc(cname)}</h2>
+                  <p class="text-[11px] text-[#8C96AA] truncate">
+                    ${esc((ROLE_META[f.role] && ROLE_META[f.role].label) || f.role)}${supName ? ` · con ${esc(supName)}` : ''}${f.enemies && f.enemies.length ? ` · vs ${esc(formatNames(f.enemies.map((e) => state.championMap[e]?.name || e), 2))}` : ''}
+                  </p>
+                </div>
+              </div>
+              <button type="button" data-modal-close="1" class="p-1.5 rounded-md text-[#8C96AA] hover:text-[#F1F3F8] hover:bg-[#1D2330] cursor-pointer">${ICONS.x}</button>
+            </div>
+
+            <div class="p-5 space-y-4">
+              <!-- Win / Loss Toggle -->
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-log-win="true"
+                  class="py-2.5 rounded-lg border text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors ${
+                    f.win ? 'bg-[#49B88E]/20 border-[#49B88E]/70 text-[#8AE0BE]' : 'bg-[#0F131B] border-[#232936] text-[#8C96AA]'
+                  }">Victoria</button>
+                <button type="button" data-log-win="false"
+                  class="py-2.5 rounded-lg border text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors ${
+                    !f.win ? 'bg-[#C7505A]/20 border-[#DF7A82]/70 text-[#F09BA3]' : 'bg-[#0F131B] border-[#232936] text-[#8C96AA]'
+                  }">Derrota</button>
+              </div>
+
+              <!-- Champion & Role Quick Selectors -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="space-y-1">
+                  <label for="log-champ" class="block text-[10px] font-semibold uppercase tracking-wider text-[#8C96AA]">Campeón jugado</label>
+                  <select id="log-champ" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0F131B] border border-[#232936] text-xs text-[#F1F3F8]">
+                    ${state.pool.map((c) => `<option value="${esc(c.id)}" ${c.id === f.champId ? 'selected' : ''}>${esc((state.championMap[c.id] && state.championMap[c.id].name) || c.id)} (Tu Pool)</option>`).join('')}
+                    ${state.champions.filter((c) => !state.pool.some((p) => p.id === c.id)).map((c) => `<option value="${esc(c.id)}" ${c.id === f.champId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="space-y-1">
+                  <label for="log-role" class="block text-[10px] font-semibold uppercase tracking-wider text-[#8C96AA]">Rol</label>
+                  <select id="log-role" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0F131B] border border-[#232936] text-xs text-[#F1F3F8]">
+                    ${ROLE_KEYS.map((rk) => `<option value="${rk}" ${rk === f.role ? 'selected' : ''}>${esc(ROLE_META[rk].label)}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <!-- K / D / A / CS per min -->
+              <div class="grid grid-cols-4 gap-2">
+                <div class="space-y-1">
+                  <label for="log-kills" class="block text-[10px] font-semibold uppercase tracking-wider text-[#8C96AA]">Kills</label>
+                  <input id="log-kills" type="number" min="0" max="99" value="${f.kills}" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0F131B] border border-[#232936] text-sm font-bold text-[#F1F3F8] text-center tabular-nums" />
+                </div>
+                <div class="space-y-1">
+                  <label for="log-deaths" class="block text-[10px] font-semibold uppercase tracking-wider text-[#8C96AA]">Muertes</label>
+                  <input id="log-deaths" type="number" min="0" max="99" value="${f.deaths}" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0F131B] border border-[#232936] text-sm font-bold text-[#DF7A82] text-center tabular-nums" />
+                </div>
+                <div class="space-y-1">
+                  <label for="log-assists" class="block text-[10px] font-semibold uppercase tracking-wider text-[#8C96AA]">Asist.</label>
+                  <input id="log-assists" type="number" min="0" max="99" value="${f.assists}" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0F131B] border border-[#232936] text-sm font-bold text-[#A9C2F8] text-center tabular-nums" />
+                </div>
+                <div class="space-y-1">
+                  <label for="log-csmin" class="block text-[10px] font-semibold uppercase tracking-wider text-[#8C96AA]">CS/min</label>
+                  <input id="log-csmin" type="number" step="0.1" min="0" max="18" value="${f.csMin}" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0F131B] border border-[#232936] text-sm font-bold text-[#E5CA8E] text-center tabular-nums" />
+                </div>
+              </div>
+
+              <!-- Quick Cause Tag -->
+              <div class="space-y-1.5">
+                <span class="block text-[10px] font-semibold uppercase tracking-wider text-[#8C96AA]">Clave de la partida</span>
+                <div class="flex flex-wrap gap-1.5">
+                  ${tags.map((t) => `
+                    <button type="button" data-log-tag="${esc(t)}"
+                      class="px-2.5 py-1 rounded-md border text-[11px] font-medium cursor-pointer transition-colors ${
+                        f.tag === t ? 'bg-[#C8AA6E]/18 border-[#C8AA6E]/60 text-[#F4E7C8]' : 'bg-[#0F131B] border-[#232936] text-[#9AA4B8] hover:text-[#E6E9F0]'
+                      }">${esc(t)}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="space-y-1">
+                <label for="log-note" class="block text-[10px] font-semibold uppercase tracking-wider text-[#8C96AA]">Nota rápida (opcional)</label>
+                <input id="log-note" type="text" value="${esc(f.note || '')}" placeholder="Ej. Gané respetando nivel 2 y escalando a 225 cargas..."
+                  class="w-full px-3 py-2 rounded-lg bg-[#0F131B] border border-[#232936] focus:border-[#C8AA6E]/65 focus:outline-none text-xs text-[#E6E9F0] placeholder-[#5F697D]" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 px-5 py-3.5 border-t border-[#232936] bg-[#11151D]">
+              <button type="button" data-modal-close="1" class="px-3.5 py-2 rounded-lg border border-[#232936] bg-[#151922] text-xs font-medium text-[#B5BECE] cursor-pointer">Cancelar</button>
+              <button type="button" data-save-log-match="1" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#C8AA6E] hover:bg-[#D8BD85] text-[#0B0E14] text-xs font-bold cursor-pointer">${ICONS.save}<span>Guardar Partida</span></button>
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
 
     // Champion Editor Modal
     const { champ, isNew } = state.modal;
@@ -6110,6 +7212,7 @@
     let bodyHtml = '';
     if (state.activeTab === 'draft') bodyHtml = renderDraftView();
     else if (state.activeTab === 'pool') bodyHtml = renderPoolView();
+    else if (state.activeTab === 'stats') bodyHtml = renderStatsView();
     else bodyHtml = renderAnalysisView();
     root.innerHTML = renderRoleBar() + bodyHtml;
     renderModal();
@@ -6740,9 +7843,230 @@
       return;
     }
 
-    // Edit Modal controls
+    // Account, Match Logger & Personal Stats Controls (v7)
+    if (el.dataset.openLogMatch) {
+      const champId = el.dataset.openLogMatch === '__current__'
+        ? (state.draft.lockedChampId || state.selectedChampId || (state.pool[0] && state.pool[0].id) || 'Smolder')
+        : el.dataset.openLogMatch;
+      state.modal = {
+        type: 'log_match',
+        form: {
+          role: state.activeRole,
+          champId,
+          win: true,
+          kills: 6,
+          deaths: 3,
+          assists: 7,
+          csMin: 7.5,
+          supportChamp: state.activeRole === 'adc' ? (state.draft.allySupportChamp || null) : null,
+          supportArch: state.activeRole === 'adc' ? (state.draft.allySupport || null) : null,
+          enemies: [...(state.draft.enemyChampions || [])],
+          allyChampions: [...(state.draft.allyChampions || [])],
+          tag: 'Carreé late',
+          note: ''
+        }
+      };
+      renderModal();
+      return;
+    }
+
+    if (el.dataset.saveAccount) {
+      const gEl = document.getElementById('acct-gamename');
+      const tEl = document.getElementById('acct-tagline');
+      const rEl = document.getElementById('acct-region');
+      const eEl = document.getElementById('acct-elo');
+      const pEl = document.getElementById('acct-proxy');
+      const rawName = (gEl ? gEl.value : '').trim();
+      let gameName = rawName;
+      let tagLine = (tEl ? tEl.value : '').trim().replace(/^#/, '');
+      if (rawName.includes('#')) {
+        const parts = rawName.split('#');
+        gameName = parts[0].trim();
+        if (!tagLine && parts[1]) tagLine = parts[1].trim();
+      }
+      state.profile.account.gameName = gameName;
+      state.profile.account.tagLine = tagLine || 'EUW';
+      if (rEl && REGION_META[rEl.value]) state.profile.account.region = rEl.value;
+      if (eEl) state.profile.account.eloGoal = eEl.value.trim() || 'Esmeralda';
+      if (pEl) state.profile.account.proxyUrl = pEl.value.trim();
+      saveProfile();
+      render();
+      showToast(gameName ? `Cuenta ${gameName}#${state.profile.account.tagLine} vinculada (0% riesgo)` : 'Perfil de cuenta actualizado');
+      return;
+    }
+
+    if (el.dataset.toggleProxyHelp) {
+      state.statsShowProxyHelp = !state.statsShowProxyHelp;
+      render();
+      return;
+    }
+
+    if (el.dataset.runImportStats) {
+      const ta = document.getElementById('stats-import-textarea');
+      const raw = ta ? ta.value : state.statsImportText;
+      const imported = parseExternalStatsText(raw);
+      if (imported.length === 0) {
+        showToast('No detecté campeones válidos. Prueba ej.: «Smolder 20 65% 3.6» o pega tu tabla de OP.GG/U.GG');
+        return;
+      }
+      for (const row of imported) {
+        state.profile.importedStats[row.champId] = {
+          games: row.games,
+          wins: row.wins,
+          kda: row.kda,
+          csMin: row.csMin
+        };
+      }
+      state.statsImportText = '';
+      saveProfile();
+      render();
+      showToast(`Importadas stats reales de ${imported.length} campeón${imported.length > 1 ? 'es' : ''} · Ya influyen en el Draft`);
+      return;
+    }
+
+    if (el.dataset.quickStatSave) {
+      const cid = el.dataset.quickStatSave;
+      const gIn = document.getElementById(`qs-games-${cid}`);
+      const wIn = document.getElementById(`qs-wr-${cid}`);
+      const kIn = document.getElementById(`qs-kda-${cid}`);
+      const games = Math.max(0, Math.min(2000, parseInt(gIn?.value || '0', 10) || 0));
+      const wr = Math.max(0, Math.min(100, parseFloat(wIn?.value || '50') || 0));
+      const kda = Math.max(0, Math.min(30, parseFloat(kIn?.value || '0') || 0));
+      if (games === 0) {
+        delete state.profile.importedStats[cid];
+      } else {
+        state.profile.importedStats[cid] = {
+          games,
+          wins: Math.round((games * wr) / 100),
+          kda: kda > 0 ? Number(kda.toFixed(2)) : null,
+          csMin: null
+        };
+      }
+      saveProfile();
+      render();
+      const cname = (state.championMap[cid] && state.championMap[cid].name) || cid;
+      showToast(games > 0 ? `${cname}: ${games}G · ${Math.round(wr)}% WR guardados` : `Stats importadas de ${cname} borradas`);
+      return;
+    }
+
+    if (el.dataset.clearImportedStat) {
+      const cid = el.dataset.clearImportedStat;
+      delete state.profile.importedStats[cid];
+      saveProfile();
+      render();
+      showToast('Estadística importada eliminada');
+      return;
+    }
+
+    if (el.dataset.deleteMatch) {
+      const mid = el.dataset.deleteMatch;
+      state.profile.matches = state.profile.matches.filter((m) => m.id !== mid);
+      saveProfile();
+      render();
+      showToast('Partida eliminada del historial');
+      return;
+    }
+
+    if (el.dataset.syncRiotProxy) {
+      const proxyUrl = (state.profile.account.proxyUrl || '').trim();
+      if (!proxyUrl || !state.profile.account.gameName) {
+        showToast('Configura tu Riot ID y la URL de tu proxy Riot API para sincronizar');
+        return;
+      }
+      syncFromRiotProxy();
+      return;
+    }
+
+    if (el.dataset.exportBackup) {
+      try {
+        const payload = {
+          schema: 'lol_draft_console_backup_v7',
+          exportedAt: new Date().toISOString(),
+          activeRole: state.activeRole,
+          draftMode: state.draftMode,
+          poolsByRole: state.poolsByRole,
+          profile: state.profile
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const slug = (state.profile.account.gameName || 'perfil').replace(/[^a-z0-9_-]/gi, '_');
+        a.download = `lol-draft-console-${slug}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Backup JSON descargado con tu cuenta, historial y pools');
+      } catch {
+        showToast('No se pudo exportar el archivo en este navegador');
+      }
+      return;
+    }
+
+    if (el.dataset.importBackupTrigger) {
+      const fileInput = document.getElementById('backup-file-input');
+      if (fileInput) fileInput.click();
+      return;
+    }
+
+    // Modal controls (Champion Editor + Match Logger)
     if (!state.modal) return;
     if (el.dataset.modalClose) { state.modal = null; renderModal(); return; }
+
+    if (state.modal.type === 'log_match') {
+      if (el.dataset.logWin) {
+        state.modal.form.win = el.dataset.logWin === 'true';
+        renderModal();
+        return;
+      }
+      if (el.dataset.logTag) {
+        state.modal.form.tag = state.modal.form.tag === el.dataset.logTag ? '' : el.dataset.logTag;
+        renderModal();
+        return;
+      }
+      if (el.dataset.logChampPick) {
+        state.modal.form.champId = el.dataset.logChampPick;
+        renderModal();
+        return;
+      }
+      if (el.dataset.saveLogMatch) {
+        const kEl = document.getElementById('log-kills');
+        const dEl = document.getElementById('log-deaths');
+        const aEl = document.getElementById('log-assists');
+        const csEl = document.getElementById('log-csmin');
+        const nEl = document.getElementById('log-note');
+        const rEl = document.getElementById('log-role');
+        const cEl = document.getElementById('log-champ');
+        const f = state.modal.form;
+        const entry = {
+          id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          ts: Date.now(),
+          role: (rEl && ROLE_META[rEl.value]) ? rEl.value : f.role,
+          champId: (cEl && cEl.value) ? cEl.value : f.champId,
+          win: !!f.win,
+          kills: Math.max(0, Math.min(99, parseInt(kEl?.value ?? f.kills, 10) || 0)),
+          deaths: Math.max(0, Math.min(99, parseInt(dEl?.value ?? f.deaths, 10) || 0)),
+          assists: Math.max(0, Math.min(99, parseInt(aEl?.value ?? f.assists, 10) || 0)),
+          csMin: Math.max(0, Math.min(18, parseFloat(csEl?.value ?? f.csMin) || 0)),
+          supportChamp: f.supportChamp || null,
+          supportArch: f.supportArch || null,
+          enemies: Array.isArray(f.enemies) ? f.enemies.slice(0, 5) : [],
+          allyChampions: Array.isArray(f.allyChampions) ? f.allyChampions.slice(0, 4) : [],
+          tag: f.tag || '',
+          note: (nEl ? nEl.value : f.note || '').trim().slice(0, 180)
+        };
+        state.profile.matches.unshift(entry);
+        if (state.profile.matches.length > 200) state.profile.matches = state.profile.matches.slice(0, 200);
+        saveProfile();
+        state.modal = null;
+        render();
+        const cname = (state.championMap[entry.champId] && state.championMap[entry.champId].name) || entry.champId;
+        showToast(`${entry.win ? 'Victoria' : 'Derrota'} con ${cname} (${entry.kills}/${entry.deaths}/${entry.assists}) guardada · Stats actualizadas`);
+      }
+      return;
+    }
+
     if (state.modal.type !== 'edit') return;
 
     if (el.dataset.modalFavorite) { state.modal.champ.favorite = !state.modal.champ.favorite; renderModal(); return; }
@@ -6795,6 +8119,36 @@
     }
   });
 
+  document.addEventListener('change', (e) => {
+    if (e.target && e.target.id === 'backup-file-input' && e.target.files && e.target.files[0]) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (parsed.poolsByRole && typeof parsed.poolsByRole === 'object') {
+            for (const r of ROLE_KEYS) {
+              if (parsed.poolsByRole[r]) state.poolsByRole[r] = sanitizePoolList(parsed.poolsByRole[r], r);
+            }
+            if (ROLE_KEYS.includes(parsed.activeRole)) state.activeRole = parsed.activeRole;
+            if (['balanced', 'counter', 'comfort'].includes(parsed.draftMode)) state.draftMode = parsed.draftMode;
+            state.pool = state.poolsByRole[state.activeRole];
+            saveAllPools();
+          }
+          if (parsed.profile && typeof parsed.profile === 'object') {
+            state.profile = sanitizeProfile(parsed.profile);
+            saveProfile();
+          }
+          render();
+          showToast('Backup importado correctamente (pools + cuenta + historial)');
+        } catch {
+          showToast('El archivo JSON no tiene un formato de backup válido');
+        }
+      };
+      reader.readAsText(e.target.files[0]);
+      e.target.value = '';
+    }
+  });
+
   document.addEventListener('focusin', (e) => {
     if (e.target.matches('[data-search-input="enemy"]')) {
       state.searchUI.enemyOpen = true;
@@ -6823,6 +8177,10 @@
   document.addEventListener('input', (e) => {
     if (e.target.id === 'modal-notes-input' && state.modal && state.modal.type === 'edit') {
       state.modal.champ.notes = e.target.value;
+      return;
+    }
+    if (e.target.id === 'stats-import-textarea') {
+      state.statsImportText = e.target.value;
       return;
     }
     if (e.target.matches('[data-search-input="enemy"]')) {
