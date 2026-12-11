@@ -294,10 +294,149 @@
   };
 
   const QUICK_SUPPORT_CHAMPS = [
-    'Lulu','Milio','Janna','Nami','Braum',
-    'Nautilus','Leona','Thresh','Rell','Alistar',
-    'Lux','Karma','Zyra','Xerath'
+    'Lulu','Milio','Janna','Nami','Braum','Soraka',
+    'Nautilus','Leona','Thresh','Rakan','Rell','Alistar','Pyke',
+    'Lux','Karma','Morgana','Zyra','Xerath'
   ];
+
+  const SUPPORT_KIT_TRAITS = {
+    Lulu:         { arch:'peel',   traits:['enchanter','heal_shield','anti_dive','scaling'],           summary:'Peel élite · Polimorfia · Escudos' },
+    Milio:        { arch:'peel',   traits:['enchanter','heal_shield','cleanse','anti_dive','scaling'], summary:'Limpia CC AoE · Rango extra · Curas' },
+    Janna:        { arch:'peel',   traits:['enchanter','heal_shield','disengage','anti_dive','scaling'], summary:'Disengage total · Escudos · Velocidad' },
+    Nami:         { arch:'peel',   traits:['enchanter','heal_shield','poke_prio'],                     summary:'Curas · Trades cortos · Engage R' },
+    Soraka:       { arch:'peel',   traits:['enchanter','heal_shield','scaling'],                       summary:'Curas masivas · Silencio · Escalado' },
+    Sona:         { arch:'peel',   traits:['enchanter','heal_shield','scaling'],                       summary:'Escalado late · Escudos y curas AoE' },
+    Braum:        { arch:'peel',   traits:['tank_front','anti_dive','disengage'],                      summary:'Warden tanque · Escudo E · Anti-Dive' },
+    Taric:        { arch:'peel',   traits:['tank_front','heal_shield','anti_dive','scaling'],          summary:'Curas · Escudos · Invulnerabilidad R' },
+    Renata:       { arch:'peel',   traits:['enchanter','anti_dive','disengage'],                       summary:'Anti-Dive · Salva con W · Giro con R' },
+    Yuumi:        { arch:'peel',   traits:['enchanter','heal_shield','scaling'],                       summary:'Escalado hypercarry · Curas · Sin frontline' },
+    TahmKench:    { arch:'peel',   traits:['tank_front','anti_dive'],                                  summary:'Tanque · Salva con R · Peel directo' },
+    Seraphine:    { arch:'peel',   traits:['enchanter','heal_shield','poke_prio','ap_dmg','scaling'],  summary:'Escudos AoE · Waveclear · R en equipo' },
+    Zilean:       { arch:'peel',   traits:['anti_dive','scaling','ap_dmg'],                            summary:'Revive con R · Velocidad · Anti-Asesinos' },
+    Bard:         { arch:'peel',   traits:['roam','poke_prio'],                                        summary:'Roam · Pick-off R · Control de mapa' },
+    Ivern:        { arch:'peel',   traits:['enchanter','heal_shield','anti_dive'],                     summary:'Escudos · Raíz · Daisy frontline' },
+    Nautilus:     { arch:'engage', traits:['tank_front','hard_engage','hook','knockup'],               summary:'Frontline · Hook · CC point-and-click' },
+    Leona:        { arch:'engage', traits:['tank_front','hard_engage'],                                summary:'Tanque puro · Lockdown total nivel 2–6' },
+    Rell:         { arch:'engage', traits:['tank_front','hard_engage','knockup'],                      summary:'Engage AoE · Rompe-escudos Q · Wombo' },
+    Alistar:      { arch:'engage', traits:['tank_front','hard_engage','knockup','disengage'],          summary:'Tanque · Combo W+Q · Peel y dive' },
+    Thresh:       { arch:'engage', traits:['tank_front','hard_engage','hook','disengage'],             summary:'Hook · Linterna salvavidas · Versátil' },
+    Rakan:        { arch:'engage', traits:['hard_engage','knockup','heal_shield','roam'],              summary:'Engage rápido · Knockup W · Escudos' },
+    Blitzcrank:   { arch:'engage', traits:['tank_front','hook','knockup'],                             summary:'Hook pick-off · Rompe-escudos R' },
+    Pyke:         { arch:'engage', traits:['hook','hard_engage','roam'],                               summary:'Snowball temprano · Hook · Ejecución R' },
+    Amumu:        { arch:'engage', traits:['tank_front','hard_engage','ap_dmg'],                       summary:'Doble Q stun · Wombo AoE R' },
+    Maokai:       { arch:'engage', traits:['tank_front','hard_engage','disengage','ap_dmg'],           summary:'Control de visión · W fija · Engage R' },
+    Poppy:        { arch:'engage', traits:['tank_front','anti_dive','disengage'],                      summary:'Anti-Dash W · Peel · Tanque de choque' },
+    Galio:        { arch:'engage', traits:['tank_front','hard_engage','anti_dive','ap_dmg'],           summary:'Anti-AP · Taunt W · R global protectora' },
+    Shen:         { arch:'engage', traits:['tank_front','anti_dive'],                                  summary:'Escudo global R · Bloqueo de AA con W' },
+    Pantheon:     { arch:'engage', traits:['hard_engage','roam'],                                      summary:'All-in explosivo nivel 2 · Stun fijo W' },
+    Swain:        { arch:'engage', traits:['tank_front','ap_dmg','hard_engage'],                       summary:'Daño AP sostenido · Atracción E · Bruiser' },
+    Sett:         { arch:'engage', traits:['tank_front','hard_engage'],                                summary:'All-in cuerpo a cuerpo · Anti-Tanques R' },
+    Lux:          { arch:'poke',   traits:['poke_prio','ap_dmg','trap_cc','heal_shield'],              summary:'Poke AP · Raíz Q · Presión de placas' },
+    Karma:        { arch:'poke',   traits:['poke_prio','ap_dmg','heal_shield'],                        summary:'Prio nivel 1 · R+Q poke · Escudo AoE' },
+    Morgana:      { arch:'poke',   traits:['poke_prio','ap_dmg','trap_cc','cleanse'],                  summary:'Escudo Negro anti-CC · Raíz Q larga' },
+    Zyra:         { arch:'poke',   traits:['poke_prio','ap_dmg','trap_cc','disengage'],                summary:'Daño AP · Control de zona · Disengage R' },
+    Xerath:       { arch:'poke',   traits:['poke_prio','ap_dmg'],                                      summary:'Rango extremo AP · Presión constante' },
+    Brand:        { arch:'poke',   traits:['poke_prio','ap_dmg'],                                      summary:'Daño AP % vida · Quema tanques en peleas' },
+    Velkoz:       { arch:'poke',   traits:['poke_prio','ap_dmg'],                                      summary:'Poke AP + daño verdadero · Sin frontline' },
+    Hwei:         { arch:'poke',   traits:['poke_prio','ap_dmg','scaling'],                            summary:'Versatilidad AP · Waveclear · Control' },
+    Senna:        { arch:'poke',   traits:['poke_prio','heal_shield','scaling'],                       summary:'Poke AD · Curas · Escalado infinito' },
+    Neeko:        { arch:'poke',   traits:['poke_prio','ap_dmg','hard_engage','trap_cc'],              summary:'Raíz a través de minions · Engage AoE R' },
+    Mel:          { arch:'poke',   traits:['poke_prio','ap_dmg'],                                      summary:'Poke AP · Reflejo de proyectiles · Prio' },
+    Ashe:         { arch:'poke',   traits:['poke_prio','hard_engage'],                                 summary:'Prio nivel 1 · Visión E · Flecha R global' }
+  };
+
+  const BOTLANE_DUO_MATRIX = {
+    Xayah: {
+      sPlus: ['Rakan','Nautilus','Thresh','Braum','Milio','Lulu'],
+      good:  ['Leona','Alistar','Rell','Janna','Nami','Renata','Taric','Blitzcrank','Karma'],
+      awkward: ['Yuumi'],
+      sPlusText: 'Gran sinergia en botlane con {sup}: espacio seguro para colocar plumas y girar peleas'
+    },
+    Smolder: {
+      sPlus: ['Milio','Lulu','Janna','Braum','Karma','Yuumi'],
+      good:  ['Nami','Soraka','Sona','Taric','Renata','TahmKench','Seraphine','Thresh','Morgana'],
+      awkward: ['Pyke','Blitzcrank'],
+      sPlusText: '{sup} te asegura una línea cómoda y protegida para escalar a 225 cargas sin regalar presión',
+      awkwardText: 'Con {sup} (all-in/roam temprano) tu early débil de cargas queda más expuesto'
+    },
+    Nilah: {
+      sPlus: ['Soraka','Sona','Taric','Milio','Lulu','Nami','Janna','Yuumi','Seraphine','Senna'],
+      good:  ['Rakan','Rell','Alistar','Nautilus','Leona','Karma','Thresh'],
+      awkward: ['Xerath','Velkoz','Brand','Zyra'],
+      sPlusText: 'Sinergia S+: la pasiva de Nilah amplifica las curas y escudos de {sup} en línea y peleas',
+      awkwardText: 'Con {sup} (mago de poke puro) pierdes el multiplicador de curas/escudos y faltará engage'
+    },
+    Samira: {
+      sPlus: ['Nautilus','Rell','Alistar','Leona','Rakan','Thresh','Pyke','Amumu','Swain','Pantheon'],
+      good:  ['Blitzcrank','Maokai','Galio','Sett','Braum','Renata'],
+      awkward: ['Yuumi','Sona','Soraka','Xerath','Velkoz','Brand','Milio'],
+      sPlusText: 'Duo letal con {sup}: su CC duro activa tu pasiva al instante para snowball en bot',
+      awkwardText: '{sup} no aporta el engage duro/knockup que necesita Samira para activar pasiva y entrar'
+    },
+    Caitlyn: {
+      sPlus: ['Lux','Morgana','Karma','Milio','Zyra','Neeko','Thresh'],
+      good:  ['Xerath','Hwei','Velkoz','Brand','Nautilus','Bard','Nami','Senna','Janna','Lulu'],
+      awkward: ['Yuumi','Taric'],
+      sPlusText: 'Combo de línea opresivo con {sup}: cadena de CC + trampas W y control total de placas',
+      awkwardText: '{sup} no acompaña la presión de rango y placas en early de Caitlyn'
+    },
+    Vayne: {
+      sPlus: ['Lulu','Milio','Braum','Janna','Nami','Renata','Taric'],
+      good:  ['Soraka','Yuumi','Thresh','Alistar','TahmKench','Sona'],
+      awkward: ['Xerath','Brand','Velkoz','Pyke'],
+      sPlusText: 'Hypercarry protegido: {sup} cubre tu corto alcance y potencia tus duelos y late',
+      awkwardText: 'Sin peel sólido de {sup}, el corto rango de Vayne queda muy expuesto en línea y teamfight'
+    },
+    Tristana: {
+      sPlus: ['Nautilus','Leona','Alistar','Rell','Rakan','Blitzcrank','Pyke','Thresh','Pantheon'],
+      good:  ['Amumu','Braum','Lulu','Nami','Milio','Taric'],
+      awkward: ['Yuumi','Sona','Velkoz'],
+      sPlusText: 'All-in explosivo nivel 2–3 con {sup} para detonar la E, resetear W y tirar torre pronto',
+      awkwardText: 'Con {sup} cuesta forzar los all-in tempranos que definen a Tristana'
+    },
+    Jinx: {
+      sPlus: ['Lulu','Milio','Thresh','Braum','Janna','TahmKench'],
+      good:  ['Nautilus','Rakan','Nami','Soraka','Renata','Morgana','Karma'],
+      awkward: ['Pyke'],
+      sPlusText: 'Duo clásico de hypercarry con {sup}: protección directa para conseguir el primer reset'
+    },
+    Kaisa: {
+      sPlus: ['Nautilus','Rell','Alistar','Leona','Rakan','Thresh','Pyke','Blitzcrank','Amumu'],
+      good:  ['Maokai','Pantheon','Swain','Braum','Nami'],
+      awkward: ['Yuumi','Sona','Soraka'],
+      sPlusText: '{sup} apila cargas de Plasma al instante con su CC y te abre entradas limpias con R'
+    },
+    Lucian: {
+      sPlus: ['Nami','Milio','Braum','Nautilus','Leona','Rakan'],
+      good:  ['Lulu','Karma','Thresh','Alistar','Sona'],
+      awkward: ['Xerath','Velkoz'],
+      sPlusText: 'Sinergia brutal con la pasiva de Lucian junto a {sup} para borrar rivales en trades cortos'
+    },
+    Ezreal: {
+      sPlus: ['Karma','Lux','Bard','Nami','Yuumi','Braum'],
+      good:  ['Xerath','Zyra','Thresh','Rakan','Milio','Soraka','Lulu'],
+      awkward: [],
+      sPlusText: 'Presión de poke y seguridad total en botlane junto a {sup}'
+    },
+    Jhin: {
+      sPlus: ['Lux','Xerath','Karma','Morgana','Zyra','Nautilus','Swain','Hwei'],
+      good:  ['Thresh','Leona','Pyke','Bard','Velkoz','Nami','Senna'],
+      awkward: ['Yuumi'],
+      sPlusText: 'Cadena perfecta de poke + raíz W de Jhin con {sup} para controlar línea y pick-offs'
+    },
+    Draven: {
+      sPlus: ['Thresh','Nautilus','Blitzcrank','Pyke','Janna','Nami','Leona'],
+      good:  ['Alistar','Rell','Rakan','Lulu','Braum','Renata'],
+      awkward: ['Yuumi','Sona'],
+      sPlusText: 'Presión salvaje de snowball temprano junto a {sup} para cobrar tu pasiva pronto'
+    },
+    KogMaw: {
+      sPlus: ['Lulu','Milio','Janna','Braum','Renata','TahmKench','Yuumi'],
+      good:  ['Nami','Soraka','Taric','Thresh'],
+      awkward: ['Pyke','Xerath','Brand'],
+      sPlusText: 'Combinación Protect-the-Carry de manual: {sup} multiplica tu DPS de hipercarry'
+    }
+  };
 
   const QUICK_ALLY_ADC_CHAMPS = [
     'Jinx','Smolder','Vayne','KogMaw','Xayah',
@@ -336,7 +475,7 @@
       { id:'control_tf', label:'Vs Ryze + Frontline Lenta', isFirstPick:false, allyFrontline:true, enemies:['Ryze','Sejuani','Ornn'], laneOpponents:['Ryze'] }
     ],
     adc: [
-      { id:'allin_bot', label:'Vs All-in Bot (Alistar + Tristana)', isFirstPick:false, allySupport:'peel', allySupportChamp:'Lulu', allyFrontline:true, allyDamage:'mixed', allyScalingSupport:true, enemies:['Alistar','Tristana'], laneOpponents:['Alistar','Tristana'] },
+      { id:'allin_bot', label:'Vs All-in Bot (Alistar + Tristana)', isFirstPick:false, allySupport:'peel', allySupportChamp:'Lulu', allyChampions:['Ornn','Orianna'], allyFrontline:true, allyDamage:'mixed', allyScalingSupport:true, enemies:['Alistar','Tristana'], laneOpponents:['Alistar','Tristana'] },
       { id:'dive', label:'Vs Dive (Vi + J4)', isFirstPick:true, allySupport:'peel', allySupportChamp:'Lulu', allyFrontline:true, allyDamage:'mixed', enemies:['Vi','JarvanIV'] },
       { id:'antidash', label:'Vs Anti-Dash (Gragas + Sylas)', isFirstPick:false, allySupport:'peel', allySupportChamp:'Lulu', allyFrontline:true, allyDamage:'mixed', enemies:['Gragas','Jhin','Sylas'], laneOpponents:['Jhin','Sylas'] },
       { id:'heal', label:'Vs Curas (Soraka + Mundo)', isFirstPick:false, allySupport:'engage', allySupportChamp:'Nautilus', allyFrontline:true, allyDamage:'mixed', enemies:['Soraka','DrMundo','Sion'], laneOpponents:['Soraka'] },
@@ -910,6 +1049,7 @@
       allySupportChamp: null,
       allyAdc: null,
       allyAdcChamp: null,
+      allyChampions: [],
       allyFrontline: true,
       allyDamage: 'mixed',
       allyFullAd: false,
@@ -1033,7 +1173,13 @@
     searchUI: {
       enemyQuery: '',
       enemyOpen: false,
-      enemyHighlight: 0
+      enemyHighlight: 0,
+      supportQuery: '',
+      supportOpen: false,
+      supportHighlight: 0,
+      allyQuery: '',
+      allyOpen: false,
+      allyHighlight: 0
     },
     toast: null, // { msg, editId?, canUndo? }
     toastTimer: null
@@ -1062,6 +1208,10 @@
     state.draft = createEmptyDraft();
     state.searchUI.enemyQuery = '';
     state.searchUI.enemyOpen = false;
+    state.searchUI.supportQuery = '';
+    state.searchUI.supportOpen = false;
+    state.searchUI.allyQuery = '';
+    state.searchUI.allyOpen = false;
     saveAllPools();
     render();
   }
@@ -1331,7 +1481,7 @@
 
   function getChampThreats(id, champ) {
     const tags = [];
-    const isDive = DIVE_SET.has(id) || (!POKE_SET.has(id) && champ && champ.tags.includes('Assassin'));
+    const isDive = DIVE_SET.has(id) || (!POKE_SET.has(id) && champ && champ.tags.includes('Assassin') && !champ.tags.includes('Marksman'));
     if (isDive) tags.push('dive');
     if (POKE_SET.has(id)) tags.push('poke');
     const isTank = TANK_SET.has(id) || (champ && champ.tags.includes('Tank'));
@@ -1476,8 +1626,160 @@
     return names ? `Débil contra ${label} (${names})` : `Desventaja táctica frente a ${label}`;
   }
 
+  function analyzeAllyComp(enemyAnalysis, rawOnly = false) {
+    const role = state.activeRole;
+    const supId = role === 'adc' ? state.draft.allySupportChamp : null;
+    const supKit = supId ? (SUPPORT_KIT_TRAITS[supId] || null) : null;
+    const supArch = role === 'adc'
+      ? (state.draft.allySupport || (supId ? (SUPPORT_CHAMPION_ARCHETYPE[supId] || (supKit && supKit.arch) || null) : null))
+      : null;
+    const supName = supId && state.championMap[supId] ? state.championMap[supId].name : null;
+    const supTraits = new Set(supKit ? supKit.traits : (supArch === 'peel' ? ['peel_arch','heal_shield'] : supArch === 'engage' ? ['hard_engage','tank_front'] : supArch === 'poke' ? ['poke_prio','ap_dmg'] : []));
+
+    const extraAllies = Array.isArray(state.draft.allyChampions) ? state.draft.allyChampions : [];
+    const allAllies = [];
+    if (supId) allAllies.push(supId);
+    if (role === 'support' && state.draft.allyAdcChamp && !allAllies.includes(state.draft.allyAdcChamp)) {
+      allAllies.push(state.draft.allyAdcChamp);
+    }
+    for (const id of extraAllies) {
+      if (id && !allAllies.includes(id)) allAllies.push(id);
+    }
+
+    const FRONTLINE_ALLIES = new Set([
+      'Ornn','Malphite','Sejuani','Nautilus','Braum','Rell','Galio','Aatrox','Renekton','JarvanIV','Vi',
+      'Sion','Maokai','Amumu','Zac','Alistar','Leona','TahmKench','Poppy','Shen','KSante','Sett',
+      'Mordekaiser','Volibear','Skarner','Chogath','DrMundo','Garen','Darius','Gnar','Urgot','Rammus',
+      'Nunu','Udyr','Hecarim','MonkeyKing','Taric','Thresh','Swain','Gragas','Trundle','Warwick','XinZhao','Illaoi','Yorick'
+    ]);
+    const ENGAGE_ALLIES = new Set([
+      'Ornn','Malphite','Sejuani','Nautilus','Rell','Leona','Alistar','Rakan','Amumu','Zac','Maokai',
+      'JarvanIV','Vi','Nocturne','Camille','Galio','Hecarim','Kennen','Neeko','Wukong','MonkeyKing',
+      'Skarner','Sion','Gragas','Diana','Lissandra','Thresh','Blitzcrank','Pyke','Ashe','Varus','Shen','Pantheon','Annie'
+    ]);
+    const PEEL_ALLIES = new Set([
+      'Lulu','Milio','Janna','Braum','Renata','Taric','TahmKench','Soraka','Nami','Yuumi','Sona',
+      'Seraphine','Ivern','Karma','Morgana','Zilean','Poppy','Shen','Galio','Orianna','Thresh','Alistar','Ornn','Maokai'
+    ]);
+    const STALL_WAVECLEAR_ALLIES = new Set([
+      'Orianna','Viktor','Anivia','Azir','Hwei','Syndra','Lux','Seraphine','Xerath','Velkoz','Taliyah',
+      'Ziggs','Sivir','Caitlyn','Ornn','Maokai','Sion','Lulu','Milio','Janna','Sona','Soraka','Karma','Zilean','Brand','Zyra','Morgana','Ryze','Cassiopeia','AurelionSol','Veigar'
+    ]);
+    const POKE_ALLIES = new Set([
+      'Jayce','Nidalee','Xerath','Lux','Velkoz','Ziggs','Hwei','Karma','Zyra','Brand','Varus','Ezreal',
+      'Caitlyn','Jhin','Zoe','Corki','Kennen','Mel','Senna','Seraphine','Ashe','Taliyah','Viktor'
+    ]);
+
+    const NON_CARRY_UTILITY = new Set([
+      'Lulu','Milio','Janna','Soraka','Nami','Sona','Yuumi','Renata','Taric','Braum','Nautilus','Leona',
+      'Alistar','Rell','Thresh','Rakan','TahmKench','Blitzcrank','Ivern','Bard','Ornn','Sejuani','Sion',
+      'Maokai','Amumu','Zac','Poppy','Shen','Rammus','Chogath','DrMundo','Skarner','KSante','Malphite'
+    ]);
+
+    const frontlineIds = [];
+    const engageIds = [];
+    const peelIds = [];
+    const stallIds = [];
+    const pokeIds = [];
+    let adCount = 0;
+    let apCount = 0;
+
+    for (const id of allAllies) {
+      const dd = state.championMap[id];
+      const kit = SUPPORT_KIT_TRAITS[id];
+      if (TANK_SET.has(id) || FRONTLINE_ALLIES.has(id) || (kit && kit.traits.includes('tank_front'))) frontlineIds.push(id);
+      if (ENGAGE_ALLIES.has(id) || (kit && kit.traits.includes('hard_engage'))) engageIds.push(id);
+      if (PEEL_ALLIES.has(id) || (kit && (kit.traits.includes('enchanter') || kit.traits.includes('anti_dive') || kit.traits.includes('disengage')))) peelIds.push(id);
+      if (STALL_WAVECLEAR_ALLIES.has(id) || (kit && kit.traits.includes('scaling'))) stallIds.push(id);
+      if (POKE_ALLIES.has(id) || (kit && kit.traits.includes('poke_prio'))) pokeIds.push(id);
+
+      if (!NON_CARRY_UTILITY.has(id)) {
+        const dt = CHAMP_DMG_TYPE[id] || (['Mage'].includes(dd?.tags?.[0]) ? 'ap' : ['Marksman','Fighter','Assassin'].includes(dd?.tags?.[0]) ? 'ad' : (kit && kit.traits.includes('ap_dmg') ? 'ap' : 'neutral'));
+        if (dt === 'ad') adCount++;
+        else if (dt === 'ap') apCount++;
+        else if (dt === 'hybrid') { adCount += 0.5; apCount += 0.5; }
+      }
+    }
+
+    const hasFrontline = rawOnly ? frontlineIds.length >= 1 : (state.draft.allyFrontline || frontlineIds.length >= 1);
+    const hasEngage = rawOnly ? engageIds.length >= 1 : (!state.draft.allyNeedEngage || engageIds.length >= 1);
+    const hasPeel = peelIds.length >= 1 || supArch === 'peel';
+    const hasScalingTeam = rawOnly
+      ? (peelIds.length >= 1 && (stallIds.length >= 1 || frontlineIds.length >= 1))
+      : (state.draft.allyScalingSupport || (peelIds.length >= 1 && stallIds.length >= 1));
+    const hasWombo = engageIds.length >= 2 || (engageIds.length >= 1 && supArch === 'engage' && extraAllies.length >= 1);
+    const hasPokeComp = pokeIds.length >= 2 || (supArch === 'poke' && pokeIds.length >= 1 && engageIds.length === 0);
+
+    let identity = 'Composición Equilibrada';
+    if (hasWombo && hasFrontline) identity = 'Wombo / Teamfight Engage';
+    else if (hasPeel && hasScalingTeam) identity = 'Protect the Carry · Late';
+    else if (hasPokeComp) identity = 'Asedio / Poke y Prio';
+    else if (!hasFrontline && extraAllies.length >= 1) identity = 'Kiteo / Sin Frontline';
+    else if (!hasFrontline && !state.draft.allyFrontline) identity = 'Sin Frontline · Autonomía';
+    else if (engageIds.length >= 1 && supArch === 'engage') identity = 'All-in / Iniciación';
+    else if (hasPeel) identity = 'Peel y Control de Peleas';
+    else if (state.draft.allyDamage === 'full_ad') identity = 'Equipo Full AD';
+    else if (state.draft.allyDamage === 'full_ap') identity = 'Equipo Full AP';
+
+    const summaryBadges = [];
+    if (allAllies.length > 0 || supArch) {
+      if (frontlineIds.length > 0) {
+        const fn = formatNames(frontlineIds.map((id) => state.championMap[id]?.name || id), 2);
+        summaryBadges.push({ label: `Frontline: ${fn}`, tone: 'good' });
+      } else if (!hasFrontline) {
+        summaryBadges.push({ label: 'Sin Frontline aliada', tone: 'warn' });
+      }
+      if (peelIds.length > 0) {
+        const pn = formatNames(peelIds.map((id) => state.championMap[id]?.name || id), 2);
+        summaryBadges.push({ label: `Peel: ${pn}`, tone: 'good' });
+      }
+      if (engageIds.length >= 2) {
+        const en = formatNames(engageIds.map((id) => state.championMap[id]?.name || id), 2);
+        summaryBadges.push({ label: `Wombo: ${en}`, tone: 'good' });
+      } else if (engageIds.length === 1) {
+        summaryBadges.push({ label: `Engage: ${state.championMap[engageIds[0]]?.name || engageIds[0]}`, tone: 'neutral' });
+      }
+      if (state.draft.allyDamage === 'full_ad') {
+        summaryBadges.push({ label: 'Alerta: Full AD', tone: 'warn' });
+      } else if (state.draft.allyDamage === 'full_ap') {
+        summaryBadges.push({ label: 'Alerta: Full AP', tone: 'warn' });
+      } else if (adCount >= 1 && apCount >= 1) {
+        summaryBadges.push({ label: 'Daño Mixto OK', tone: 'good' });
+      }
+      if (hasScalingTeam) {
+        summaryBadges.push({ label: 'Facilita escalado', tone: 'good' });
+      }
+    }
+
+    return {
+      allAllies,
+      extraAllies,
+      supId,
+      supName,
+      supArch,
+      supKit,
+      supTraits,
+      frontlineIds,
+      engageIds,
+      peelIds,
+      stallIds,
+      pokeIds,
+      adCount,
+      apCount,
+      hasFrontline,
+      hasEngage,
+      hasPeel,
+      hasScalingTeam,
+      hasWombo,
+      hasPokeComp,
+      identity,
+      summaryBadges: summaryBadges.slice(0, 4)
+    };
+  }
+
   function evaluateDraft() {
     const analysis = analyzeEnemyDraft();
+    const allyComp = analyzeAllyComp(analysis);
     const role = state.activeRole;
     const mode = state.draftMode || 'balanced'; // 'balanced' (50/50) | 'counter' (100%) | 'comfort' (Mi estilo / Late)
     const modeWeight = mode === 'counter' ? 1.0 : mode === 'comfort' ? 0.42 : 0.55;
@@ -1488,6 +1790,14 @@
       'Kayle','Gwen','Jax','Camille','Ornn','Lillia','Viktor','Orianna','Yone',
       'Kassadin','AurelionSol','Veigar','Vladimir','Karthus','Milio','Lulu','Sona'
     ]);
+    const WOMBO_FOLLOWUP_SET = new Set([
+      'Xayah','Samira','Nilah','Smolder','MissFortune','Jinx','Aphelios','Sivir','Zeri','Kaisa','Twitch','Ziggs','Seraphine',
+      'Orianna','Syndra','Viktor','Yone','Yasuo','Galio','Sylas','Gwen','Lillia','Aatrox','Ornn','Malphite','Rell','Rakan'
+    ]);
+    const POKE_SIEGE_SET = new Set([
+      'Caitlyn','Ezreal','Jhin','Varus','Smolder','Ashe','Ziggs','Corki','Senna','Sivir',
+      'Orianna','Syndra','Viktor','Lux','Hwei','Xerath','Jayce','Karma'
+    ]);
 
     const scored = state.pool.map((champ) => {
       const dd = state.championMap[champ.id];
@@ -1495,6 +1805,9 @@
         const displayName = dd ? dd.name : champ.id;
         return {
           champion: champ, dd, score: 0, pureScore: 0, rawScore: -999,
+          duoScore: 0, duoGrade: '—', duoNote: 'Campeón ya elegido por el rival.',
+          compScore: 0, compNote: 'No disponible en este draft.',
+          matchupScore: 0, matchupNote: 'Pickeado por el rival.',
           favStatus: champ.favorite ? 'blocked' : null,
           tier: 'avoid', verdictTier: 'troll',
           headline: `${displayName} ya ha sido seleccionado por el equipo enemigo.`,
@@ -1505,6 +1818,12 @@
 
       // Neutral champion starts genuinely Jugable (64) so only real hard-traps fall into Troleada (<48)
       let score = 64;
+      let duoRaw = 66;
+      let compRaw = 66;
+      let matchupRaw = 64;
+      let duoNote = '';
+      let compNote = '';
+      let matchupNote = '';
       let hardAvoid = false;
       let hardAvoidReason = null;
       let laneLossCount = 0;
@@ -1519,6 +1838,8 @@
       const isAntiTank = champ.roles.includes('Anti-Tanques');
       const isAntiMelee = champ.roles.includes('Anti-Melee');
       const isScaler = SCALING_SET.has(champ.id) || champ.roles.includes('Escalado');
+      const isWomboFollow = WOMBO_FOLLOWUP_SET.has(champ.id);
+      const isPokeSiege = POKE_SIEGE_SET.has(champ.id) || isRangePrio;
       const dmgType = CHAMP_DMG_TYPE[champ.id] || (['Mage','Support'].includes(dd?.tags?.[0]) ? 'ap' : 'ad');
       const isTankFront = TANK_SET.has(champ.id) || ['Ornn','Malphite','Sejuani','Nautilus','Braum','Rell','Galio','Aatrox','Renekton','JarvanIV','Vi'].includes(champ.id);
       const isHardEngage = ['Ornn','Malphite','Camille','JarvanIV','Vi','Sejuani','Nocturne','Galio','Ahri','Nautilus','Rell','Thresh','Leona','Alistar','Amumu','Zac','Rakan','Ashe','Varus'].includes(champ.id);
@@ -1532,79 +1853,144 @@
         if (isBlind) {
           const b = Math.round(14 * (mode === 'counter' ? 1.15 : 0.85));
           score += b;
+          matchupRaw += 14;
           const banTop = (BAN_RECOMMENDATIONS[champ.id] || [])[0];
           const banNote = banTop ? ` (banea a ${state.championMap[banTop]?.name || banTop})` : '';
           reasons.push({ type: 'positive', text: `Blind pick fiable sin counters imposibles${banNote}`, weight: b });
+          if (!matchupNote) matchupNote = `Blind pick sólido sin counters directos${banNote}.`;
         } else if (isCounter || isPocket) {
           if (mode === 'counter') {
             score -= 22;
+            matchupRaw -= 24;
             hardAvoid = true;
             hardAvoidReason = 'Counterpick arriesgado en First Pick (modo Counter Duro); fácil de castigar en línea.';
             reasons.push({ type: 'negative', text: 'Evitar en First Pick: requiere ver al rival para no quedar countereado', weight: 22 });
           } else {
             score -= 9;
+            matchupRaw -= 10;
             reasons.push({ type: 'negative', text: 'Arriesgado en First Pick: puede quedar expuesto si te counterpickean', weight: 9 });
           }
+          if (!matchupNote) matchupNote = 'Mejor como respuesta al rival que en First Pick.';
         } else {
           score -= 5;
+          matchupRaw -= 5;
           reasons.push({ type: 'neutral', text: 'Menos seguro como Blind Pick; juega disciplinado si te sacan presión', weight: 5 });
         }
       } else if (!analysis.hasAnyEnemyContext) {
         if (isBlind) {
           score += 5;
+          matchupRaw += 6;
           reasons.push({ type: 'positive', text: 'Opción muy fiable mientras se revela el draft rival', weight: 5 });
-        } else if (isScaler && state.draft.allyScalingSupport) {
+        } else if (isScaler && allyComp.hasScalingTeam) {
           score += 6;
+          compRaw += 8;
           reasons.push({ type: 'positive', text: 'Gran escalado si tu equipo te permite farmear cómodo', weight: 6 });
         }
       }
 
-      // 2. Ally Composition Context (Scaling Team, Frontline, Engage & Damage Balance)
-      if (state.draft.allyScalingSupport && isScaler) {
+      // 2. Full Ally Team Composition Valuation (Scaling, Frontline, Wombo, Poke, Damage Profile, Peel Coverage)
+      if (allyComp.hasScalingTeam && isScaler) {
         const scBonus = mode === 'comfort' ? 14 : mode === 'balanced' ? 11 : 7;
         score += scBonus;
-        reasons.push({
-          type: 'positive',
-          text: 'Tu equipo facilita el farmeo y alarga la partida: amortigua el early y asegura tu pico de late',
-          weight: scBonus + 4
-        });
+        compRaw += 18;
+        const stallAllies = [...new Set([...allyComp.peelIds, ...allyComp.stallIds, ...allyComp.frontlineIds])]
+          .slice(0, 2).map((id) => state.championMap[id]?.name || id);
+        const scText = stallAllies.length > 0
+          ? `Tu composición (${formatNames(stallAllies, 2)}) facilita el farmeo y alarga la partida hasta tu pico de late`
+          : 'Tu equipo facilita el farmeo y alarga la partida: amortigua el early y asegura tu pico de late';
+        reasons.push({ type: 'positive', text: scText, weight: scBonus + 4 });
+        if (!compNote) compNote = scText;
       }
 
-      if (!state.draft.allyFrontline) {
+      if (allyComp.hasWombo && allyComp.engageIds.length >= 2) {
+        const engNames = formatNames(allyComp.engageIds.map((id) => state.championMap[id]?.name || id), 2);
+        if (isWomboFollow) {
+          const wb = 8;
+          score += wb;
+          compRaw += 14;
+          const wbText = `Tu comp de Wombo Engage (${engNames}) abre teamfights ideales para tu daño y seguimiento`;
+          reasons.push({ type: 'positive', text: wbText, weight: wb + 2 });
+          if (!compNote) compNote = wbText;
+        }
+      }
+
+      if (allyComp.hasPokeComp && allyComp.pokeIds.length >= 2) {
+        const pkNames = formatNames(allyComp.pokeIds.map((id) => state.championMap[id]?.name || id), 2);
+        if (isPokeSiege) {
+          const pb = 7;
+          score += pb;
+          compRaw += 12;
+          const pkText = `Encaje perfecto en comp de Asedio/Poke (${pkNames}): ganáis presión y torres antes de pelear`;
+          reasons.push({ type: 'positive', text: pkText, weight: pb + 1 });
+          if (!compNote) compNote = pkText;
+        } else if (['Samira','Nilah'].includes(champ.id)) {
+          score -= Math.round(6 * modeWeight);
+          compRaw -= 11;
+          const pkWarn = `Tu comp juega a distancia/poke (${pkNames}): tendrás menos compañeros entrando contigo`;
+          reasons.push({ type: 'negative', text: pkWarn, weight: 7 });
+          if (!compNote) compNote = pkWarn;
+        }
+      }
+
+      if (!allyComp.hasFrontline) {
         if (role !== 'adc') {
           if (isTankFront) {
             score += 11;
+            compRaw += 18;
             reasons.push({ type: 'positive', text: 'Aporta la frontline y aguante que le faltan a tu equipo en peleas', weight: 11 });
+            if (!compNote) compNote = 'Cubre el hueco crítico de frontline de tu composición.';
           } else if (['Khazix','Syndra','Viktor','Karma','Lulu','Milio','Gwen'].includes(champ.id) && role !== 'mid') {
             score -= 5;
+            compRaw -= 10;
             reasons.push({ type: 'negative', text: 'Tu equipo sigue sin frontline clara para abrir objetivos', weight: 5 });
+            if (!compNote) compNote = 'Falta frontline: exige pelear con visión y sin forzar de cara.';
           }
         } else {
           if (isAntiDive || isSelfPeel || champ.id === 'Ezreal' || champ.id === 'Xayah' || champ.id === 'Tristana') {
             score += 6;
-            reasons.push({ type: 'positive', text: 'Alta autonomía sin frontline aliada gracias a su movilidad y autodefensa', weight: 6 });
+            compRaw += 12;
+            const autText = 'Alta autonomía sin frontline aliada gracias a su movilidad y autodefensa';
+            reasons.push({ type: 'positive', text: autText, weight: 6 });
+            if (!compNote) compNote = autText;
           } else if (champ.id === 'Smolder') {
             score += 3;
+            compRaw += 4;
             reasons.push({ type: 'neutral', text: 'Su E da escape propio aunque sin frontline debe vigilar flanqueos', weight: 3 });
           } else if (champ.id === 'Caitlyn' && analysis.threats.dive.active) {
             score -= 7;
+            compRaw -= 14;
             reasons.push({ type: 'negative', text: 'Sin frontline aliada y contra dive rival, Caitlyn requiere mucho spacing', weight: 7 });
+            if (!compNote) compNote = 'Sin frontline ante dive rival: exige trampas defensivas y máximo spacing.';
           } else if (['Jinx','KogMaw','Aphelios','Varus','Ashe','MissFortune'].includes(champ.id)) {
             score -= 7;
+            compRaw -= 13;
             reasons.push({ type: 'negative', text: 'Sin frontline aliada exige posicionamiento muy disciplinado en peleas', weight: 7 });
-          } else if (champ.id === 'Samira' && state.draft.allySupport !== 'engage') {
+            if (!compNote) compNote = 'Sin frontline aliada quedas expuesto si el rival entra por flanco.';
+          } else if (champ.id === 'Samira' && allyComp.supArch !== 'engage') {
             score -= 9;
+            compRaw -= 16;
             reasons.push({ type: 'negative', text: 'Sin frontline ni engage, Samira tiene pocas entradas limpias para R', weight: 9 });
+            if (!compNote) compNote = 'Sin frontline ni engage, cuesta encontrar entradas limpias con R.';
           }
+        }
+      } else if (role === 'adc' && allyComp.frontlineIds.length >= 1) {
+        const fNames = formatNames(allyComp.frontlineIds.map((id) => state.championMap[id]?.name || id), 2);
+        if (isScaler || ['Caitlyn','Jinx','KogMaw','Aphelios','Varus','Ashe','Xayah'].includes(champ.id)) {
+          score += 4;
+          compRaw += 9;
+          if (!compNote) compNote = `Frontline aliada (${fNames}) te da espacio real para pegar libre en peleas.`;
         }
       }
 
-      if (state.draft.allyNeedEngage) {
+      if (!allyComp.hasEngage || state.draft.allyNeedEngage) {
         if (isHardEngage) {
           score += 10;
+          compRaw += 14;
           reasons.push({ type: 'positive', text: 'Aporta iniciación directa clave para forzar objetivos y peleas', weight: 10 });
+          if (!compNote) compNote = 'Aporta el engage que le faltaba a la composición.';
         } else if (role === 'jungle' || role === 'support') {
           score -= 4;
+          compRaw -= 7;
         }
       }
 
@@ -1613,37 +1999,50 @@
         if (dmgType === 'ap' || dmgType === 'hybrid' || ['Vayne','Smolder','Kaisa','KogMaw','Ziggs','Seraphine','Varus','Gwen','Lillia'].includes(champ.id)) {
           const bonus = role === 'adc' ? (heavyArmor ? 11 : 7) : (heavyArmor ? 17 : 12);
           score += bonus;
+          compRaw += heavyArmor ? 18 : 13;
           const dmgNote = (champ.id === 'Vayne' || champ.id === 'Smolder' || champ.id === 'Gwen')
             ? 'Su daño mágico/verdadero resuelve por completo el problema de equipo Full AD'
             : 'Aporta el daño mágico clave para evitar que el rival acumule armadura gratis';
           reasons.push({ type: 'positive', text: dmgNote, weight: bonus });
+          if (!compNote) compNote = dmgNote;
         } else if (champ.id === 'Nilah') {
           score += heavyArmor ? 6 : 3;
+          compRaw += 6;
           reasons.push({ type: 'positive', text: 'La penetración de armadura pasiva de su Q amortigua el draft Full AD', weight: 6 });
         } else if (heavyArmor && role !== 'support') {
           score -= Math.round(10 * modeWeight);
+          compRaw -= 14;
           reasons.push({ type: 'negative', text: 'Equipo Full AD frente a acumuladores de armadura: exige penetración temprana', weight: 9 });
+          if (!compNote) compNote = 'Tu equipo es Full AD contra armadura: acelera penetración %.';
         }
       } else if (state.draft.allyDamage === 'full_ap') {
         if (dmgType === 'ad' || dmgType === 'hybrid') {
           const bonus = role === 'mid' || role === 'jungle' || role === 'top' ? 16 : 7;
           score += bonus;
+          compRaw += 14;
           reasons.push({ type: 'positive', text: 'Aporta daño físico (AD) clave para castigar las compras de resistencia mágica rivales', weight: bonus + 1 });
+          if (!compNote) compNote = 'Equilibra el daño del equipo aportando DPS físico constante.';
         } else if (dmgType === 'ap' && role !== 'support') {
           score -= Math.round(12 * modeWeight);
+          compRaw -= 16;
           reasons.push({ type: 'negative', text: 'Equipo Full AP: el rival puede neutralizaros con Botas de mercurio y Rookern/Fauces', weight: 10 });
+          if (!compNote) compNote = 'Demasiado daño mágico en tu equipo: fácil de itemizar con MR.';
         }
       }
 
-      // 3. Role Partner Synergy (ADC <-> Support)
-      if (role === 'adc' && state.draft.allySupport) {
-        const supMeta = SUPPORT_META[state.draft.allySupport];
-        const supName = state.draft.allySupportChamp && state.championMap[state.draft.allySupportChamp]
-          ? state.championMap[state.draft.allySupportChamp].name
-          : null;
+      // 3. Deep Champion-Specific Partner Synergy (ADC <-> Exact Support Champion & Kit Traits)
+      if (role === 'adc' && (allyComp.supArch || allyComp.supId)) {
+        const supId = allyComp.supId;
+        const supArch = allyComp.supArch || 'peel';
+        const supMeta = SUPPORT_META[supArch] || SUPPORT_META.peel;
+        const supName = allyComp.supName;
         const supDesc = supName ? `${supName} (${supMeta.short})` : `support de ${supMeta.label}`;
+        const duoEntry = supId ? BOTLANE_DUO_MATRIX[champ.id] : null;
+        const isIconicDuo = !!(duoEntry && duoEntry.sPlus && duoEntry.sPlus.includes(supId));
+        const isGoodDuo = !!(duoEntry && duoEntry.good && duoEntry.good.includes(supId));
+        const isAwkwardDuo = !!(duoEntry && duoEntry.awkward && duoEntry.awkward.includes(supId));
 
-        const tristPeelFriction = champ.id === 'Tristana' && state.draft.allySupport === 'peel'
+        const tristPeelFriction = champ.id === 'Tristana' && supArch === 'peel'
           && (analysis.threats.anti_dash.active || analysis.threats.early_all_in.active || enemySet.has('Sylas'));
 
         if (tristPeelFriction) {
@@ -1652,45 +2051,102 @@
             2
           );
           score -= Math.round(8 * modeWeight);
+          duoRaw -= 16;
+          duoNote = `Pierde pico de all-in junto a ${supDesc} ante ${frictionNames || 'este draft'}.`;
           reasons.push({
             type: 'negative',
             text: `Tristana + ${supDesc} pierde su pico de all-in frente a ${frictionNames || 'este draft'}: juega más reactivo`,
             weight: 9
           });
-        } else if (champ.synergies.includes(state.draft.allySupport)) {
-          let bonus = 8;
-          if (champ.id === 'Samira' && state.draft.allySupport === 'engage') bonus = 12;
-          if (champ.id === 'Nilah' && state.draft.allySupport === 'peel') bonus = 11;
-          if (champ.id === 'Caitlyn' && state.draft.allySupport === 'poke') bonus = 10;
-          if ((champ.id === 'Smolder' || champ.id === 'Vayne') && state.draft.allySupport === 'peel') bonus = 10;
-          if (champ.id === 'Tristana' && state.draft.allySupport === 'engage') bonus = 11;
-          if (champ.id === 'Tristana' && state.draft.allySupport === 'peel') bonus = 4;
-          if (champ.id === 'Xayah' && state.draft.allySupport === 'peel' && analysis.threats.dive.active) bonus = 9;
+        } else if (isIconicDuo) {
+          const bonus = (champ.id === 'Xayah' && supId === 'Rakan') ? 14 : 13;
           score += bonus;
+          duoRaw += 26;
+          let customDuoText = duoEntry.sPlusText
+            ? duoEntry.sPlusText.replace(/\{sup\}/g, supName)
+            : `Duo S+ en botlane con ${supDesc}: sinergia de habilidades brutal`;
+          if (champ.id === 'Xayah' && supId === 'Rakan') {
+            customDuoText = 'Duo icónico Xayah + Rakan: W compartida, engage y peel de élite';
+          } else if (champ.id === 'Smolder' && supId === 'Milio') {
+            customDuoText = 'Smolder + Milio: alcance extra en Q, limpieza de CC en área y 225 cargas seguras';
+          }
+          duoNote = customDuoText;
+          reasons.push({ type: 'positive', text: customDuoText, weight: bonus + 3 });
+        } else if (isAwkwardDuo) {
+          let pen = Math.round(10 * modeWeight);
+          if (champ.id === 'Samira' && !allyComp.supTraits.has('hard_engage') && !allyComp.supTraits.has('knockup')) {
+            pen = Math.max(pen, 11);
+            if (analysis.threats.instant_cc.active) {
+              hardAvoid = true;
+              hardAvoidReason = `Samira con ${supDesc} (sin engage duro) y contra CC instantáneo no tiene ventana de entrada.`;
+            }
+          }
+          score -= pen;
+          duoRaw -= 22;
+          duoNote = duoEntry.awkwardText
+            ? duoEntry.awkwardText.replace(/\{sup\}/g, supName)
+            : `Sinergia incómoda con ${supDesc}: vuestros ritmos de línea chocan.`;
+          reasons.push({ type: 'negative', text: duoNote, weight: pen + 2 });
+        } else if (isGoodDuo || champ.synergies.includes(supArch)) {
+          let bonus = isGoodDuo ? 10 : 8;
+          if (champ.id === 'Samira' && supArch === 'engage') bonus = 12;
+          if (champ.id === 'Nilah' && (supArch === 'peel' || allyComp.supTraits.has('heal_shield'))) bonus = 11;
+          if (champ.id === 'Caitlyn' && supArch === 'poke') bonus = 10;
+          if ((champ.id === 'Smolder' || champ.id === 'Vayne') && supArch === 'peel') bonus = 10;
+          if (champ.id === 'Tristana' && supArch === 'engage') bonus = 11;
+          if (champ.id === 'Tristana' && supArch === 'peel') bonus = 4;
+          if (champ.id === 'Xayah' && supArch === 'peel' && analysis.threats.dive.active) bonus = 9;
+          score += bonus;
+          duoRaw += Math.min(22, bonus * 2);
 
           const text =
-            champ.id === 'Nilah' && state.draft.allySupport === 'peel'
-              ? `Sinergia sobresaliente con los escudos y curas de ${supDesc}`
-              : champ.id === 'Samira' && state.draft.allySupport === 'engage'
+            champ.id === 'Nilah' && (supArch === 'peel' || allyComp.supTraits.has('heal_shield'))
+              ? `Sinergia sobresaliente: tu pasiva amplifica escudos y curas de ${supDesc}`
+              : champ.id === 'Samira' && supArch === 'engage'
                 ? `Gran sinergia con ${supDesc} para encadenar pasiva y all-in`
-                : champ.id === 'Caitlyn' && state.draft.allySupport === 'poke'
-                  ? `Presión asfixiante en línea junto a ${supDesc}`
-                  : champ.id === 'Smolder' && state.draft.allySupport === 'peel'
+                : champ.id === 'Caitlyn' && supArch === 'poke'
+                  ? `Presión asfixiante en línea y placas junto a ${supDesc}`
+                  : champ.id === 'Smolder' && supArch === 'peel'
                     ? `${supDesc} te protege la fase de cargas para llegar limpio a 225`
-                    : `Buena sinergia directa con ${supDesc}`;
+                    : `Buena sinergia directa de botlane con ${supDesc}`;
+          duoNote = text;
           reasons.push({ type: 'positive', text, weight: bonus });
         } else {
           let penalty = Math.round(6 * modeWeight);
-          if (champ.id === 'Samira' && state.draft.allySupport === 'poke') {
+          if (champ.id === 'Samira' && supArch === 'poke') {
             penalty = 12;
             if (analysis.threats.instant_cc.active) {
               hardAvoid = true;
               hardAvoidReason = `Samira sin engage aliado (${supDesc}) y contra CC instantáneo no tiene ventana de entrada.`;
             }
           }
-          if (champ.id === 'Nilah' && state.draft.allySupport === 'poke') penalty = Math.round(10 * modeWeight);
+          if (champ.id === 'Nilah' && supArch === 'poke' && !allyComp.supTraits.has('heal_shield')) penalty = Math.round(10 * modeWeight);
           score -= penalty;
+          duoRaw -= 14;
+          duoNote = `Sinergia limitada con ${supDesc}; juega respetando sus enfriamientos.`;
           reasons.push({ type: 'negative', text: `Sinergia limitada con ${supDesc}`, weight: penalty });
+        }
+
+        // Cross-interaction: Support's specific kit covers enemy threats!
+        if (supId && analysis.hasAnyEnemyContext) {
+          if (allyComp.supTraits.has('cleanse') && analysis.threats.cleanse_cc.active) {
+            score += 4;
+            compRaw += 10;
+            const cText = `${supName} limpia en área el CC rival (${formatNames(analysis.threats.cleanse_cc.triggeredBy, 2)}), dándote mucha más seguridad`;
+            reasons.push({ type: 'positive', text: cText, weight: 8 });
+            if (!compNote) compNote = cText;
+          } else if ((allyComp.supTraits.has('anti_dive') || allyComp.supTraits.has('disengage')) && analysis.threats.dive.active && (isScaler || champ.weakAgainst.includes('dive'))) {
+            score += 5;
+            compRaw += 11;
+            const adText = `${supName} aporta disengage/anti-dive contra ${formatNames(analysis.threats.dive.triggeredBy, 2)}, protegiendo tu escalado`;
+            reasons.push({ type: 'positive', text: adText, weight: 9 });
+            if (!compNote) compNote = adText;
+          }
+          if (allyComp.supTraits.has('ap_dmg') && state.draft.allyDamage === 'full_ad' && dmgType === 'ad') {
+            score += 3;
+            compRaw += 6;
+            if (!compNote) compNote = `${supName} aporta algo de daño mágico para aliviar el equipo AD.`;
+          }
         }
       } else if (role === 'support' && state.draft.allyAdc) {
         const adcMeta = ALLY_ADC_META[state.draft.allyAdc];
@@ -1701,18 +2157,26 @@
         if (state.draft.allyAdc === 'hyper' && (supArch === 'peel' || champ.id === 'Thresh')) {
           const b = ['Lulu','Milio','Janna'].includes(champ.id) ? 13 : 8;
           score += b;
-          reasons.push({ type: 'positive', text: `Multiplicas el escalado 1v9 de ${adcName} con peel, escudos y buffos`, weight: b + 2 });
+          duoRaw += b * 2;
+          duoNote = `Multiplicas el escalado 1v9 de ${adcName} con peel, escudos y buffos.`;
+          reasons.push({ type: 'positive', text: duoNote, weight: b + 2 });
         } else if (state.draft.allyAdc === 'allin' && (supArch === 'engage' || champ.id === 'Braum')) {
           const b = ['Nautilus','Rell','Leona','Alistar'].includes(champ.id) ? 13 : 9;
           score += b;
-          reasons.push({ type: 'positive', text: `Sinergia explosiva nivel 2–3 con el all-in de ${adcName}`, weight: b + 1 });
+          duoRaw += b * 2;
+          duoNote = `Sinergia explosiva nivel 2–3 con el all-in de ${adcName}.`;
+          reasons.push({ type: 'positive', text: duoNote, weight: b + 1 });
         } else if (state.draft.allyAdc === 'poke' && (supArch === 'poke' || champ.id === 'Thresh' || champ.id === 'Milio')) {
           const b = supArch === 'poke' ? 13 : 7;
           score += b;
-          reasons.push({ type: 'positive', text: `Dominio de línea, oleadas y placas junto a ${adcName}`, weight: b + 2 });
+          duoRaw += b * 2;
+          duoNote = `Dominio de línea, oleadas y placas junto a ${adcName}.`;
+          reasons.push({ type: 'positive', text: duoNote, weight: b + 2 });
         } else if (state.draft.allyAdc === 'allin' && supArch === 'poke') {
           score -= Math.round(8 * modeWeight);
-          reasons.push({ type: 'negative', text: `Sin engage sólido dejas menos ventanas de all-in a ${adcName}`, weight: 8 });
+          duoRaw -= 15;
+          duoNote = `Sin engage sólido dejas menos ventanas de all-in a ${adcName}.`;
+          reasons.push({ type: 'negative', text: duoNote, weight: 8 });
         }
       }
 
@@ -1729,23 +2193,32 @@
           const names = laneWins.map((eid) => state.championMap[eid]?.name || eid);
           const gain = Math.round(Math.min(16, laneWins.length * 10) * modeWeight);
           score += gain;
-          reasons.push({ type: 'positive', text: `Counterpick directo en tu línea contra ${formatNames(names, 2)}`, weight: gain + 5 });
+          matchupRaw += Math.min(20, laneWins.length * 12);
+          const txt = `Counterpick directo en tu línea contra ${formatNames(names, 2)}`;
+          reasons.push({ type: 'positive', text: txt, weight: gain + 5 });
+          if (!matchupNote) matchupNote = `${txt}.`;
         }
         const nonLaneWins = directWins.filter((eid) => !laneOppSet.has(eid));
         if (nonLaneWins.length > 0) {
           const names = nonLaneWins.map((eid) => state.championMap[eid]?.name || eid);
           const gain = Math.round(Math.min(12, nonLaneWins.length * 5) * modeWeight);
           score += gain;
-          reasons.push({ type: 'positive', text: `Matchup directo favorable frente a ${formatNames(names, 3)}`, weight: gain + 2 });
+          matchupRaw += Math.min(14, nonLaneWins.length * 7);
+          const txt = `Matchup directo favorable frente a ${formatNames(names, 3)}`;
+          reasons.push({ type: 'positive', text: txt, weight: gain + 2 });
+          if (!matchupNote) matchupNote = `${txt}.`;
         }
 
         if (laneLosses.length > 0) {
           const names = laneLosses.map((eid) => state.championMap[eid]?.name || eid);
-          const earlySoften = (state.draft.allyScalingSupport && isScaler && laneLosses.length === 1) ? 0.65 : 1.0;
+          const earlySoften = (allyComp.hasScalingTeam && isScaler && laneLosses.length === 1) ? 0.65 : 1.0;
           const pen = Math.round(Math.min(20, laneLosses.length * 11) * modeWeight * earlySoften);
           score -= pen;
-          reasons.push({ type: 'negative', text: `Línea exigente frente a ${formatNames(names, 2)}`, weight: pen + 4 });
-          if (laneLosses.length >= 2 && (mode === 'counter' || !state.draft.allyScalingSupport)) {
+          matchupRaw -= Math.round(Math.min(22, laneLosses.length * 12) * earlySoften);
+          const txt = `Línea exigente frente a ${formatNames(names, 2)}`;
+          reasons.push({ type: 'negative', text: txt, weight: pen + 4 });
+          if (!matchupNote) matchupNote = `${txt}; gestiona oleadas.`;
+          if (laneLosses.length >= 2 && (mode === 'counter' || !allyComp.hasScalingTeam)) {
             hardAvoid = true;
             hardAvoidReason = `Doble counter directo en tu línea contra ${formatNames(names, 2)}: fase inicial casi injugable.`;
           }
@@ -1755,6 +2228,7 @@
           const names = nonLaneLosses.map((eid) => state.championMap[eid]?.name || eid);
           const pen = Math.round(Math.min(14, nonLaneLosses.length * 6) * modeWeight);
           score -= pen;
+          matchupRaw -= Math.min(14, nonLaneLosses.length * 7);
           reasons.push({ type: 'negative', text: `Matchup incómodo contra ${formatNames(names, 3)}`, weight: pen + 2 });
         }
       }
@@ -1778,7 +2252,9 @@
           if (threatKey === 'squishies' && champ.roles.includes('Snowball')) base = 11;
           const gain = Math.round(base * mult);
           threatPosTotal += gain;
-          reasons.push({ type: 'positive', text: buildStrengthText(champ, threatKey, detail.triggeredBy, enemySet), weight: Math.round(gain * modeWeight) + 2 });
+          const txt = buildStrengthText(champ, threatKey, detail.triggeredBy, enemySet);
+          reasons.push({ type: 'positive', text: txt, weight: Math.round(gain * modeWeight) + 2 });
+          if (!matchupNote) matchupNote = txt;
         }
 
         if (champ.weakAgainst.includes(threatKey)) {
@@ -1796,17 +2272,21 @@
               hardAvoidReason = buildWeaknessText(champ, threatKey, detail.triggeredBy);
             }
           } else if (champ.id === 'Smolder' && threatKey === 'early_all_in') {
-            basePen = state.draft.allyScalingSupport ? 6 : 11;
+            basePen = allyComp.hasScalingTeam ? 6 : 11;
           } else if (champ.id === 'Vayne' && threatKey === 'instant_cc') {
             basePen = detail.count >= 2 ? 15 : 9;
           }
           const pen = Math.round(basePen * mult);
           threatNegTotal += pen;
-          reasons.push({ type: 'negative', text: buildWeaknessText(champ, threatKey, detail.triggeredBy), weight: Math.round(pen * modeWeight) + 2 });
+          const txt = buildWeaknessText(champ, threatKey, detail.triggeredBy);
+          reasons.push({ type: 'negative', text: txt, weight: Math.round(pen * modeWeight) + 2 });
+          if (!matchupNote) matchupNote = txt;
         }
       }
       score += Math.round(Math.min(24, threatPosTotal) * modeWeight);
       score -= Math.round(Math.min(28, threatNegTotal) * modeWeight);
+      matchupRaw += Math.min(22, Math.round(threatPosTotal * 0.85));
+      matchupRaw -= Math.min(28, Math.round(threatNegTotal * 0.9));
 
       // 6. Anti-Dash / Knockdown Counter-Check (True hard-trap ONLY at 2+ anti-dash!)
       if (analysis.threats.anti_dash.active) {
@@ -1815,28 +2295,33 @@
         if (champ.id === 'Tristana') {
           const pen = adCount >= 2 ? 24 : Math.round(10 * modeWeight);
           score -= pen;
+          matchupRaw -= adCount >= 2 ? 28 : 12;
           const msg = `${antiNames} cortan tu salto W en el aire y castigan cada all-in: trampa para Tristana`;
           reasons.push({ type: 'negative', text: msg, weight: pen + 4 });
           if (adCount >= 2) {
             hardAvoid = true;
             hardAvoidReason = `${antiNames} anulan tu salto W en el aire y te impiden ejecutar el all-in de Tristana.`;
+            matchupNote = hardAvoidReason;
           }
         } else if (champ.id === 'Samira') {
           const pen = adCount >= 2 ? 22 : Math.round(11 * modeWeight);
           score -= pen;
+          matchupRaw -= adCount >= 2 ? 26 : 12;
           reasons.push({ type: 'negative', text: `${antiNames} cortan tu entrada E y tu definitiva`, weight: pen + 3 });
           if (adCount >= 2) {
             hardAvoid = true;
             hardAvoidReason = `${antiNames} cortan tu E y tu R en cada pelea: draft casi injugable para Samira.`;
+            matchupNote = hardAvoidReason;
           }
         } else if (['Nilah','Lucian','Kalista','Zeri','Camille','Renekton','Yone','Khazix'].includes(champ.id)) {
           const pen = Math.round((adCount >= 2 ? 13 : 7) * modeWeight);
           score -= pen;
+          matchupRaw -= adCount >= 2 ? 14 : 8;
           reasons.push({ type: 'negative', text: `${antiNames} castigan tus entradas con dash si entras primero`, weight: pen });
         } else if (champ.id === 'Xayah' && !analysis.threats.dive.active) {
-          // Only add small bonus if dive did NOT already reward Xayah (prevents Xayah double-dip!)
           const gain = Math.round((adCount >= 2 ? 7 : 4) * modeWeight);
           score += gain;
+          matchupRaw += 7;
           reasons.push({ type: 'positive', text: `Tu R y tus plumas castigan a ${antiNames} cada vez que intentan acercarse`, weight: gain + 1 });
         }
       }
@@ -1846,9 +2331,11 @@
         const adNames = formatNames(analysis.threats.full_ad_enemy.triggeredBy, 3);
         if (champ.id === 'Malphite' || champ.id === 'Rammus') {
           score += Math.round(28 * Math.max(0.75, modeWeight));
+          matchupRaw += 28;
           reasons.push({ type: 'positive', text: `Free win contra equipo Full AD (${adNames}): tu armadura y reducción de AS los anulan`, weight: 30 });
         } else if (['Ornn','Jax','Sejuani','Braum','Nilah','KSante'].includes(champ.id)) {
           score += Math.round(10 * modeWeight);
+          matchupRaw += 10;
           reasons.push({ type: 'positive', text: `Brilla contra equipo Full AD (${adNames}) apilando armadura o evasión de AA`, weight: 10 });
         }
       }
@@ -1858,13 +2345,16 @@
         if (champ.id === 'Galio' || champ.id === 'Kassadin') {
           const b = Math.round((analysis.threats.heavy_ap_enemy.active ? 26 : 16) * Math.max(0.75, modeWeight));
           score += b;
+          matchupRaw += 24;
           reasons.push({ type: 'positive', text: `Counterpick brutal contra composición AP (${apNames}): tu escudo mágico y MR los anulan`, weight: b + 4 });
         } else if (champ.id === 'Malphite' && !analysis.threats.full_ad_enemy.active) {
           score -= 22;
+          matchupRaw -= 26;
           reasons.push({ type: 'negative', text: `Mucho daño AP rival (${apNames}): desperdicia la pasiva de armadura de Malphite`, weight: 22 });
           if (analysis.threats.heavy_ap_enemy.active) {
             hardAvoid = true;
             hardAvoidReason = `Demasiado daño mágico enemigo (${apNames}) para pickear Malphite.`;
+            matchupNote = hardAvoidReason;
           }
         }
       }
@@ -1874,9 +2364,11 @@
         if (stolen.length > 0) {
           const b = Math.round(Math.min(24, stolen.length * 10) * Math.max(0.75, modeWeight));
           score += b;
+          matchupRaw += 22;
           reasons.push({ type: 'positive', text: `Definitivas S-Tier para robar (${formatNames(stolen, 3)}): draft soñado para Sylas`, weight: b + 5 });
         } else if (analysis.enemyIds.length >= 2) {
           score -= Math.round(9 * modeWeight);
+          matchupRaw -= 9;
           reasons.push({ type: 'negative', text: 'El equipo enemigo no ofrece grandes definitivas para robar con Sylas', weight: 8 });
         }
       }
@@ -1885,9 +2377,11 @@
         const shNames = formatNames(analysis.threats.heavy_shields.triggeredBy, 3);
         if (champ.id === 'Rell') {
           score += Math.round(22 * Math.max(0.75, modeWeight));
+          matchupRaw += 22;
           reasons.push({ type: 'positive', text: `Tu Q rompe de golpe todos los escudos de ${shNames}`, weight: 24 });
         } else if (champ.id === 'Renekton') {
           score += Math.round(10 * modeWeight);
+          matchupRaw += 10;
           reasons.push({ type: 'positive', text: `Tu W potenciada rompe los escudos de ${shNames}`, weight: 11 });
         }
       }
@@ -1895,62 +2389,73 @@
       if (champ.id === 'Milio' && analysis.threats.cleanse_cc.active) {
         const ccNames = formatNames(analysis.threats.cleanse_cc.triggeredBy, 3);
         score += Math.round(18 * Math.max(0.75, modeWeight));
+        matchupRaw += 20;
         reasons.push({ type: 'positive', text: `Tu R limpia en área el CC clave de ${ccNames} sobre todo tu equipo`, weight: 20 });
       }
 
       if (champ.id === 'Gwen' && (analysis.threats.tanks.active || analysis.tankCount >= 2)) {
         score += Math.round(14 * Math.max(0.75, modeWeight));
+        matchupRaw += 16;
         reasons.push({ type: 'positive', text: 'Daño verdadero % vida de Q+pasiva derrite a la frontline enemiga en segundos', weight: 15 });
       }
 
       if (champ.id === 'Lillia' && (analysis.threats.tanks.active || analysis.tankCount >= 2)) {
         score += Math.round(13 * Math.max(0.75, modeWeight));
+        matchupRaw += 15;
         reasons.push({ type: 'positive', text: 'Quemadura % vida + kiteo infinito contra composiciones lentas y tanques', weight: 14 });
       }
 
       if (role === 'adc' && enemySet.has('Sylas') && ['Lulu','Alistar','Rakan','Sona','Seraphine','Nami','Taric','Renata'].includes(state.draft.allySupportChamp) && ['Tristana','Samira','Nilah'].includes(champ.id)) {
         const supChampName = state.championMap[state.draft.allySupportChamp]?.name || 'tu support';
         score -= Math.round(7 * modeWeight);
+        compRaw -= 8;
         reasons.push({ type: 'negative', text: `Sylas roba la R de ${supChampName} y gira cualquier entrada cuerpo a cuerpo`, weight: 8 });
       }
 
       if (champ.id === 'Smolder' && enemySet.has('JarvanIV')) {
         score += 8;
+        matchupRaw += 9;
         if (!analysis.threats.tanks.active) {
           reasons.push({ type: 'positive', text: 'Su E cruza directamente el muro de la R de Jarvan IV para escapar del encierro', weight: 9 });
         }
       }
 
       if (champ.id === 'Samira' && analysis.hasAnyEnemyContext && !analysis.threats.instant_cc.active && !state.draft.isFirstPick) {
-        const noCcBonus = state.draft.allySupport === 'engage' ? 14 : 9;
+        const noCcBonus = allyComp.supArch === 'engage' ? 14 : 9;
         score += noCcBonus;
+        matchupRaw += 14;
         reasons.push({ type: 'positive', text: 'El rival carece de CC instantáneo para cancelar tu R: ventana perfecta de snowball', weight: noCcBonus });
       }
 
       if (champ.id === 'Tristana' && analysis.threats.heavy_heal.active && enemySet.has('Soraka') && !analysis.threats.anti_dash.active) {
         score += 6;
+        matchupRaw += 7;
         reasons.push({ type: 'positive', text: 'All-in explosivo sobre Soraka antes de que pueda sostener peleas largas', weight: 6 });
       }
 
       if (isAntiTank && analysis.tankCount === 1 && !analysis.threats.tanks.active) {
         score += 5;
+        matchupRaw += 6;
         const tankName = analysis.threats.tanks.triggeredBy[0];
         reasons.push({ type: 'positive', text: `Buena respuesta de escalado contra la frontline de ${tankName}`, weight: 5 });
       }
 
-      if (champ.id === 'Caitlyn' && analysis.threats.dive.active && state.draft.allySupport === 'peel') {
+      if (champ.id === 'Caitlyn' && analysis.threats.dive.active && allyComp.supArch === 'peel') {
         score += 5;
+        compRaw += 7;
         reasons.push({ type: 'neutral', text: 'Tu support de Peel mitiga parcialmente el riesgo frente al dive enemigo', weight: 5 });
       }
 
-      if (role === 'adc' && analysis.threats.dive.active && state.draft.allySupport === 'poke' && !isAntiDive && !isSelfPeel && champ.weakAgainst.includes('dive')) {
+      if (role === 'adc' && analysis.threats.dive.active && allyComp.supArch === 'poke' && !isAntiDive && !isSelfPeel && champ.weakAgainst.includes('dive')) {
         score -= Math.round(7 * modeWeight);
+        compRaw -= 10;
         reasons.push({ type: 'negative', text: 'Sin peel del support debes jugar muy seguro ante el dive enemigo', weight: 7 });
       }
 
       // Hard-troll cap: genuine hard-traps stay strictly <= 44 so they ALWAYS trigger the Troleada Real warning
       if (hardAvoid) {
         score = Math.min(score, 44);
+        matchupRaw = Math.min(matchupRaw, 38);
       }
 
       // Smooth asymptotic compression above 82 so instawin counterpicks (94-99) cleanly separate from solid picks (76-88)
@@ -1987,6 +2492,17 @@
       }
 
       const finalScore = compressScore(score);
+      const duoScore = Math.max(22, Math.min(98, compressScore(duoRaw)));
+      const duoGrade = duoScore >= 86 ? 'S+' : duoScore >= 74 ? 'Alta' : duoScore >= 58 ? 'Media' : 'Baja';
+      const compScore = Math.max(22, Math.min(98, compressScore(compRaw)));
+      const matchupScore = Math.max(15, Math.min(98, compressScore(matchupRaw)));
+
+      if (!compNote) {
+        compNote = allyComp.allAllies.length > 0
+          ? `Encaje sólido dentro de tu comp (${allyComp.identity}).`
+          : 'Añade aliados o ajusta frontline/daño para afinar tu composición.';
+      }
+
       reasons.sort((a, b) => b.weight - a.weight);
 
       const positives = reasons.filter((r) => r.type === 'positive');
@@ -2016,6 +2532,9 @@
 
       return {
         champion: champ, dd, score: finalScore, pureScore, rawScore: score, favStatus,
+        duoScore, duoGrade, duoNote,
+        compScore, compNote,
+        matchupScore, matchupNote,
         tier: isTroll ? 'avoid' : 'viable',
         verdictTier,
         headline, reasons, avoidReason: hardAvoidReason || (negatives[0] && negatives[0].text) || headline
@@ -2052,7 +2571,7 @@
         return b.rawScore - a.rawScore;
       });
 
-    return { analysis, topPick, alternatives, avoid, scored, favoriteVerdicts };
+    return { analysis, allyComp, topPick, alternatives, avoid, scored, favoriteVerdicts };
   }
 
   function computePoolCoverage() {
@@ -3447,6 +3966,63 @@
     return [...prefix, ...sub].slice(0, 12);
   }
 
+  function filterSupportChampions(query) {
+    const excluded = new Set([...(state.draft.enemyChampions || []), ...(state.draft.allyChampions || [])]);
+    const clean = normQuery(query);
+    const supSet = new Set([
+      ...Object.keys(SUPPORT_CHAMPION_ARCHETYPE),
+      ...Object.keys(SUPPORT_KIT_TRAITS),
+      ...(ROLE_CATALOG_SETS.support ? [...ROLE_CATALOG_SETS.support.primary, ...ROLE_CATALOG_SETS.support.secondary] : [])
+    ]);
+    if (!clean) {
+      const ordered = [
+        ...QUICK_SUPPORT_CHAMPS,
+        'Rakan','Soraka','Pyke','Renata','Taric','Blitzcrank','Morgana','Yuumi','Senna','Sona','Seraphine','TahmKench','Bard','Brand','Velkoz','Hwei','Maokai','Poppy','Swain','Zilean'
+      ];
+      const list = [];
+      const seen = new Set();
+      for (const id of ordered) {
+        if (seen.has(id) || excluded.has(id)) continue;
+        const c = state.championMap[id];
+        if (!c) continue;
+        if (state.draft.allySupport && (SUPPORT_CHAMPION_ARCHETYPE[id] || 'peel') !== state.draft.allySupport) continue;
+        seen.add(id);
+        list.push(c);
+        if (list.length >= 14) break;
+      }
+      if (list.length < 14) {
+        for (const id of ordered) {
+          if (seen.has(id) || excluded.has(id)) continue;
+          const c = state.championMap[id];
+          if (!c) continue;
+          seen.add(id);
+          list.push(c);
+          if (list.length >= 14) break;
+        }
+      }
+      return list;
+    }
+    const supPrefix = [], supSub = [], otherPrefix = [], otherSub = [];
+    for (const c of state.champions) {
+      if (excluded.has(c.id)) continue;
+      const nn = normQuery(c.name), ni = normQuery(c.id);
+      const isSup = supSet.has(c.id);
+      if (nn.startsWith(clean) || ni.startsWith(clean)) (isSup ? supPrefix : otherPrefix).push(c);
+      else if (nn.includes(clean) || ni.includes(clean)) (isSup ? supSub : otherSub).push(c);
+    }
+    return [...supPrefix, ...supSub, ...otherPrefix, ...otherSub].slice(0, 14);
+  }
+
+  function filterAllyChampions(query) {
+    const excluded = [
+      ...(state.draft.enemyChampions || []),
+      ...(state.draft.allyChampions || [])
+    ];
+    if (state.activeRole === 'adc' && state.draft.allySupportChamp) excluded.push(state.draft.allySupportChamp);
+    if (state.activeRole === 'support' && state.draft.allyAdcChamp) excluded.push(state.draft.allyAdcChamp);
+    return filterChampions(query, excluded);
+  }
+
   function getCatalogChampions() {
     const inPool = new Set(state.pool.map((c) => c.id));
     const q = normQuery(state.catalogQuery);
@@ -3917,27 +4493,52 @@
     `;
   }
 
-  function renderDropdownList(results, highlightIdx) {
+  function renderDropdownList(results, highlightIdx, mode = 'enemy') {
+    const query = mode === 'support' ? state.searchUI.supportQuery
+      : mode === 'ally' ? state.searchUI.allyQuery
+        : state.searchUI.enemyQuery;
     if (results.length === 0) {
-      return `<div class="px-3.5 py-4 text-xs text-[#7D879B] text-center">Sin coincidencias para «${esc(state.searchUI.enemyQuery)}»</div>`;
+      return `<div class="px-3.5 py-4 text-xs text-[#7D879B] text-center">Sin coincidencias para «${esc(query)}»</div>`;
     }
+    const pickAttr = mode === 'support' ? 'data-pick-sup-champ'
+      : mode === 'ally' ? 'data-ally-pick'
+        : 'data-enemy-pick';
+    const actionLabel = mode === 'support' ? 'Elegir support'
+      : mode === 'ally' ? 'Añadir aliado'
+        : 'Añadir rival';
     return `
       <ul class="py-1 divide-y divide-[#1E2430]">
-        ${results.map((c, idx) => `
-          <li>
-            <button type="button" data-enemy-pick="${esc(c.id)}"
-              class="w-full flex items-center justify-between gap-3 px-3 py-2 text-left transition-colors cursor-pointer ${idx === highlightIdx ? 'bg-[#1D2330]' : 'hover:bg-[#1A202B]'}">
-              <div class="flex items-center gap-2.5 min-w-0">
-                ${renderAvatar(c.id, 'sm')}
-                <div class="min-w-0">
-                  <p class="text-sm font-medium text-[#E6E9F0] truncate">${esc(c.name)}</p>
-                  <p class="text-xs text-[#7D879B] truncate">${esc(c.title)}</p>
+        ${results.map((c, idx) => {
+          let subText = c.title;
+          let badgeHtml = '';
+          if (mode === 'support') {
+            const kit = SUPPORT_KIT_TRAITS[c.id];
+            const arch = SUPPORT_CHAMPION_ARCHETYPE[c.id] || (kit && kit.arch);
+            if (kit) subText = kit.summary;
+            if (arch && SUPPORT_META[arch]) {
+              badgeHtml = `<span class="px-1.5 py-0.5 rounded bg-[#C8AA6E]/12 border border-[#C8AA6E]/35 text-[10px] font-semibold text-[#D8BD85] shrink-0">${esc(SUPPORT_META[arch].short)}</span>`;
+            }
+          } else if (mode === 'ally') {
+            const dmg = (CHAMP_DMG_TYPE[c.id] || (['Mage','Support'].includes(c.tags?.[0]) ? 'ap' : 'ad')).toUpperCase();
+            const isFront = TANK_SET.has(c.id) || ['Ornn','Malphite','Sejuani','Nautilus','Braum','Rell','Galio','Aatrox','Renekton','JarvanIV','Vi','Sion','Maokai','Amumu','Zac','Alistar','Leona','TahmKench','Poppy','Shen','KSante','Sett','Mordekaiser','Volibear','Skarner'].includes(c.id);
+            subText = `${isFront ? 'Frontline · ' : ''}${dmg === 'HYBRID' ? 'Híbrido' : dmg} · ${c.title}`;
+          }
+          return `
+            <li>
+              <button type="button" ${pickAttr}="${esc(c.id)}"
+                class="w-full flex items-center justify-between gap-3 px-3 py-2 text-left transition-colors cursor-pointer ${idx === highlightIdx ? 'bg-[#1D2330]' : 'hover:bg-[#1A202B]'}">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  ${renderAvatar(c.id, 'sm')}
+                  <div class="min-w-0">
+                    <p class="text-sm font-medium text-[#E6E9F0] truncate">${esc(c.name)}</p>
+                    <p class="text-xs text-[#7D879B] truncate">${esc(subText)}</p>
+                  </div>
                 </div>
-              </div>
-              <span class="text-[11px] font-medium text-[#9AA4B8] shrink-0">Añadir rival</span>
-            </button>
-          </li>
-        `).join('')}
+                ${badgeHtml || `<span class="text-[11px] font-medium text-[#9AA4B8] shrink-0">${actionLabel}</span>`}
+              </button>
+            </li>
+          `;
+        }).join('')}
       </ul>
     `;
   }
@@ -3946,10 +4547,14 @@
     const role = state.activeRole;
     const roleMeta = ROLE_META[role] || ROLE_META.adc;
     const res = evaluateDraft();
+    const allyComp = res.allyComp;
+    const maxAllies = (role === 'adc' || role === 'support') ? 3 : 4;
     const hasAny =
       state.draft.isFirstPick ||
       state.draft.allySupport !== null ||
+      state.draft.allySupportChamp !== null ||
       state.draft.allyAdc !== null ||
+      (state.draft.allyChampions && state.draft.allyChampions.length > 0) ||
       !state.draft.allyFrontline ||
       state.draft.allyDamage !== 'mixed' ||
       state.draft.allyNeedEngage ||
@@ -3960,6 +4565,9 @@
       state.selectedChampId !== null;
     const enemyFull = state.draft.enemyChampions.length >= 5;
     const enemyResults = filterChampions(state.searchUI.enemyQuery, state.draft.enemyChampions);
+    const supportResults = filterSupportChampions(state.searchUI.supportQuery);
+    const allyResults = filterAllyChampions(state.searchUI.allyQuery);
+    const alliesFull = (state.draft.allyChampions || []).length >= maxAllies;
 
     const autoSignals = [
       'dive','anti_dash','poke','tanks','instant_cc','early_all_in','melee_aa',
@@ -3992,68 +4600,106 @@
       </div>
     `;
 
-    // Step 1: Turn + Ally Comp + Role-Specific Partner Context
+    // Step 1: Support Picker (prominent for ADC) + Full Ally Team Composition + Manual Controls
     const supChampionName = state.draft.allySupportChamp && state.championMap[state.draft.allySupportChamp]
       ? state.championMap[state.draft.allySupportChamp].name
       : null;
+    const supKit = state.draft.allySupportChamp ? SUPPORT_KIT_TRAITS[state.draft.allySupportChamp] : null;
     const adcChampionName = state.draft.allyAdcChamp && state.championMap[state.draft.allyAdcChamp]
       ? state.championMap[state.draft.allyAdcChamp].name
       : null;
 
     let partnerSectionHtml = '';
     if (role === 'adc') {
+      const quickSupList = state.draft.allySupport
+        ? QUICK_SUPPORT_CHAMPS.filter((id) => (SUPPORT_CHAMPION_ARCHETYPE[id] || 'peel') === state.draft.allySupport)
+        : QUICK_SUPPORT_CHAMPS.slice(0, 12);
       partnerSectionHtml = `
-        <div class="space-y-2 pt-1 border-t border-[#1E2430]">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#8C96AA]">Arquetipo de tu Support</span>
-            <button type="button" data-toggle-sup-champs="1" class="text-[11px] font-medium text-[#C8AA6E] hover:text-[#D8BD85] cursor-pointer">
-              ${state.showSupportChamps ? 'Ocultar campeones' : 'Elegir campeón exacto'}
-            </button>
+        <div class="space-y-2.5 pt-2.5 border-t border-[#1E2430]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#C8AA6E]">Tu Support · Sinergia Botlane</span>
+            <span class="text-[10px] text-[#7D879B]">${supChampionName ? 'Se valora junto al draft' : 'Elige campeón o estilo'}</span>
           </div>
-          <div class="grid grid-cols-3 gap-2">
+
+          ${supChampionName ? `
+            <div class="flex items-center justify-between gap-2.5 p-2 rounded-lg bg-[#181C26] border border-[#C8AA6E]/55 slot-pop">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${renderAvatar(state.draft.allySupportChamp, 'sm', 'border-[#C8AA6E]/60')}
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-bold text-[#F5F7FA] truncate">${esc(supChampionName)}</span>
+                    ${state.draft.allySupport ? `<span class="px-1.5 py-[1px] rounded bg-[#C8AA6E]/18 border border-[#C8AA6E]/45 text-[9px] font-semibold uppercase text-[#E5CA8E]">${esc(SUPPORT_META[state.draft.allySupport].short)}</span>` : ''}
+                  </div>
+                  <p class="text-[11px] text-[#A4AEBF] truncate mt-0.5">${esc(supKit ? supKit.summary : (state.draft.allySupport ? SUPPORT_META[state.draft.allySupport].label : 'Support aliado'))}</p>
+                </div>
+              </div>
+              <button type="button" data-clear-sup-champ="1" aria-label="Quitar support" title="Quitar support"
+                class="p-1.5 rounded-md text-[#7D879B] hover:text-[#DF7A82] hover:bg-[#1E161B] transition-colors cursor-pointer shrink-0">
+                ${ICONS.x}
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- Support Search Input -->
+          <div class="relative w-full" data-search-container="support">
+            <div class="relative flex items-center">
+              <span class="text-[#7D879B] absolute left-2.5 pointer-events-none">${ICONS.search}</span>
+              <input id="support-search-input" data-search-input="support" type="text" autocomplete="off"
+                value="${esc(state.searchUI.supportQuery)}"
+                placeholder="${supChampionName ? `Cambiar support (actual: ${supChampionName})...` : 'Buscar support exacto (Lulu, Milio, Nautilus, Rakan...)'}"
+                class="w-full pl-8 pr-8 py-1.5 rounded-lg bg-[#0F131B] border border-[#232936] focus:border-[#C8AA6E]/65 focus:outline-none text-xs text-[#E6E9F0] placeholder-[#667085]" />
+              ${state.searchUI.supportQuery ? `<button type="button" data-search-clear="support" class="absolute right-2 text-[#7D879B] hover:text-[#E6E9F0] cursor-pointer">${ICONS.x}</button>` : ''}
+            </div>
+            <div id="support-dropdown" class="${state.searchUI.supportOpen ? '' : 'hidden'} absolute left-0 right-0 mt-1 rounded-lg bg-[#151922] border border-[#2B3344] shadow-2xl z-40 max-h-64 overflow-y-auto">
+              ${renderDropdownList(supportResults, state.searchUI.supportHighlight, 'support')}
+            </div>
+          </div>
+
+          <!-- Archetype Quick Filter -->
+          <div class="grid grid-cols-3 gap-1.5">
             ${['peel','engage','poke'].map((key) => {
               const m = SUPPORT_META[key];
               const active = state.draft.allySupport === key;
               const icon = key === 'peel' ? 'shield' : key === 'engage' ? 'swords' : 'crosshair';
               return `
                 <button type="button" data-support="${key}"
-                  class="flex flex-col items-start gap-1 p-2.5 rounded-lg border text-left transition-colors cursor-pointer ${
-                    active ? 'bg-[#C8AA6E]/12 border-[#C8AA6E]/60 text-[#F4E7C8]' : 'bg-[#0F131B] border-[#232936] text-[#B5BECE] hover:border-[#2E3647]'
+                  class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-left transition-colors cursor-pointer ${
+                    active ? 'bg-[#C8AA6E]/14 border-[#C8AA6E]/60 text-[#F4E7C8]' : 'bg-[#0F131B] border-[#232936] text-[#B5BECE] hover:border-[#2E3647]'
                   }">
-                  <span class="${active ? 'text-[#C8AA6E]' : 'text-[#737D91]'}">${ICONS[icon]}</span>
-                  <div>
-                    <p class="text-xs font-semibold leading-tight">${esc(m.short)}</p>
-                    <p class="text-[11px] text-[#7D879B] leading-tight mt-0.5">${esc(m.sub)}</p>
+                  <span class="${active ? 'text-[#C8AA6E]' : 'text-[#737D91]'} shrink-0">${ICONS[icon]}</span>
+                  <div class="min-w-0">
+                    <p class="text-[11px] font-semibold leading-tight truncate">${esc(m.short)}</p>
+                    <p class="text-[10px] text-[#7D879B] leading-tight truncate">${esc(m.sub)}</p>
                   </div>
                 </button>
               `;
             }).join('')}
           </div>
-          ${state.showSupportChamps ? `
-            <div class="pt-1.5 flex flex-wrap gap-1.5">
-              ${QUICK_SUPPORT_CHAMPS.map((supId) => {
-                const selected = state.draft.allySupportChamp === supId;
-                const dd = state.championMap[supId];
-                const name = dd ? dd.name : supId;
-                return `
-                  <button type="button" data-pick-sup-champ="${esc(supId)}"
-                    class="inline-flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-md border text-xs transition-colors cursor-pointer ${
-                      selected ? 'bg-[#C8AA6E]/15 border-[#C8AA6E]/60 text-[#F4E7C8]' : 'bg-[#0F131B] border-[#232936] hover:border-[#2E3647] text-[#B5BECE]'
-                    }">
-                    ${renderAvatar(supId, 'xs')}
-                    <span>${esc(name)}</span>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          ` : ''}
+
+          <!-- 1-Click Quick Support Portraits -->
+          <div class="flex flex-wrap gap-1.5">
+            ${quickSupList.map((supId) => {
+              const selected = state.draft.allySupportChamp === supId;
+              const dd = state.championMap[supId];
+              const name = dd ? dd.name : supId;
+              return `
+                <button type="button" data-pick-sup-champ="${esc(supId)}"
+                  class="inline-flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-md border text-[11px] transition-all cursor-pointer ${
+                    selected ? 'bg-[#C8AA6E]/18 border-[#C8AA6E]/65 text-[#F4E7C8] font-semibold' : 'bg-[#0F131B] border-[#232936] hover:border-[#3A455C] text-[#B5BECE]'
+                  }">
+                  ${renderAvatar(supId, 'xs')}
+                  <span>${esc(name)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
         </div>
       `;
     } else if (role === 'support') {
       partnerSectionHtml = `
-        <div class="space-y-2 pt-1 border-t border-[#1E2430]">
+        <div class="space-y-2 pt-2.5 border-t border-[#1E2430]">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#8C96AA]">Estilo de tu ADC Aliado</span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#C8AA6E]">Estilo de tu ADC Aliado</span>
             <button type="button" data-toggle-adc-champs="1" class="text-[11px] font-medium text-[#C8AA6E] hover:text-[#D8BD85] cursor-pointer">
               ${state.showAdcChamps ? 'Ocultar campeones' : 'Elegir ADC exacto'}
             </button>
@@ -4099,13 +4745,121 @@
       `;
     }
 
+    const allyCompSectionHtml = `
+      <div class="space-y-2.5 pt-2.5 border-t border-[#1E2430]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#8C96AA]">Composición de tu Equipo</span>
+          <span class="px-1.5 py-0.5 rounded bg-[#111724] border border-[#7DA6F5]/30 text-[10px] font-semibold text-[#A9C2F8] truncate max-w-[180px]" title="Identidad detectada de tu composición">
+            ${esc(allyComp.identity)}
+          </span>
+        </div>
+
+        <!-- Optional Ally Champions Search (Top / JG / Mid) -->
+        <div class="relative w-full" data-search-container="ally">
+          <div class="relative flex items-center">
+            <span class="text-[#7D879B] absolute left-2.5 pointer-events-none">${ICONS.search}</span>
+            <input id="ally-search-input" data-search-input="ally" type="text" autocomplete="off"
+              value="${esc(state.searchUI.allyQuery)}" ${alliesFull ? 'disabled' : ''}
+              placeholder="${alliesFull ? `Aliados completos (${maxAllies}/${maxAllies})` : (role === 'adc' ? 'Añadir aliados Top/JG/Mid (ej. Ornn, Orianna, Vi)...' : 'Añadir campeones aliados para valorar comp...')}"
+              class="w-full pl-8 pr-8 py-1.5 rounded-lg bg-[#0F131B] border border-[#232936] focus:border-[#7DA6F5]/65 focus:outline-none text-xs text-[#E6E9F0] placeholder-[#667085] disabled:opacity-50" />
+            ${state.searchUI.allyQuery ? `<button type="button" data-search-clear="ally" class="absolute right-2 text-[#7D879B] hover:text-[#E6E9F0] cursor-pointer">${ICONS.x}</button>` : ''}
+          </div>
+          <div id="ally-dropdown" class="${state.searchUI.allyOpen && !alliesFull ? '' : 'hidden'} absolute left-0 right-0 mt-1 rounded-lg bg-[#151922] border border-[#2B3344] shadow-2xl z-40 max-h-60 overflow-y-auto">
+            ${renderDropdownList(allyResults, state.searchUI.allyHighlight, 'ally')}
+          </div>
+        </div>
+
+        ${(state.draft.allyChampions && state.draft.allyChampions.length > 0) ? `
+          <div class="flex flex-wrap gap-1.5">
+            ${state.draft.allyChampions.map((aid) => {
+              const dd = state.championMap[aid];
+              const aname = dd ? dd.name : aid;
+              return `
+                <span class="inline-flex items-center gap-1.5 pl-1 pr-1.5 py-0.5 rounded-md bg-[#111724] border border-[#7DA6F5]/40 text-[11px] text-[#D8E5FC] slot-pop">
+                  ${renderAvatar(aid, 'xs')}
+                  <span class="font-medium">${esc(aname)}</span>
+                  <button type="button" data-remove-ally="${esc(aid)}" aria-label="Quitar ${esc(aname)}"
+                    class="text-[#7D879B] hover:text-[#DF7A82] cursor-pointer">${ICONS.x}</button>
+                </span>
+              `;
+            }).join('')}
+          </div>
+        ` : ''}
+
+        ${allyComp.summaryBadges.length > 0 ? `
+          <div class="flex flex-wrap gap-1">
+            ${allyComp.summaryBadges.map((b) => `
+              <span class="px-1.5 py-0.5 rounded text-[10px] border ${
+                b.tone === 'good' ? 'bg-[#111C19] border-[#264A3E] text-[#83D6B4]'
+                  : b.tone === 'warn' ? 'bg-[#1D1316] border-[#4A252C] text-[#E8A5AB]'
+                    : 'bg-[#11151E] border-[#232936] text-[#9AA4B8]'
+              }">${esc(b.label)}</span>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <!-- Team Damage Balance (Mixto / Full AD / Full AP) -->
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#0F131B] border border-[#232936]">
+          ${[
+            { id: 'mixed', label: 'Daño Mixto' },
+            { id: 'full_ad', label: 'Equipo Full AD' },
+            { id: 'full_ap', label: 'Equipo Full AP' }
+          ].map((opt) => `
+            <button type="button" data-set-ally-damage="${opt.id}"
+              class="py-1.5 px-2 rounded-md text-[11px] font-medium transition-colors cursor-pointer text-center ${
+                state.draft.allyDamage === opt.id
+                  ? (opt.id === 'mixed' ? 'bg-[#1D2330] border border-[#323B4E] text-[#F1F3F8]' : 'bg-[#C8AA6E]/18 border border-[#C8AA6E]/55 text-[#F4E7C8]')
+                  : 'text-[#8C96AA] hover:text-[#E6E9F0] border border-transparent'
+              }">${opt.label}</button>
+          `).join('')}
+        </div>
+
+        <!-- Frontline, Engage & Scaling-Friendly Team Toggles -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-toggle-frontline="1"
+            class="flex items-center justify-between px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+              !state.draft.allyFrontline
+                ? 'bg-[#C8AA6E]/12 border-[#C8AA6E]/55 text-[#F4E7C8]'
+                : 'bg-[#0F131B] border-[#232936] hover:border-[#2E3647] text-[#9AA4B8]'
+            }">
+            <span>${state.draft.allyFrontline ? 'Con Frontline' : 'Falta Frontline'}</span>
+            <span class="text-[10px] ${!state.draft.allyFrontline ? 'text-[#C8AA6E]' : 'text-[#667085]'}">${state.draft.allyFrontline ? 'OK' : 'Falta'}</span>
+          </button>
+          <button type="button" data-toggle-need-engage="1"
+            class="flex items-center justify-between px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+              state.draft.allyNeedEngage
+                ? 'bg-[#C8AA6E]/12 border-[#C8AA6E]/55 text-[#F4E7C8]'
+                : 'bg-[#0F131B] border-[#232936] hover:border-[#2E3647] text-[#9AA4B8]'
+            }">
+            <span>${state.draft.allyNeedEngage ? 'Falta Engage' : 'Con Engage'}</span>
+            <span class="text-[10px] ${state.draft.allyNeedEngage ? 'text-[#C8AA6E]' : 'text-[#667085]'}">${state.draft.allyNeedEngage ? 'Falta' : 'OK'}</span>
+          </button>
+        </div>
+
+        <button type="button" data-toggle-scaling-team="1"
+          class="w-full flex items-center justify-between px-3 py-2 rounded-lg border text-xs font-medium transition-all duration-200 cursor-pointer ${
+            state.draft.allyScalingSupport
+              ? 'bg-[#7DA6F5]/14 border-[#7DA6F5]/55 text-[#D8E5FC]'
+              : 'bg-[#0F131B] border-[#232936] hover:border-[#323B4E] text-[#9AA4B8]'
+          }">
+          <span class="flex items-center gap-2">
+            <span class="${state.draft.allyScalingSupport ? 'text-[#7DA6F5]' : 'text-[#667085]'}">${ICONS.layers}</span>
+            <span>Mi equipo facilita farm / alarga la partida</span>
+          </span>
+          <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${
+            state.draft.allyScalingSupport ? 'bg-[#7DA6F5]/20 text-[#A9C2F8]' : 'bg-[#181D28] text-[#667085]'
+          }">${state.draft.allyScalingSupport ? 'Activo' : 'Off'}</span>
+        </button>
+      </div>
+    `;
+
     const step1Html = `
       <div class="rounded-xl bg-[#151922] border border-[#232936] p-4 space-y-3.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="px-1.5 py-0.5 rounded bg-[#C8AA6E]/15 border border-[#C8AA6E]/35 text-[10px] font-bold text-[#C8AA6E] tabular-nums">01</span>
             <h2 class="text-xs font-semibold uppercase tracking-wider text-[#E6E9F0]">
-              ${role === 'adc' ? 'Posición, Equipo y Support' : role === 'support' ? 'Posición, Equipo y tu ADC' : `Posición y Necesidades (${esc(roleMeta.short)})`}
+              ${role === 'adc' ? 'Support, Composición y Turno' : role === 'support' ? 'ADC Aliado, Composición y Turno' : `Composición y Turno (${esc(roleMeta.short)})`}
             </h2>
           </div>
           ${role === 'adc' && supChampionName ? `
@@ -4161,63 +4915,8 @@
           </button>
         </div>
 
-        <!-- Team Damage Balance (Mixto / Full AD / Full AP) -->
-        <div class="space-y-1.5">
-          <span class="text-[10px] font-semibold uppercase tracking-wider text-[#7D879B]">Perfil de daño de tu equipo</span>
-          <div class="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#0F131B] border border-[#232936]">
-            ${[
-              { id: 'mixed', label: 'Daño Mixto' },
-              { id: 'full_ad', label: 'Equipo Full AD' },
-              { id: 'full_ap', label: 'Equipo Full AP' }
-            ].map((opt) => `
-              <button type="button" data-set-ally-damage="${opt.id}"
-                class="py-1.5 px-2 rounded-md text-[11px] font-medium transition-colors cursor-pointer text-center ${
-                  state.draft.allyDamage === opt.id
-                    ? (opt.id === 'mixed' ? 'bg-[#1D2330] border border-[#323B4E] text-[#F1F3F8]' : 'bg-[#C8AA6E]/18 border border-[#C8AA6E]/55 text-[#F4E7C8]')
-                    : 'text-[#8C96AA] hover:text-[#E6E9F0] border border-transparent'
-                }">${opt.label}</button>
-            `).join('')}
-          </div>
-        </div>
-
-        <!-- Frontline, Engage & Scaling-Friendly Team Toggles -->
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" data-toggle-frontline="1"
-            class="flex items-center justify-between px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
-              !state.draft.allyFrontline
-                ? 'bg-[#C8AA6E]/12 border-[#C8AA6E]/55 text-[#F4E7C8]'
-                : 'bg-[#0F131B] border-[#232936] hover:border-[#2E3647] text-[#9AA4B8]'
-            }">
-            <span>${state.draft.allyFrontline ? 'Con Frontline' : 'Falta Frontline'}</span>
-            <span class="text-[10px] ${!state.draft.allyFrontline ? 'text-[#C8AA6E]' : 'text-[#667085]'}">${state.draft.allyFrontline ? 'OK' : 'Falta'}</span>
-          </button>
-          <button type="button" data-toggle-need-engage="1"
-            class="flex items-center justify-between px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
-              state.draft.allyNeedEngage
-                ? 'bg-[#C8AA6E]/12 border-[#C8AA6E]/55 text-[#F4E7C8]'
-                : 'bg-[#0F131B] border-[#232936] hover:border-[#2E3647] text-[#9AA4B8]'
-            }">
-            <span>${state.draft.allyNeedEngage ? 'Falta Engage' : 'Con Engage'}</span>
-            <span class="text-[10px] ${state.draft.allyNeedEngage ? 'text-[#C8AA6E]' : 'text-[#667085]'}">${state.draft.allyNeedEngage ? 'Falta' : 'OK'}</span>
-          </button>
-        </div>
-
-        <button type="button" data-toggle-scaling-team="1"
-          class="w-full flex items-center justify-between px-3 py-2 rounded-lg border text-xs font-medium transition-all duration-200 cursor-pointer ${
-            state.draft.allyScalingSupport
-              ? 'bg-[#7DA6F5]/14 border-[#7DA6F5]/55 text-[#D8E5FC]'
-              : 'bg-[#0F131B] border-[#232936] hover:border-[#323B4E] text-[#9AA4B8]'
-          }">
-          <span class="flex items-center gap-2">
-            <span class="${state.draft.allyScalingSupport ? 'text-[#7DA6F5]' : 'text-[#667085]'}">${ICONS.layers}</span>
-            <span>Mi equipo facilita farm / alarga la partida</span>
-          </span>
-          <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${
-            state.draft.allyScalingSupport ? 'bg-[#7DA6F5]/20 text-[#A9C2F8]' : 'bg-[#181D28] text-[#667085]'
-          }">${state.draft.allyScalingSupport ? 'Activo' : 'Off'}</span>
-        </button>
-
         ${partnerSectionHtml}
+        ${allyCompSectionHtml}
       </div>
     `;
 
@@ -4673,6 +5372,54 @@
                   <div class="pl-3 border-l-2 ${tp.verdictTier === 'troll' ? 'border-[#DF7A82]' : tp.verdictTier === 'playable' ? 'border-[#7DA6F5]' : 'border-[#C8AA6E]'} py-0.5">
                     <p class="text-sm text-[#EDF0F7] leading-relaxed font-medium">${esc(tp.headline)}</p>
                   </div>
+
+                  <!-- 3-Pillar Valuation Strip: Support Duo + Team Composition + Vs Enemy -->
+                  ${(() => {
+                    const compInfo = res.allyComp;
+                    const showDuo = (role === 'adc' && (state.draft.allySupport || state.draft.allySupportChamp)) || (role === 'support' && (state.draft.allyAdc || state.draft.allyAdcChamp));
+                    const duoTitle = role === 'adc'
+                      ? (supChampionName ? `Duo con ${supChampionName}` : `Duo (${state.draft.allySupport ? SUPPORT_META[state.draft.allySupport].short : 'Support'})`)
+                      : (adcChampionName ? `Duo con ${adcChampionName}` : 'Sinergia Bot');
+                    const pillarColor = (val) => val >= 78 ? 'text-[#E5CA8E]' : val >= 58 ? 'text-[#A9C2F8]' : 'text-[#EB9EA4]';
+                    const pillarBar = (val) => val >= 78 ? 'bg-[#C8AA6E]' : val >= 58 ? 'bg-[#7DA6F5]' : 'bg-[#DF7A82]';
+                    const compSummaryText = compInfo && compInfo.identity ? compInfo.identity : 'Composición';
+                    return `
+                      <div class="grid grid-cols-1 ${showDuo ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-2">
+                        ${showDuo ? `
+                          <div class="rounded-lg bg-[#0F131B] border border-[#232936] p-2.5 space-y-1.5">
+                            <div class="flex items-center justify-between gap-1.5">
+                              <span class="text-[10px] font-semibold uppercase tracking-wider text-[#9AA4B8] truncate">${esc(duoTitle)}</span>
+                              <span class="text-xs font-bold tabular-nums ${pillarColor(tp.duoScore)}">${tp.duoGrade || tp.duoScore}</span>
+                            </div>
+                            <div class="h-1 rounded-full bg-[#1A202D] overflow-hidden">
+                              <div class="h-full ${pillarBar(tp.duoScore)} rounded-full transition-all duration-500" style="width:${tp.duoScore}%"></div>
+                            </div>
+                            <p class="text-[11px] text-[#9AA4B8] leading-snug line-clamp-2">${esc(tp.duoNote || 'Sinergia neutra en fase de líneas.')}</p>
+                          </div>
+                        ` : ''}
+                        <div class="rounded-lg bg-[#0F131B] border border-[#232936] p-2.5 space-y-1.5">
+                          <div class="flex items-center justify-between gap-1.5">
+                            <span class="text-[10px] font-semibold uppercase tracking-wider text-[#9AA4B8] truncate">${esc(compSummaryText)}</span>
+                            <span class="text-xs font-bold tabular-nums ${pillarColor(tp.compScore)}">${tp.compScore}%</span>
+                          </div>
+                          <div class="h-1 rounded-full bg-[#1A202D] overflow-hidden">
+                            <div class="h-full ${pillarBar(tp.compScore)} rounded-full transition-all duration-500" style="width:${tp.compScore}%"></div>
+                          </div>
+                          <p class="text-[11px] text-[#9AA4B8] leading-snug line-clamp-2">${esc(tp.compNote || 'Encaje sólido con el perfil de tu equipo.')}</p>
+                        </div>
+                        <div class="rounded-lg bg-[#0F131B] border border-[#232936] p-2.5 space-y-1.5">
+                          <div class="flex items-center justify-between gap-1.5">
+                            <span class="text-[10px] font-semibold uppercase tracking-wider text-[#9AA4B8] truncate">Vs Draft Rival</span>
+                            <span class="text-xs font-bold tabular-nums ${pillarColor(tp.matchupScore)}">${tp.matchupScore}%</span>
+                          </div>
+                          <div class="h-1 rounded-full bg-[#1A202D] overflow-hidden">
+                            <div class="h-full ${pillarBar(tp.matchupScore)} rounded-full transition-all duration-500" style="width:${tp.matchupScore}%"></div>
+                          </div>
+                          <p class="text-[11px] text-[#9AA4B8] leading-snug line-clamp-2">${esc(tp.matchupNote || (res.analysis.hasAnyEnemyContext ? 'Matchup jugable frente al draft rival.' : 'Añade enemigos para afinar el matchup.'))}</p>
+                        </div>
+                      </div>
+                    `;
+                  })()}
 
                   <div class="flex flex-wrap items-center gap-1.5">
                     ${tp.champion.roles.map((r) => `<span class="px-2 py-0.5 text-xs font-medium rounded bg-[#1B202C] border border-[#2B3344] text-[#D7DCE7]">${esc(r)}</span>`).join('')}
@@ -5376,7 +6123,106 @@
     const isOpen = state.searchUI.enemyOpen && state.draft.enemyChampions.length < 5;
     const results = filterChampions(state.searchUI.enemyQuery, state.draft.enemyChampions);
     dropdown.classList.toggle('hidden', !isOpen);
-    dropdown.innerHTML = renderDropdownList(results, state.searchUI.enemyHighlight);
+    dropdown.innerHTML = renderDropdownList(results, state.searchUI.enemyHighlight, 'enemy');
+  }
+
+  function updateSupportDropdownInPlace() {
+    const dropdown = document.getElementById('support-dropdown');
+    if (!dropdown) return;
+    const isOpen = state.searchUI.supportOpen;
+    const results = filterSupportChampions(state.searchUI.supportQuery);
+    dropdown.classList.toggle('hidden', !isOpen);
+    dropdown.innerHTML = renderDropdownList(results, state.searchUI.supportHighlight, 'support');
+  }
+
+  function updateAllyDropdownInPlace() {
+    const dropdown = document.getElementById('ally-dropdown');
+    if (!dropdown) return;
+    const maxAllies = (state.activeRole === 'adc' || state.activeRole === 'support') ? 3 : 4;
+    const isOpen = state.searchUI.allyOpen && state.draft.allyChampions.length < maxAllies;
+    const results = filterAllyChampions(state.searchUI.allyQuery);
+    dropdown.classList.toggle('hidden', !isOpen);
+    dropdown.innerHTML = renderDropdownList(results, state.searchUI.allyHighlight, 'ally');
+  }
+
+  function syncCompFromAllies() {
+    const allies = [];
+    if (state.activeRole === 'adc' && state.draft.allySupportChamp) allies.push(state.draft.allySupportChamp);
+    if (state.activeRole === 'support' && state.draft.allyAdcChamp) allies.push(state.draft.allyAdcChamp);
+    for (const id of (state.draft.allyChampions || [])) {
+      if (!allies.includes(id)) allies.push(id);
+    }
+    const extraCount = (state.draft.allyChampions || []).length;
+    if (allies.length === 0) return;
+
+    const comp = analyzeAllyComp(null, true);
+    // Only auto-set damage profile from genuine damage carries (never from tanks/enchanters)
+    if (allies.length >= 2) {
+      const apThreshold = state.activeRole === 'adc' ? 3 : 2;
+      if (comp.adCount >= 2 && comp.apCount === 0) {
+        state.draft.allyDamage = 'full_ad';
+        state.draft.allyFullAd = true;
+      } else if (comp.apCount >= apThreshold && comp.adCount === 0) {
+        state.draft.allyDamage = 'full_ap';
+        state.draft.allyFullAd = false;
+      } else {
+        state.draft.allyDamage = 'mixed';
+        state.draft.allyFullAd = false;
+      }
+    }
+    // Frontline auto-sync: tank support immediately guarantees frontline; 2+ non-tank allies flag missing frontline
+    if (comp.frontlineIds.length >= 1) {
+      state.draft.allyFrontline = true;
+    } else if (extraCount >= 2) {
+      state.draft.allyFrontline = false;
+    }
+    // Engage auto-sync
+    if (comp.engageIds.length >= 1) {
+      state.draft.allyNeedEngage = false;
+    } else if (extraCount >= 2) {
+      state.draft.allyNeedEngage = true;
+    }
+    // Scaling / Stall team auto-sync: peel + waveclear/frontline facilitates farming & late game
+    if (comp.peelIds.length >= 1 && (comp.stallIds.length >= 1 || comp.frontlineIds.length >= 1)) {
+      state.draft.allyScalingSupport = true;
+    } else if (comp.stallIds.length >= 2) {
+      state.draft.allyScalingSupport = true;
+    }
+  }
+
+  function selectAllySupportChampion(id) {
+    if (!id) return;
+    state.draft.allySupportChamp = id;
+    state.draft.allySupport = SUPPORT_CHAMPION_ARCHETYPE[id] || (SUPPORT_KIT_TRAITS[id] && SUPPORT_KIT_TRAITS[id].arch) || 'peel';
+    // Prevent duplicate with allyChampions
+    state.draft.allyChampions = (state.draft.allyChampions || []).filter((x) => x !== id);
+    state.searchUI.supportQuery = '';
+    state.searchUI.supportOpen = false;
+    state.searchUI.supportHighlight = 0;
+    syncCompFromAllies();
+    state.heroSwapAnim = true;
+    render();
+  }
+
+  function addAllyChampion(id) {
+    const maxAllies = (state.activeRole === 'adc' || state.activeRole === 'support') ? 3 : 4;
+    if (!id || state.draft.allyChampions.length >= maxAllies) return;
+    if (state.draft.allyChampions.includes(id)) return;
+    if (state.activeRole === 'adc' && state.draft.allySupportChamp === id) return;
+    if (state.activeRole === 'support' && state.draft.allyAdcChamp === id) return;
+    state.draft.allyChampions.push(id);
+    state.searchUI.allyQuery = '';
+    state.searchUI.allyOpen = false;
+    state.searchUI.allyHighlight = 0;
+    syncCompFromAllies();
+    state.heroSwapAnim = true;
+    render();
+  }
+
+  function removeAllyChampion(id) {
+    state.draft.allyChampions = (state.draft.allyChampions || []).filter((x) => x !== id);
+    syncCompFromAllies();
+    render();
   }
 
   function updateCatalogInPlace() {
@@ -5490,6 +6336,14 @@
         state.searchUI.enemyOpen = false;
         updateEnemyDropdownInPlace();
       }
+      if (state.searchUI.supportOpen && !e.target.closest('[data-search-container="support"]')) {
+        state.searchUI.supportOpen = false;
+        updateSupportDropdownInPlace();
+      }
+      if (state.searchUI.allyOpen && !e.target.closest('[data-search-container="ally"]')) {
+        state.searchUI.allyOpen = false;
+        updateAllyDropdownInPlace();
+      }
       return;
     }
 
@@ -5524,6 +6378,7 @@
           allySupportChamp: sc.allySupportChamp || null,
           allyAdc: sc.allyAdc || null,
           allyAdcChamp: sc.allyAdcChamp || null,
+          allyChampions: [...(sc.allyChampions || [])],
           allyFrontline: sc.allyFrontline !== undefined ? sc.allyFrontline : true,
           allyDamage: sc.allyDamage || (sc.allyFullAd ? 'full_ad' : 'mixed'),
           allyFullAd: sc.allyDamage === 'full_ad' || !!sc.allyFullAd,
@@ -5536,6 +6391,9 @@
         };
         state.selectedChampId = null;
         state.showLockedOthers = false;
+        state.searchUI.enemyOpen = false;
+        state.searchUI.supportOpen = false;
+        state.searchUI.allyOpen = false;
         state.heroSwapAnim = true;
         render();
       }
@@ -5672,8 +6530,11 @@
         state.draft.allySupportChamp = null;
       } else {
         state.draft.allySupport = s;
-        state.draft.allySupportChamp = null;
+        if (state.draft.allySupportChamp && (SUPPORT_CHAMPION_ARCHETYPE[state.draft.allySupportChamp] || 'peel') !== s) {
+          state.draft.allySupportChamp = null;
+        }
       }
+      syncCompFromAllies();
       render();
       return;
     }
@@ -5682,10 +6543,44 @@
       const id = el.dataset.pickSupChamp;
       if (state.draft.allySupportChamp === id) {
         state.draft.allySupportChamp = null;
+        syncCompFromAllies();
+        render();
       } else {
-        state.draft.allySupportChamp = id;
-        state.draft.allySupport = SUPPORT_CHAMPION_ARCHETYPE[id] || 'peel';
+        selectAllySupportChampion(id);
       }
+      return;
+    }
+
+    if (el.dataset.clearSupChamp) {
+      state.draft.allySupportChamp = null;
+      state.draft.allySupport = null;
+      state.searchUI.supportQuery = '';
+      state.searchUI.supportOpen = false;
+      syncCompFromAllies();
+      render();
+      return;
+    }
+
+    if (el.dataset.allyPick) {
+      addAllyChampion(el.dataset.allyPick);
+      return;
+    }
+
+    if (el.dataset.removeAlly) {
+      removeAllyChampion(el.dataset.removeAlly);
+      return;
+    }
+
+    if (el.dataset.searchClear === 'support') {
+      state.searchUI.supportQuery = '';
+      state.searchUI.supportHighlight = 0;
+      render();
+      return;
+    }
+
+    if (el.dataset.searchClear === 'ally') {
+      state.searchUI.allyQuery = '';
+      state.searchUI.allyHighlight = 0;
       render();
       return;
     }
@@ -5791,6 +6686,10 @@
       state.heroSwapAnim = true;
       state.searchUI.enemyQuery = '';
       state.searchUI.enemyOpen = false;
+      state.searchUI.supportQuery = '';
+      state.searchUI.supportOpen = false;
+      state.searchUI.allyQuery = '';
+      state.searchUI.allyOpen = false;
       render();
       return;
     }
@@ -5897,7 +6796,25 @@
   document.addEventListener('focusin', (e) => {
     if (e.target.matches('[data-search-input="enemy"]')) {
       state.searchUI.enemyOpen = true;
+      state.searchUI.supportOpen = false;
+      state.searchUI.allyOpen = false;
       updateEnemyDropdownInPlace();
+      updateSupportDropdownInPlace();
+      updateAllyDropdownInPlace();
+    } else if (e.target.matches('[data-search-input="support"]')) {
+      state.searchUI.supportOpen = true;
+      state.searchUI.enemyOpen = false;
+      state.searchUI.allyOpen = false;
+      updateSupportDropdownInPlace();
+      updateEnemyDropdownInPlace();
+      updateAllyDropdownInPlace();
+    } else if (e.target.matches('[data-search-input="ally"]')) {
+      state.searchUI.allyOpen = true;
+      state.searchUI.enemyOpen = false;
+      state.searchUI.supportOpen = false;
+      updateAllyDropdownInPlace();
+      updateEnemyDropdownInPlace();
+      updateSupportDropdownInPlace();
     }
   });
 
@@ -5911,6 +6828,20 @@
       state.searchUI.enemyOpen = true;
       state.searchUI.enemyHighlight = 0;
       updateEnemyDropdownInPlace();
+      return;
+    }
+    if (e.target.matches('[data-search-input="support"]')) {
+      state.searchUI.supportQuery = e.target.value;
+      state.searchUI.supportOpen = true;
+      state.searchUI.supportHighlight = 0;
+      updateSupportDropdownInPlace();
+      return;
+    }
+    if (e.target.matches('[data-search-input="ally"]')) {
+      state.searchUI.allyQuery = e.target.value;
+      state.searchUI.allyOpen = true;
+      state.searchUI.allyHighlight = 0;
+      updateAllyDropdownInPlace();
       return;
     }
     if (e.target.matches('[data-catalog-search]')) {
@@ -5935,7 +6866,64 @@
         return;
       }
     }
-    if (!e.target.matches || !e.target.matches('[data-search-input="enemy"]')) return;
+    if (!e.target.matches) return;
+
+    if (e.target.matches('[data-search-input="support"]')) {
+      const results = filterSupportChampions(state.searchUI.supportQuery);
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        state.searchUI.supportOpen = true;
+        state.searchUI.supportHighlight = results.length ? (state.searchUI.supportHighlight + 1) % results.length : 0;
+        updateSupportDropdownInPlace();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        state.searchUI.supportOpen = true;
+        state.searchUI.supportHighlight = results.length ? (state.searchUI.supportHighlight - 1 + results.length) % results.length : 0;
+        updateSupportDropdownInPlace();
+      } else if (e.key === 'Enter' && results.length > 0) {
+        e.preventDefault();
+        const picked = results[Math.min(state.searchUI.supportHighlight, results.length - 1)];
+        if (picked) {
+          selectAllySupportChampion(picked.id);
+        }
+      } else if (e.key === 'Escape') {
+        state.searchUI.supportOpen = false;
+        updateSupportDropdownInPlace();
+      }
+      return;
+    }
+
+    if (e.target.matches('[data-search-input="ally"]')) {
+      const maxAllies = (state.activeRole === 'adc' || state.activeRole === 'support') ? 3 : 4;
+      const results = filterAllyChampions(state.searchUI.allyQuery);
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        state.searchUI.allyOpen = true;
+        state.searchUI.allyHighlight = results.length ? (state.searchUI.allyHighlight + 1) % results.length : 0;
+        updateAllyDropdownInPlace();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        state.searchUI.allyOpen = true;
+        state.searchUI.allyHighlight = results.length ? (state.searchUI.allyHighlight - 1 + results.length) % results.length : 0;
+        updateAllyDropdownInPlace();
+      } else if (e.key === 'Enter' && results.length > 0) {
+        e.preventDefault();
+        const picked = results[Math.min(state.searchUI.allyHighlight, results.length - 1)];
+        if (picked && state.draft.allyChampions.length < maxAllies) {
+          addAllyChampion(picked.id);
+          if (state.draft.allyChampions.length < maxAllies) {
+            const nextInput = document.getElementById('ally-search-input');
+            if (nextInput) nextInput.focus();
+          }
+        }
+      } else if (e.key === 'Escape') {
+        state.searchUI.allyOpen = false;
+        updateAllyDropdownInPlace();
+      }
+      return;
+    }
+
+    if (!e.target.matches('[data-search-input="enemy"]')) return;
     const results = filterChampions(state.searchUI.enemyQuery, state.draft.enemyChampions);
     if (e.key === 'ArrowDown') {
       e.preventDefault();
