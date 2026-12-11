@@ -6900,7 +6900,7 @@
             <div class="rounded-xl bg-[#151922] border border-[#232936] overflow-hidden">
               <div class="px-4 py-3 border-b border-[#232936] flex items-center justify-between gap-2 bg-[#11151D]">
                 <h3 class="text-xs font-semibold uppercase tracking-wider text-[#E6E9F0]">Historial de Partidas Registradas</h3>
-                <span class="text-[11px] text-[#7D879B] tabular-nums">${state.profile.matches.length} partidas</span>
+                <span class="text-[11px] text-[#7D879B] tabular-nums">${state.profile.matches.length} ${state.profile.matches.length === 1 ? 'partida' : 'partidas'}</span>
               </div>
               ${state.profile.matches.length === 0 ? `
                 <div class="p-6 text-center space-y-2.5">
@@ -7920,7 +7920,7 @@
       state.statsImportText = '';
       saveProfile();
       render();
-      showToast(`Importadas stats reales de ${imported.length} campeón${imported.length > 1 ? 'es' : ''} · Ya influyen en el Draft`);
+      showToast(`Importadas stats reales de ${imported.length} ${imported.length === 1 ? 'campeón' : 'campeones'} · Ya influyen en el Draft`);
       return;
     }
 
