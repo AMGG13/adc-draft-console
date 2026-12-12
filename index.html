@@ -3111,7 +3111,7 @@
 
     let advantagePhase = 'MID';
     let advantageBadge = 'Pico en Mid-Game';
-    let winCondition = 'Juega alrededor de tu pico de 2 ítems: empuja medio antes de cada Dragón/Atakhan y pelea en 5v5 con visión.';
+    let winCondition = 'Juega alrededor de tu pico de 2 ítems: empuja medio antes de cada Dragón/Barón y pelea en 5v5 con visión.';
     const cname = (state.championMap[champId] && state.championMap[champId].name) || champId;
 
     if (dLate >= dEarly + 5 && dLate >= 4) {
@@ -4001,250 +4001,314 @@
       buildNotes.push('Adelanta penetración de armadura al 3er ítem para no estancarte contra armadura');
     }
 
-    // Champion-Specific Pro/Challenger Order (Patch 16.23.1 verified items — zero troll builds!)
-    if (champId === 'Sivir') {
-      const first = { itemId: 3032, tag: 'Core DPS', reason: 'Flechas de los Yun Tal te da el mejor pico de AD + Velocidad de ataque + Crítico en Sivir (si sufres maná sin Claridad mental, Segador de esencia es alternativa).' };
-      const second = { itemId: 6675, tag: 'Core W/E', highlight: true, reason: 'Filofugaz de Navori mantiene tu W (Ricochet) y tu escudo E casi permanentes; nunca compres Runaan en Sivir porque tu W ya rebota en área.' };
-      const items = needEarlyPen
-        ? [first, second, critPenSlot, { itemId: 3031, tag: 'Pico Crítico' }, defenseSlot]
-        : [first, second, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, defenseSlot];
-      return { styleLabel: 'Crítico Waveclear & Teamfight (100% Crit)', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
-    }
+    // Champion-Specific Pro/Challenger Order (Season 2026: 6 Legendaries + dedicated Role Quest Boots slot)
+    const baseBuild = (() => {
+      if (champId === 'Sivir') {
+        const first = { itemId: 3032, tag: 'Core DPS', reason: 'Flechas de los Yun Tal te da el mejor pico de AD + Velocidad de ataque + Crítico en Sivir (si sufres maná sin Claridad mental, Segador de esencia es alternativa).' };
+        const second = { itemId: 6675, tag: 'Core W/E', highlight: true, reason: 'Filofugaz de Navori mantiene tu W (Ricochet) y tu escudo E casi permanentes; nunca compres Runaan en Sivir porque tu W ya rebota en área.' };
+        const items = needEarlyPen
+          ? [first, second, critPenSlot, { itemId: 3031, tag: 'Pico Crítico' }, defenseSlot]
+          : [first, second, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, defenseSlot];
+        return { styleLabel: 'Crítico Waveclear & Teamfight (100% Crit)', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
+      }
 
-    if (champId === 'Xayah') {
-      const second = { itemId: 6675, tag: 'Core CD E', highlight: true, reason: 'Filofugaz de Navori reduce el CD de tus plumas (E) y W en cada golpe crítico.' };
-      const items = needEarlyPen
-        ? [{ itemId: 3032, tag: 'Core DPS' }, second, critPenSlot, { itemId: 3031, tag: 'Pico Crítico' }, defenseSlot]
-        : [{ itemId: 3032, tag: 'Core DPS' }, second, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, defenseSlot];
-      return { styleLabel: 'Crítico Anti-Dive (100% Crit)', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
-    }
+      if (champId === 'Xayah') {
+        const second = { itemId: 6675, tag: 'Core CD E', highlight: true, reason: 'Filofugaz de Navori reduce el CD de tus plumas (E) y W en cada golpe crítico.' };
+        const items = needEarlyPen
+          ? [{ itemId: 3032, tag: 'Core DPS' }, second, critPenSlot, { itemId: 3031, tag: 'Pico Crítico' }, defenseSlot]
+          : [{ itemId: 3032, tag: 'Core DPS' }, second, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, defenseSlot];
+        return { styleLabel: 'Crítico Anti-Dive (100% Crit)', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
+      }
 
-    if (champId === 'Caitlyn') {
-      const first = heavyTanks
-        ? { itemId: 3032, tag: 'Core DPS' }
-        : { itemId: 6676, tag: 'Snowball' };
-      const rangeItem = { itemId: 3094, tag: 'Rango Headshot', reason: 'Cañón de fuego rápido extiende el alcance de tu Headshot para pokear y asediar sin exponerte.' };
-      const items = needEarlyPen
-        ? [first, { itemId: 3031, tag: 'Headshot' }, critPenSlot, rangeItem, defenseSlot]
-        : [first, { itemId: 3031, tag: 'Headshot' }, rangeItem, critPenSlot, defenseSlot];
-      return { styleLabel: heavyTanks ? 'Crítico Sostenido' : 'Headshot Burst & Prio', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
-    }
+      if (champId === 'Caitlyn') {
+        const first = heavyTanks
+          ? { itemId: 3032, tag: 'Core DPS' }
+          : { itemId: 6676, tag: 'Snowball' };
+        const rangeItem = { itemId: 3094, tag: 'Rango Headshot', reason: 'Cañón de fuego rápido extiende el alcance de tu Headshot para pokear y asediar sin exponerte.' };
+        const items = needEarlyPen
+          ? [first, { itemId: 3031, tag: 'Headshot' }, critPenSlot, rangeItem, defenseSlot]
+          : [first, { itemId: 3031, tag: 'Headshot' }, rangeItem, critPenSlot, defenseSlot];
+        return { styleLabel: heavyTanks ? 'Crítico Sostenido' : 'Headshot Burst & Prio', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
+      }
 
-    if (champId === 'Tristana') {
-      const second = !heavyTanks && analysis.threats.squishies.active
-        ? { itemId: 3031, tag: 'Burst E', highlight: false }
-        : { itemId: 6675, tag: 'Reset Q/E', highlight: false };
-      const third = second.itemId === 3031
-        ? (needEarlyPen ? critPenSlot : { itemId: 6675, tag: 'Reset Q/E' })
-        : (needEarlyPen ? critPenSlot : { itemId: 3031, tag: 'Pico Crítico' });
-      const fourth = needEarlyPen
-        ? (second.itemId === 3031 ? { itemId: 6675, tag: 'Reset Q/E' } : { itemId: 3031, tag: 'Pico Crítico' })
-        : critPenSlot;
-      const items = [{ itemId: 3032, tag: 'Core DPS' }, second, third, fourth, defenseSlot];
-      return { styleLabel: 'Crítico All-in / Carry', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
-    }
+      if (champId === 'Tristana') {
+        const second = !heavyTanks && analysis.threats.squishies.active
+          ? { itemId: 3031, tag: 'Burst E', highlight: false }
+          : { itemId: 6675, tag: 'Reset Q/E', highlight: false };
+        const third = second.itemId === 3031
+          ? (needEarlyPen ? critPenSlot : { itemId: 6675, tag: 'Reset Q/E' })
+          : (needEarlyPen ? critPenSlot : { itemId: 3031, tag: 'Pico Crítico' });
+        const fourth = needEarlyPen
+          ? (second.itemId === 3031 ? { itemId: 6675, tag: 'Reset Q/E' } : { itemId: 3031, tag: 'Pico Crítico' })
+          : critPenSlot;
+        const items = [{ itemId: 3032, tag: 'Core DPS' }, second, third, fourth, defenseSlot];
+        return { styleLabel: 'Crítico All-in / Carry', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
+      }
 
-    if (champId === 'Smolder') {
-      const third = needEarlyPen
-        ? critPenSlot
-        : { itemId: 3094, tag: 'Rango Q' };
-      const fourth = needEarlyPen
-        ? { itemId: 3094, tag: 'Rango Q' }
-        : critPenSlot;
-      const items = [
-        { itemId: 3508, tag: 'Core Maná/Q' },
-        { itemId: 3161, tag: 'Amplifica Q' },
-        third,
-        fourth,
-        defenseSlot
-      ];
-      return { styleLabel: 'Escalado Q + Crítico (225 cargas)', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
-    }
+      if (champId === 'Smolder') {
+        const third = needEarlyPen
+          ? critPenSlot
+          : { itemId: 3094, tag: 'Rango Q' };
+        const fourth = needEarlyPen
+          ? { itemId: 3094, tag: 'Rango Q' }
+          : critPenSlot;
+        const items = [
+          { itemId: 3508, tag: 'Core Maná/Q' },
+          { itemId: 3161, tag: 'Amplifica Q' },
+          third,
+          fourth,
+          defenseSlot
+        ];
+        return { styleLabel: 'Escalado Q + Crítico (225 cargas)', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
+      }
 
-    if (champId === 'Jinx') {
-      const second = heavyPoke && !heavyTanks
-        ? { itemId: 3046, tag: 'Kite / AS', reason: 'Bailarín espectral da mejor kiteo cuando el rival no se junta en melee.' }
-        : { itemId: 3085, tag: 'Cohetes AoE', reason: 'Huracán de Runaan multiplica los cohetes explosivos de tu Q en peleas agrupadas.' };
-      const items = needEarlyPen
-        ? [{ itemId: 3032, tag: 'Core DPS' }, second, critPenSlot, { itemId: 3031, tag: 'Pico Crítico' }, defenseSlot]
-        : [{ itemId: 3032, tag: 'Core DPS' }, second, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, defenseSlot];
-      return { styleLabel: 'Hypercarry Reseteos (100% Crit)', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
-    }
+      if (champId === 'Jinx') {
+        const second = heavyPoke && !heavyTanks
+          ? { itemId: 3046, tag: 'Kite / AS', reason: 'Bailarín espectral da mejor kiteo cuando el rival no se junta en melee.' }
+          : { itemId: 3085, tag: 'Cohetes AoE', reason: 'Huracán de Runaan multiplica los cohetes explosivos de tu Q en peleas agrupadas.' };
+        const items = needEarlyPen
+          ? [{ itemId: 3032, tag: 'Core DPS' }, second, critPenSlot, { itemId: 3031, tag: 'Pico Crítico' }, defenseSlot]
+          : [{ itemId: 3032, tag: 'Core DPS' }, second, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, defenseSlot];
+        return { styleLabel: 'Hypercarry Reseteos (100% Crit)', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
+      }
 
-    if (champId === 'Jhin') {
-      const items = needEarlyPen
-        ? [{ itemId: 6676, tag: 'Core 4º Tiro' }, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, { itemId: 3094, tag: 'Rango / Pick' }, defenseSlot]
-        : [{ itemId: 6676, tag: 'Core 4º Tiro' }, { itemId: 3031, tag: 'Pico Crítico' }, { itemId: 3094, tag: 'Rango / Pick' }, critPenSlot, defenseSlot];
-      return { styleLabel: 'Crítico Burst & Pick-Off', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
-    }
+      if (champId === 'Jhin') {
+        const items = needEarlyPen
+          ? [{ itemId: 6676, tag: 'Core 4º Tiro' }, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, { itemId: 3094, tag: 'Rango / Pick' }, defenseSlot]
+          : [{ itemId: 6676, tag: 'Core 4º Tiro' }, { itemId: 3031, tag: 'Pico Crítico' }, { itemId: 3094, tag: 'Rango / Pick' }, critPenSlot, defenseSlot];
+        return { styleLabel: 'Crítico Burst & Pick-Off', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
+      }
 
-    if (champId === 'Lucian') {
-      const items = needEarlyPen
-        ? [{ itemId: 3508, tag: 'Core Maná/CD' }, { itemId: 6675, tag: 'Reset Dash E' }, critPenSlot, { itemId: 3031, tag: 'Pico Crítico' }, defenseSlot]
-        : [{ itemId: 3508, tag: 'Core Maná/CD' }, { itemId: 6675, tag: 'Reset Dash E' }, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, defenseSlot];
-      return { styleLabel: 'Spellcaster Crítico & Dash', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
-    }
+      if (champId === 'Lucian') {
+        const items = needEarlyPen
+          ? [{ itemId: 3508, tag: 'Core Maná/CD' }, { itemId: 6675, tag: 'Reset Dash E' }, critPenSlot, { itemId: 3031, tag: 'Pico Crítico' }, defenseSlot]
+          : [{ itemId: 3508, tag: 'Core Maná/CD' }, { itemId: 6675, tag: 'Reset Dash E' }, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, defenseSlot];
+        return { styleLabel: 'Spellcaster Crítico & Dash', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
+      }
 
-    if (champId === 'Draven') {
-      const fifthDraven = defenseSlot.itemId === 3072 ? { itemId: 3094, tag: 'Rango Hacha' } : defenseSlot;
-      const items = needEarlyPen
-        ? [{ itemId: 3072, tag: 'Core Sustain' }, { itemId: 6676, tag: 'Snowball' }, critPenSlot, { itemId: 3031, tag: 'Pico Crítico' }, fifthDraven]
-        : [{ itemId: 3072, tag: 'Core Sustain' }, { itemId: 6676, tag: 'Snowball' }, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, fifthDraven];
-      return { styleLabel: 'AD Puro & Snowball Hacha', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
-    }
+      if (champId === 'Draven') {
+        const fifthDraven = defenseSlot.itemId === 3072 ? { itemId: 3094, tag: 'Rango Hacha' } : defenseSlot;
+        const items = needEarlyPen
+          ? [{ itemId: 3072, tag: 'Core Sustain' }, { itemId: 6676, tag: 'Snowball' }, critPenSlot, { itemId: 3031, tag: 'Pico Crítico' }, fifthDraven]
+          : [{ itemId: 3072, tag: 'Core Sustain' }, { itemId: 6676, tag: 'Snowball' }, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, fifthDraven];
+        return { styleLabel: 'AD Puro & Snowball Hacha', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
+      }
 
-    if (champId === 'Kaisa') {
-      const fourth = heavyTanks
-        ? { itemId: 3302, tag: 'Pen Híbrida', highlight: true }
-        : { itemId: 3157, tag: 'Anti-Dive / AP' };
-      const fifth = hasSuppression
-        ? { itemId: 3139, tag: 'Anti-Supresión', highlight: true }
-        : fourth.itemId === 3302
-          ? { itemId: 3157, tag: 'Defensivo AP' }
-          : { itemId: 3089, tag: 'Pico Pasiva' };
-      return {
-        styleLabel: 'On-Hit Híbrido (Evo Q + E + W)',
-        starter, boots, earlyBuy,
-        items: [{ itemId: 6672, tag: 'Evo Q' }, { itemId: 3124, tag: 'Core Pasiva' }, { itemId: 3115, tag: 'Evo E + W' }, fourth, fifth],
-        buildNotes, antiHealMeta
-      };
-    }
+      if (champId === 'Kaisa') {
+        const fourth = heavyTanks
+          ? { itemId: 3302, tag: 'Pen Híbrida', highlight: true }
+          : { itemId: 3157, tag: 'Anti-Dive / AP' };
+        const fifth = hasSuppression
+          ? { itemId: 3139, tag: 'Anti-Supresión', highlight: true }
+          : fourth.itemId === 3302
+            ? { itemId: 3157, tag: 'Defensivo AP' }
+            : { itemId: 3089, tag: 'Pico Pasiva' };
+        return {
+          styleLabel: 'On-Hit Híbrido (Evo Q + E + W)',
+          starter, boots, earlyBuy,
+          items: [{ itemId: 6672, tag: 'Evo Q' }, { itemId: 3124, tag: 'Core Pasiva' }, { itemId: 3115, tag: 'Evo E + W' }, fourth, fifth],
+          buildNotes, antiHealMeta
+        };
+      }
 
-    if (champId === 'Ashe') {
-      const zeal = heavyTanks
-        ? { itemId: 3085, tag: 'Slow Área', reason: 'Huracán de Runaan ralentiza a toda la frontline a la vez.' }
-        : { itemId: 3046, tag: 'Kiteo Core', reason: 'Bailarín espectral maximiza tu velocidad de movimiento y DPS sostenido.' };
-      const items = needEarlyPen
-        ? [{ itemId: 3032, tag: 'Core DPS' }, zeal, critPenSlot, { itemId: 3031, tag: 'Pico Crítico' }, defenseSlot]
-        : [{ itemId: 3032, tag: 'Core DPS' }, zeal, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, defenseSlot];
-      return { styleLabel: 'Crítico Kiteo & Utilidad', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
-    }
+      if (champId === 'Ashe') {
+        const zeal = heavyTanks
+          ? { itemId: 3085, tag: 'Slow Área', reason: 'Huracán de Runaan ralentiza a toda la frontline a la vez.' }
+          : { itemId: 3046, tag: 'Kiteo Core', reason: 'Bailarín espectral maximiza tu velocidad de movimiento y DPS sostenido.' };
+        const items = needEarlyPen
+          ? [{ itemId: 3032, tag: 'Core DPS' }, zeal, critPenSlot, { itemId: 3031, tag: 'Pico Crítico' }, defenseSlot]
+          : [{ itemId: 3032, tag: 'Core DPS' }, zeal, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, defenseSlot];
+        return { styleLabel: 'Crítico Kiteo & Utilidad', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
+      }
 
-    if (champId === 'Aphelios') {
-      const first = heavyTanks ? { itemId: 3032, tag: 'Core DPS' } : { itemId: 6676, tag: 'Snowball' };
-      const fourth = heavyTanks ? { itemId: 3085, tag: 'Teamfight' } : { itemId: 3046, tag: 'Kite / AS' };
-      const items = [first, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, fourth, defenseSlot];
-      return { styleLabel: 'Hypercarry 3-Ítems (Dominik 3º)', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
-    }
+      if (champId === 'Aphelios') {
+        const first = heavyTanks ? { itemId: 3032, tag: 'Core DPS' } : { itemId: 6676, tag: 'Snowball' };
+        const fourth = heavyTanks ? { itemId: 3085, tag: 'Teamfight' } : { itemId: 3046, tag: 'Kite / AS' };
+        const items = [first, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, fourth, defenseSlot];
+        return { styleLabel: 'Hypercarry 3-Ítems (Dominik 3º)', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
+      }
 
-    if (champId === 'MissFortune') {
-      const fifthMf = defenseSlot.itemId === 3072 ? { itemId: 3094, tag: 'Rango Q' } : defenseSlot;
-      const items = needEarlyPen
-        ? [{ itemId: 3072, tag: 'Core Línea' }, { itemId: 3508, tag: 'Maná / Crítico' }, critPenSlot, { itemId: 3031, tag: 'Pico R' }, fifthMf]
-        : [{ itemId: 3072, tag: 'Core Línea' }, { itemId: 3508, tag: 'Maná / Crítico' }, { itemId: 3031, tag: 'Pico R' }, critPenSlot, fifthMf];
-      return { styleLabel: 'Sustain + Crítico en R', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
-    }
+      if (champId === 'MissFortune') {
+        const fifthMf = defenseSlot.itemId === 3072 ? { itemId: 3094, tag: 'Rango Q' } : defenseSlot;
+        const items = needEarlyPen
+          ? [{ itemId: 3072, tag: 'Core Línea' }, { itemId: 3508, tag: 'Maná / Crítico' }, critPenSlot, { itemId: 3031, tag: 'Pico R' }, fifthMf]
+          : [{ itemId: 3072, tag: 'Core Línea' }, { itemId: 3508, tag: 'Maná / Crítico' }, { itemId: 3031, tag: 'Pico R' }, critPenSlot, fifthMf];
+        return { styleLabel: 'Sustain + Crítico en R', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
+      }
 
-    if (champId === 'Twitch' || champId === 'Zeri') {
-      const items = needEarlyPen
-        ? [{ itemId: 3032, tag: 'Core DPS' }, { itemId: 3085, tag: 'Sinergia R' }, critPenSlot, { itemId: 3031, tag: 'Pico Crítico' }, defenseSlot]
-        : [{ itemId: 3032, tag: 'Core DPS' }, { itemId: 3085, tag: 'Sinergia R' }, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, defenseSlot];
-      return { styleLabel: 'Hypercarry Teamfight AoE', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
-    }
+      if (champId === 'Twitch' || champId === 'Zeri') {
+        const items = needEarlyPen
+          ? [{ itemId: 3032, tag: 'Core DPS' }, { itemId: 3085, tag: 'Sinergia R' }, critPenSlot, { itemId: 3031, tag: 'Pico Crítico' }, defenseSlot]
+          : [{ itemId: 3032, tag: 'Core DPS' }, { itemId: 3085, tag: 'Sinergia R' }, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, defenseSlot];
+        return { styleLabel: 'Hypercarry Teamfight AoE', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
+      }
 
-    if (champId === 'Varus' || champId === 'KogMaw' || champId === 'Kalista') {
-      const third = champId === 'Varus'
-        ? { itemId: 3302, tag: 'Pen + Def' }
-        : { itemId: 3085, tag: 'On-Hit AoE' };
-      const fourth = wantAntiHeal
-        ? { itemId: 3033, tag: 'Corta Curas', highlight: true }
-        : third.itemId === 3302
-          ? { itemId: 3091, tag: heavyAp ? 'Anti-AP' : 'Tenacidad/AS', highlight: heavyAp }
-          : { itemId: 3302, tag: 'Pen + Def' };
-      const fifth = hasSuppression
-        ? { itemId: 3139, tag: 'Anti-Supresión', highlight: true }
-        : { itemId: 6665, tag: 'Aguante Fight', reason: "Jak'Sho combinado con El final te vuelve muy difícil de matar sin perder DPS." };
-      return {
-        styleLabel: 'On-Hit Velocidad de Ataque',
-        starter, boots, earlyBuy,
-        items: [{ itemId: 3153, tag: 'Core On-Hit' }, { itemId: 3124, tag: 'Core Pasiva' }, third, fourth, fifth],
-        buildNotes, antiHealMeta
-      };
-    }
-
-    if (champId === 'Vayne') {
-      const first = heavyTanks || enemySet.has('DrMundo') || enemySet.has('Chogath') || enemySet.has('Sion')
-        ? { itemId: 3153, tag: 'Anti-HP', highlight: true }
-        : { itemId: 6672, tag: 'Burst 3º AA' };
-      const third = heavyAp
-        ? { itemId: 3091, tag: 'Anti-AP', highlight: true }
-        : { itemId: 3302, tag: 'Pen + Def' };
-      const fourth = hasSuppression
-        ? { itemId: 3139, tag: 'Anti-Supresión', highlight: true }
-        : wantAntiHeal
+      if (champId === 'Varus' || champId === 'KogMaw' || champId === 'Kalista') {
+        const third = champId === 'Varus'
+          ? { itemId: 3302, tag: 'Pen + Def' }
+          : { itemId: 3085, tag: 'On-Hit AoE' };
+        const fourth = wantAntiHeal
           ? { itemId: 3033, tag: 'Corta Curas', highlight: true }
-          : (third.itemId === 3091 ? { itemId: 3302, tag: 'Pen + Def' } : { itemId: 3091, tag: 'Tenacidad/MR' });
-      const fifth = heavyAdDive ? { itemId: 3026, tag: 'Anti-AD' } : { itemId: 6665, tag: 'Resistencias' };
-      return {
-        styleLabel: heavyTanks ? 'On-Hit Derrite Tanques' : 'On-Hit Kite & Duelo',
-        starter, boots, earlyBuy,
-        items: [first, { itemId: 3124, tag: 'Core W' }, third, fourth, fifth],
-        buildNotes, antiHealMeta
-      };
-    }
+          : third.itemId === 3302
+            ? { itemId: 3091, tag: heavyAp ? 'Anti-AP' : 'Tenacidad/AS', highlight: heavyAp }
+            : { itemId: 3302, tag: 'Pen + Def' };
+        const fifth = hasSuppression
+          ? { itemId: 3139, tag: 'Anti-Supresión', highlight: true }
+          : { itemId: 6665, tag: 'Aguante Fight', reason: "Jak'Sho combinado con El final te vuelve muy difícil de matar sin perder DPS." };
+        return {
+          styleLabel: 'On-Hit Velocidad de Ataque',
+          starter, boots, earlyBuy,
+          items: [{ itemId: 3153, tag: 'Core On-Hit' }, { itemId: 3124, tag: 'Core Pasiva' }, third, fourth, fifth],
+          buildNotes, antiHealMeta
+        };
+      }
 
-    if (champId === 'Nilah') {
-      const first = heavyTanks ? { itemId: 3032, tag: 'DPS Largo' } : { itemId: 6676, tag: 'Snowball' };
-      const third = needEarlyPen ? critPenSlot : { itemId: 6673, tag: 'Escudo Melee' };
-      const fourth = needEarlyPen ? { itemId: 6673, tag: 'Escudo Melee' } : critPenSlot;
-      const fifth = defenseSlot.itemId === 6673 ? { itemId: 3072, tag: 'Carry 1v9' } : defenseSlot;
-      return {
-        styleLabel: 'Crítico Melee & Robo de Vida',
-        starter, boots, earlyBuy,
-        items: [first, { itemId: 3031, tag: 'Pico Crítico' }, third, fourth, fifth],
-        buildNotes, antiHealMeta
-      };
-    }
+      if (champId === 'Vayne') {
+        const first = heavyTanks || enemySet.has('DrMundo') || enemySet.has('Chogath') || enemySet.has('Sion')
+          ? { itemId: 3153, tag: 'Anti-HP', highlight: true }
+          : { itemId: 6672, tag: 'Burst 3º AA' };
+        const third = heavyAp
+          ? { itemId: 3091, tag: 'Anti-AP', highlight: true }
+          : { itemId: 3302, tag: 'Pen + Def' };
+        const fourth = hasSuppression
+          ? { itemId: 3139, tag: 'Anti-Supresión', highlight: true }
+          : wantAntiHeal
+            ? { itemId: 3033, tag: 'Corta Curas', highlight: true }
+            : (third.itemId === 3091 ? { itemId: 3302, tag: 'Pen + Def' } : { itemId: 3091, tag: 'Tenacidad/MR' });
+        const fifth = heavyAdDive ? { itemId: 3026, tag: 'Anti-AD' } : { itemId: 6665, tag: 'Resistencias' };
+        return {
+          styleLabel: heavyTanks ? 'On-Hit Derrite Tanques' : 'On-Hit Kite & Duelo',
+          starter, boots, earlyBuy,
+          items: [first, { itemId: 3124, tag: 'Core W' }, third, fourth, fifth],
+          buildNotes, antiHealMeta
+        };
+      }
 
-    if (champId === 'Samira') {
-      const third = needEarlyPen ? critPenSlot : { itemId: 6673, tag: 'Escudo R' };
-      const fourth = needEarlyPen ? { itemId: 6673, tag: 'Escudo R' } : critPenSlot;
-      const fifth = defenseSlot.itemId === 6673 ? { itemId: 3072, tag: 'Sustain R' } : defenseSlot;
-      return {
-        styleLabel: 'Snowball Crítico Explosivo',
-        starter, boots, earlyBuy,
-        items: [{ itemId: 6676, tag: 'Core Execute' }, { itemId: 3031, tag: 'Pico R' }, third, fourth, fifth],
-        buildNotes, antiHealMeta
-      };
-    }
+      if (champId === 'Nilah') {
+        const first = heavyTanks ? { itemId: 3032, tag: 'DPS Largo' } : { itemId: 6676, tag: 'Snowball' };
+        const third = needEarlyPen ? critPenSlot : { itemId: 6673, tag: 'Escudo Melee' };
+        const fourth = needEarlyPen ? { itemId: 6673, tag: 'Escudo Melee' } : critPenSlot;
+        const fifth = (defenseSlot.itemId === 6673 || defenseSlot.itemId === 3156)
+          ? (heavyAp ? { itemId: 3065, tag: 'Anti-AP + Curas', highlight: true, reason: 'Rostro espiritual evita solapar Salvavidas con Arcoescudo y amplifica todos tus escudos y curaciones.' } : { itemId: 3072, tag: 'Carry 1v9' })
+          : defenseSlot;
+        return {
+          styleLabel: 'Crítico Melee & Robo de Vida',
+          starter, boots, earlyBuy,
+          items: [first, { itemId: 3031, tag: 'Pico Crítico' }, third, fourth, fifth],
+          buildNotes, antiHealMeta
+        };
+      }
 
-    if (champId === 'Ezreal') {
-      const pen = wantAntiHeal ? critPenSlot : { itemId: 6694, tag: 'Slow + Pen' };
-      return {
-        styleLabel: 'Spellweaver Sheen & Pokéo',
-        starter, boots: { itemId: 3158, tag: 'Haste' }, earlyBuy,
-        items: [{ itemId: 3078, tag: 'Core Sheen' }, { itemId: 3004, tag: 'Escalado' }, pen, { itemId: 3161, tag: 'Daño Q' }, defenseSlot],
-        buildNotes, antiHealMeta
-      };
-    }
+      if (champId === 'Samira') {
+        const third = needEarlyPen ? critPenSlot : { itemId: 6673, tag: 'Escudo R' };
+        const fourth = needEarlyPen ? { itemId: 6673, tag: 'Escudo R' } : critPenSlot;
+        const fifth = (defenseSlot.itemId === 6673 || defenseSlot.itemId === 3156)
+          ? (heavyAp ? { itemId: 3139, tag: 'Anti-AP/CC', highlight: true, reason: 'Cimitarra da MR, robo de vida y limpieza sin solapar Salvavidas con Arcoescudo.' } : { itemId: 3072, tag: 'Sustain R' })
+          : defenseSlot;
+        return {
+          styleLabel: 'Snowball Crítico Explosivo',
+          starter, boots, earlyBuy,
+          items: [{ itemId: 6676, tag: 'Core Execute' }, { itemId: 3031, tag: 'Pico R' }, third, fourth, fifth],
+          buildNotes, antiHealMeta
+        };
+      }
 
-    if (champId === 'Corki') {
+      if (champId === 'Ezreal') {
+        const pen = wantAntiHeal ? critPenSlot : { itemId: 6694, tag: 'Slow + Pen' };
+        return {
+          styleLabel: 'Spellweaver Sheen & Pokéo',
+          starter, boots: { itemId: 3158, tag: 'Haste' }, earlyBuy,
+          items: [{ itemId: 3078, tag: 'Core Sheen' }, { itemId: 3004, tag: 'Escalado' }, pen, { itemId: 3161, tag: 'Daño Q' }, defenseSlot],
+          buildNotes, antiHealMeta
+        };
+      }
+
+      if (champId === 'Corki') {
+        const items = needEarlyPen
+          ? [{ itemId: 3078, tag: 'Core Sheen' }, { itemId: 3004, tag: 'Maná / AD' }, critPenSlot, { itemId: 3031, tag: 'Pico Crítico' }, defenseSlot]
+          : [{ itemId: 3078, tag: 'Core Sheen' }, { itemId: 3004, tag: 'Maná / AD' }, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, defenseSlot];
+        return { styleLabel: 'Trinidad + Crítico Burst', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
+      }
+
+      if (champId === 'Ziggs' || champId === 'Seraphine') {
+        const apPen = wantAntiHeal
+          ? { itemId: 3165, tag: 'Corta Curas AP', highlight: true }
+          : { itemId: 3135, tag: 'Pen Mágica' };
+        return {
+          styleLabel: 'Mago Botlane AP',
+          starter: { itemId: 1056, tag: 'Maná AP' },
+          boots: { itemId: 3158, tag: 'Haste' },
+          earlyBuy: null,
+          items: [{ itemId: 6655, tag: 'Core Burst' }, { itemId: 4645, tag: 'Daño' }, { itemId: 3089, tag: 'Pico AP' }, apPen, { itemId: 3157, tag: 'Defensivo' }],
+          buildNotes: wantAntiHeal ? ['Morellonomicón activado para aplicar Heridas Graves en área con tus habilidades'] : [],
+          antiHealMeta
+        };
+      }
+
+      // Generic high-elo Crit ADC fallback (Phantom Dancer instead of Runaan's — universally optimal, never troll!)
       const items = needEarlyPen
-        ? [{ itemId: 3078, tag: 'Core Sheen' }, { itemId: 3004, tag: 'Maná / AD' }, critPenSlot, { itemId: 3031, tag: 'Pico Crítico' }, defenseSlot]
-        : [{ itemId: 3078, tag: 'Core Sheen' }, { itemId: 3004, tag: 'Maná / AD' }, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, defenseSlot];
-      return { styleLabel: 'Trinidad + Crítico Burst', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
-    }
+        ? [{ itemId: 3032, tag: 'Core DPS' }, { itemId: 3046, tag: 'Kite / AS' }, critPenSlot, { itemId: 3031, tag: 'Pico Crítico' }, defenseSlot]
+        : [{ itemId: 3032, tag: 'Core DPS' }, { itemId: 3046, tag: 'Kite / AS' }, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, defenseSlot];
+      return { styleLabel: 'Crítico Carry Estándar', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
+    })();
+
+    // Season 2026 Bot Lane Role Quest: Boots move to dedicated 7th slot -> unlock a full 6th Legendary item!
+    const usedIds = new Set(baseBuild.items.map((x) => x.itemId));
+    const hasLifeline = usedIds.has(6673) || usedIds.has(3156); // Avoid Shieldbow + Maw Salvavidas overlap
+    const hasCc = analysis.threats.cleanse_cc.active || analysis.threats.instant_cc.active;
+    let sixthItem;
 
     if (champId === 'Ziggs' || champId === 'Seraphine') {
-      const apPen = wantAntiHeal
-        ? { itemId: 3165, tag: 'Corta Curas AP', highlight: true }
-        : { itemId: 3135, tag: 'Pen Mágica' };
-      return {
-        styleLabel: 'Mago Botlane AP',
-        starter: { itemId: 1056, tag: 'Maná AP' },
-        boots: { itemId: 3158, tag: 'Haste' },
-        earlyBuy: null,
-        items: [{ itemId: 6655, tag: 'Core Burst' }, { itemId: 4645, tag: 'Daño' }, { itemId: 3089, tag: 'Pico AP' }, apPen, { itemId: 3157, tag: 'Defensivo' }],
-        buildNotes: wantAntiHeal ? ['Morellonomicón activado para aplicar Heridas Graves en área con tus habilidades'] : [],
-        antiHealMeta
-      };
+      sixthItem = (heavyAp || hasCc)
+        ? { itemId: 3102, tag: '6º Anti-CC/AP', reason: 'Escudo de hechizos + AP para cerrar partidas largas sin morir en engage.' }
+        : { itemId: 6653, tag: '6º Quemadura', reason: 'Tormento de Liandry dispara tu daño sostenido en peleas de late.' };
+    } else if (champId === 'Kaisa') {
+      if (!usedIds.has(3089)) sixthItem = { itemId: 3089, tag: '6º Pico AP', reason: 'Sombrero de Rabadon multiplica el burst de tu pasiva y W en 6 ítems.' };
+      else if (!usedIds.has(3302)) sixthItem = { itemId: 3302, tag: '6º Pen Híbrida', reason: 'El final añade penetración mixta + armadura y MR para pelear 1v9.' };
+      else sixthItem = { itemId: 3102, tag: '6º Escudo AP', reason: 'Velo del hada bloquea el primer CC mortal en peleas de late.' };
+    } else if (['Vayne','Varus','KogMaw','Kalista'].includes(champId)) {
+      if (!usedIds.has(3026) && (heavyAdDive || usedIds.has(6665))) {
+        sixthItem = { itemId: 3026, tag: '6º Seguro Late', reason: 'Ángel de la guarda te da segunda vida en la pelea decisiva de Barón/Anciano.' };
+      } else if (!usedIds.has(6665)) {
+        sixthItem = { itemId: 6665, tag: '6º Aguante', reason: "Jak'Sho te convierte en un hypercarry tanque imposible de borrar." };
+      } else if (!usedIds.has(3072)) {
+        sixthItem = { itemId: 3072, tag: '6º Sustain', reason: 'Sanguinaria añade robo de vida y escudo para peleas largas.' };
+      } else {
+        sixthItem = { itemId: 3026, tag: '6º Seguro Late', reason: 'Ángel de la guarda asegura las teamfights de minuto 35+.' };
+      }
+    } else if (champId === 'Nilah' || champId === 'Samira') {
+      if (!usedIds.has(3072)) sixthItem = { itemId: 3072, tag: '6º Sustain 1v9', reason: 'Sanguinaria dispara tu curación y escudo al entrar cuerpo a cuerpo.' };
+      else if (!usedIds.has(6333)) sixthItem = { itemId: 6333, tag: '6º Anti-Burst', reason: 'Baile de la muerte retrasa el daño físico y te cura con cada baja.' };
+      else sixthItem = { itemId: 3026, tag: '6º Seguro Late', reason: 'Ángel de la guarda te permite entrar con R sin perder la pelea decisiva.' };
+    } else if (champId === 'Smolder') {
+      if (!usedIds.has(3072)) sixthItem = { itemId: 3072, tag: '6º AD + Sustain', reason: '80 AD + robo de vida + escudo para escalar aún más tu Q de 225+ cargas.' };
+      else if (!hasLifeline && (analysis.threats.dive.active || heavyAdDive) && !usedIds.has(6673)) {
+        sixthItem = { itemId: 6673, tag: '6º Escudo Crit', reason: 'Arcoescudo te da escudo salvavidas + 100% de crítico para tu Q.' };
+      } else if (!usedIds.has(3026)) {
+        sixthItem = { itemId: 3026, tag: '6º Seguro Late', reason: 'Ángel de la guarda protege tu win condition en peleas de Anciano/Barón.' };
+      } else {
+        sixthItem = { itemId: 3031, tag: '6º Daño Q', reason: 'Filo infinito lleva el daño de tu Q al techo absoluto en late.' };
+      }
+    } else {
+      // Standard Crit & Spellweaver ADCs (Sivir, Xayah, Caitlyn, Tristana, Jinx, Jhin, Lucian, Draven, Ashe, Aphelios, MF, Twitch, Zeri, Ezreal, Corki...)
+      if (!usedIds.has(3072)) {
+        sixthItem = { itemId: 3072, tag: '6º Sustain 1v9', reason: 'Sanguinaria (80 AD + robo de vida + sobrecuración) es el mejor 6º ítem de ADC cuando las botas van al hueco de Misión.' };
+      } else if (heavyAp && !hasLifeline && !usedIds.has(3156)) {
+        sixthItem = { itemId: 3156, tag: '6º Anti-AP', reason: `Escudo salvavidas mágico contra ${apNames || 'el burst AP'} en late game.` };
+      } else if (!usedIds.has(3026)) {
+        sixthItem = { itemId: 3026, tag: '6º Seguro Late', reason: 'Ángel de la guarda cierra los 6 objetos del inventario (botas en hueco de Misión) con segunda vida en teamfights decisivas.' };
+      } else if (!hasLifeline && !usedIds.has(6673)) {
+        sixthItem = { itemId: 6673, tag: '6º Anti-Burst', reason: 'Arcoescudo inmortal suma escudo salvavidas frente a engage final.' };
+      } else {
+        sixthItem = { itemId: 3139, tag: '6º Utilidad', reason: 'Cimitarra mercurial te da limpieza extra + MR + robo de vida en el 6º hueco.' };
+      }
     }
 
-    // Generic high-elo Crit ADC fallback (Phantom Dancer instead of Runaan's — universally optimal, never troll!)
-    const items = needEarlyPen
-      ? [{ itemId: 3032, tag: 'Core DPS' }, { itemId: 3046, tag: 'Kite / AS' }, critPenSlot, { itemId: 3031, tag: 'Pico Crítico' }, defenseSlot]
-      : [{ itemId: 3032, tag: 'Core DPS' }, { itemId: 3046, tag: 'Kite / AS' }, { itemId: 3031, tag: 'Pico Crítico' }, critPenSlot, defenseSlot];
-    return { styleLabel: 'Crítico Carry Estándar', starter, boots, earlyBuy, items, buildNotes, antiHealMeta };
+    return {
+      ...baseBuild,
+      hasQuestBootSlot: true,
+      items: [...baseBuild.items, sixthItem]
+    };
   }
 
   const KEY_SPELLS_DB = {
@@ -4414,7 +4478,7 @@
       if (champId === 'Aatrox') {
         stance = 'Presión de Línea · Rey de Teamfights';
         laneRule = `Juega alrededor de tu Q1+Q2 a rango máximo${laneOppNames ? ` contra ${laneOppNames}` : ''}; no gastes E sin confirmar la punta de Q o si el jungla enemigo puede gankearte.`;
-        macroRule = 'Empuja oleada lateral antes de cada Dragón/Atakhan y únete con flanco o TP: Aatrox brilla más en peleas 5v5 de mid-game que en splitpush puro.';
+        macroRule = 'Empuja oleada lateral antes de cada Dragón/Barón y únete con flanco o TP: Aatrox brilla más en peleas 5v5 de mid-game que en splitpush puro.';
         fightRule = 'Activa R al entrar en segundo tiempo buscando 1 reset rápido sobre el carry o frontline; prioriza golpear bordes de Q con E/Flash.';
       } else if (champId === 'Jax') {
         stance = 'Duelista 1v1 · Splitpush Letal';
@@ -4597,7 +4661,7 @@
         laneRule = heavyPoke
           ? 'Aguanta los primeros niveles sin perder vida gratis, empuja oleadas con Q+E para resetear y busca ventana de all-in con nivel 6.'
           : `Deja que ${diveNames || 'los rivales'} quieran iniciar: coloca plumas hacia atrás mientras kiteas y guarda tu R exclusivamente para anular su combo mortal.`;
-        macroRule = 'Rota a Mid en el minuto 14 con tu support; tu limpieza rápida con Q+E te da prioridad constante para llegar antes a cada pelea de Dragón/Atakhan.';
+        macroRule = 'Rota a Mid en el minuto 14 con tu support; tu limpieza rápida con Q+E te da prioridad constante para llegar antes a cada pelea de Dragón/Barón.';
         fightRule = `NO gastes R por daño: guárdala como botón de inmunidad contra ${diveNames || 'el engage enemigo'}, tira plumas al caer y enraíza con E para ganar la pelea al contraataque.`;
       } else if (champId === 'Caitlyn') {
         stance = 'Prioridad de Línea · Placas';
@@ -5123,7 +5187,7 @@
         ` : ''}
 
         ${compact ? `
-          <!-- Single-Monitor Top Row: Spells + Starter + Boots side-by-side (Zero wasted height!) -->
+          <!-- Single-Monitor Top Row: Spells + Starter + Boots (Quest Slot for ADC!) -->
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
             <div class="sm:col-span-6 rounded-lg bg-[#151922] border border-[#232936] px-2.5 py-2 flex items-center gap-2.5" title="${esc(spells.reason)}">
               <div class="flex items-center gap-1.5 shrink-0">
@@ -5145,21 +5209,26 @@
                 <p class="text-[11px] font-medium text-[#E6E9F0] truncate mt-0.5">${esc(ITEMS_DB[build.starter.itemId]?.name || '')}</p>
               </div>
             </div>
-            <div class="sm:col-span-3 rounded-lg bg-[#151922] border border-[#232936] px-2.5 py-2 flex items-center gap-2 min-w-0">
+            <div class="sm:col-span-3 rounded-lg bg-[#151922] border ${build.hasQuestBootSlot ? 'border-[#C8AA6E]/40' : 'border-[#232936]'} px-2.5 py-2 flex items-center gap-2 min-w-0"
+              title="${build.hasQuestBootSlot ? 'Misión de Rol Bot: tus botas van a un 7º hueco dedicado y NO ocupan espacio en tu inventario de 6 objetos.' : 'Botas recomendadas para esta partida'}">
               ${renderItemIcon(build.boots.itemId, 'sm')}
               <div class="min-w-0">
-                <span class="text-[9px] font-semibold uppercase text-[#7D879B] block leading-none">Botas · ${esc(ITEMS_DB[build.boots.itemId]?.gold || 1100)}g</span>
+                <span class="text-[9px] font-semibold uppercase ${build.hasQuestBootSlot ? 'text-[#C8AA6E]' : 'text-[#7D879B]'} block leading-none">${build.hasQuestBootSlot ? 'Botas · 7º Hueco' : `Botas · ${esc(ITEMS_DB[build.boots.itemId]?.gold || 1100)}g`}</span>
                 <p class="text-[11px] font-medium text-[#E6E9F0] truncate mt-0.5">${esc(ITEMS_DB[build.boots.itemId]?.name || '')}</p>
               </div>
             </div>
           </div>
         ` : ''}
 
-        <!-- Build Order (5 Core + Situational Slots) -->
+        <!-- Build Order (6 Legendaries for ADC w/ Quest Boot Slot, 5 Legendaries for other roles) -->
         <div class="space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-[#9AA4B8]">${compact ? 'Build en Orden (1º → 5º)' : 'Orden de Compra (Inicio → Full Build)'}</span>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-[#9AA4B8]">
+                ${build.hasQuestBootSlot
+                  ? (compact ? 'Build Inventario (1º → 6º)' : 'Orden de Compra (6 Objetos · Botas en Hueco Misión)')
+                  : (compact ? 'Build en Orden (1º → 5º)' : 'Orden de Compra (Inicio → Full Build)')}
+              </span>
               <span class="text-[10px] text-[#737D91] hidden sm:inline">· ${esc(build.styleLabel)}</span>
             </div>
             ${antiHealToggleHtml}
@@ -5180,34 +5249,52 @@
                 </div>
                 <span class="text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${tagTone(build.starter.tag)}">${esc(build.starter.tag)}</span>
               </div>
-              <div class="rounded-lg bg-[#151922] border border-[#232936] px-2.5 py-2 flex items-center justify-between gap-2">
+              <div class="rounded-lg bg-[#151922] border ${build.hasQuestBootSlot ? 'border-[#C8AA6E]/45' : 'border-[#232936]'} px-2.5 py-2 flex items-center justify-between gap-2"
+                title="${build.hasQuestBootSlot ? 'Misión de Rol Bot: tus botas pasan a un 7º hueco dedicado, dejando tus 6 huecos libres para objetos legendarios.' : ''}">
                 <div class="flex items-center gap-2.5 min-w-0">
                   ${renderItemIcon(build.boots.itemId, 'sm')}
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
-                      <span class="text-[10px] font-semibold uppercase text-[#7D879B]">Botas</span>
+                      <span class="text-[10px] font-semibold uppercase ${build.hasQuestBootSlot ? 'text-[#C8AA6E]' : 'text-[#7D879B]'}">${build.hasQuestBootSlot ? 'Botas · Hueco Misión Bot' : 'Botas'}</span>
                       <span class="text-[10px] text-[#667085] tabular-nums">${esc(ITEMS_DB[build.boots.itemId]?.gold || 1100)}g</span>
                     </div>
                     <p class="text-xs font-medium text-[#E6E9F0] truncate">${esc(ITEMS_DB[build.boots.itemId]?.name || '')}</p>
                   </div>
                 </div>
-                <span class="text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${tagTone(build.boots.tag)}">${esc(build.boots.tag)}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${build.hasQuestBootSlot ? 'text-[#E5CA8E] bg-[#C8AA6E]/15 border-[#C8AA6E]/45' : tagTone(build.boots.tag)}">${build.hasQuestBootSlot ? '7º Hueco' : esc(build.boots.tag)}</span>
               </div>
             </div>
           ` : ''}
 
-          <!-- 5 Core + Situational Items (Order 1 -> 5) -->
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <!-- Core + Situational Items (6 Legendaries in 2x3 for ADC, 5 in 1x5 for other roles) -->
+          <div class="grid ${build.items.length === 6 ? (compact ? 'grid-cols-2 sm:grid-cols-3 gap-1.5' : 'grid-cols-2 sm:grid-cols-3 gap-2') : 'grid-cols-2 sm:grid-cols-5 gap-2'}">
             ${build.items.map((slot, idx) => {
               const info = ITEMS_DB[slot.itemId] || { name: String(slot.itemId), gold: 3000 };
               const isHighlighted = slot.highlight;
+              if (build.items.length === 6 && compact) {
+                return `
+                  <div style="--i:${idx}" class="item-cascade rounded-lg px-2 py-1.5 flex items-center gap-2 border transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C8AA6E]/60 ${isHighlighted ? 'bg-[#171C26] border-[#C8AA6E]/55' : 'bg-[#151922] border-[#232936]'}" title="${esc(slot.reason || info.name)}">
+                    <div class="relative shrink-0">
+                      ${renderItemIcon(slot.itemId, 'sm')}
+                      <span class="absolute -top-1 -left-1 px-1 rounded bg-[#0B0E14]/95 border border-[#2B3344] text-[8.5px] font-bold tabular-nums leading-tight ${isHighlighted ? 'text-[#C8AA6E]' : 'text-[#9AA4B8]'}">${idx + 1}º</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <p class="text-[11px] font-semibold text-[#F1F3F8] leading-tight truncate">${esc(info.name)}</p>
+                      <div class="mt-0.5 flex items-center justify-between gap-1">
+                        <span class="text-[9px] px-1 py-[1px] rounded border truncate ${tagTone(slot.tag)}">${esc(slot.tag)}</span>
+                        <span class="text-[9.5px] text-[#667085] tabular-nums shrink-0">${info.gold}g</span>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }
               return `
                 <div style="--i:${idx}" class="item-cascade rounded-lg ${compact ? 'p-2 gap-1.5' : 'p-2.5 gap-2'} flex flex-col justify-between border transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C8AA6E]/60 ${isHighlighted ? 'bg-[#171C26] border-[#C8AA6E]/55' : 'bg-[#151922] border-[#232936]'}" title="${esc(slot.reason || info.name)}">
                   <div class="flex items-center justify-between gap-1">
-                    <span class="text-[10px] font-bold uppercase tabular-nums ${isHighlighted ? 'text-[#C8AA6E]' : 'text-[#8C96AA]'}">${idx + 1}º</span>
+                    <span class="text-[10px] font-bold uppercase tabular-nums ${isHighlighted ? 'text-[#C8AA6E]' : 'text-[#8C96AA]'}">${idx + 1}º${idx === 5 ? ' · Misión' : ''}</span>
                     <span class="text-[10px] text-[#667085] tabular-nums">${info.gold}g</span>
                   </div>
-                  <div class="flex ${compact ? 'items-center gap-2' : 'flex-col items-start gap-1.5'} min-w-0 flex-1">
+                  <div class="flex ${compact || build.items.length === 6 ? 'items-center gap-2' : 'flex-col items-start gap-1.5'} min-w-0 flex-1">
                     ${renderItemIcon(slot.itemId, compact ? 'sm' : 'md')}
                     <span class="text-[11px] font-semibold text-[#F1F3F8] leading-tight">${esc(info.name)}</span>
                   </div>
